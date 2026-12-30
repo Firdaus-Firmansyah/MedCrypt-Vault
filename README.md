@@ -6,7 +6,7 @@
 > **Dosen Pengampu:** Ir. Dimas Febriawan, S.Kom., M.T.I.  
 > **Batas Pengumpulan (RTM Kelas 7A):** **16 Januari 2027**  
 > **Target Capaian:** Nilai Sempurna (100 Poin) sesuai Rubrik RTM  
-> **Terakhir Diperbarui:** 30 Desember 2026 (Commit terakhir kode: `27bbadb`)
+> **Terakhir Diperbarui:** 31 Desember 2026 (Branch `feat/stego` — audit Fase 3 `aa9cf84` & implementasi Fase 4 selesai)
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 1. 📊 Sudah Sejauh Mana Project Ini?
 
-Per **31 Desember 2026**, progres proyek berada di sekitar **45%–50% selesai** (**Fase 1, Fase 2, dan Fase 3 tuntas**, serta UI/UX *Clinical Light & Radiology Dark Mode* sudah diperbarui).
+Per **31 Desember 2026**, progres proyek berada di sekitar **60% selesai** (**Fase 1, Fase 2, Fase 3, dan Fase 4 tuntas di branch `feat/stego`**, serta UI/UX *Clinical Light & Radiology Dark Mode* sudah tersedia sebagai shell preview).
 
 ### ✅ Yang Sudah Selesai & Berfungsi:
 - **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`), katalog panduan rekayasa lengkap di [`skills/README.md`](skills/README.md), serta auto-discovery skills untuk AI IDE di [`.agents/skills/`](.agents/skills/).
@@ -43,42 +43,47 @@ Per **31 Desember 2026**, progres proyek berada di sekitar **45%–50% selesai**
   - [`lz77.py`](medcrypt-vault/backend/core/compression/lz77.py) — *Sliding Window* 32 KB dengan optimasi *Hash-Chaining* 3-gram.
   - [`huffman.py`](medcrypt-vault/backend/core/compression/huffman.py) — *Canonical Huffman Coding* (Min-Heap, verifikasi *prefix property*, *bit-packer/unpacker*).
   - [`pipeline.py`](medcrypt-vault/backend/core/compression/pipeline.py) — *Adaptive Hybrid Pipeline* (`0x01` LZ77+Huffman, `0x02` Pure Huffman, `0x03` Pure LZ77, `0x00` Raw).
-- **Fase 3 — Cryptographic & Binary Framing Engine:**
-  - [`cipher.py`](medcrypt-vault/backend/core/security/cipher.py) — Enkripsi **AES-256-GCM AEAD**, derivasi kunci **PBKDF2-HMAC-SHA256** (`600.000` iterasi, salt 16 B, nonce 12 B, tag 16 B), `zeroize_buffer()`, dan *fail-closed* `AuthenticationFailedError`.
-  - [`framing.py`](medcrypt-vault/backend/core/security/framing.py) — Pembentukan & validasi **Header Biner 90-byte (`MCVT`)** + **74-byte AAD** + verifikasi integritas lapis ke-2 **SHA-256**.
-  - **Unit Test:** **27/27 PASS** pada `test_scaffolding.py`, `test_compression.py`, & `test_security.py` (`BER = 0.00%`).
+- **Fase 3 — Cryptographic & Binary Framing Engine (Teraudit & Diperketat di `aa9cf84`):**
+  - [`cipher.py`](medcrypt-vault/backend/core/security/cipher.py) — Enkripsi **AES-256-GCM AEAD**, derivasi kunci **PBKDF2-HMAC-SHA256** (`600.000` iterasi, salt 16 B, nonce 12 B, tag 16 B), `zeroize_buffer()`, validasi tipe `ciphertext` (`TypeError`), dan penanganan eksepsi sempit `except InvalidTag` → *fail-closed* `AuthenticationFailedError`.
+  - [`framing.py`](medcrypt-vault/backend/core/security/framing.py) — Pembentukan & validasi **Header Biner 90-byte (`MCVT`)** + **74-byte AAD** + validasi input non-kosong + helper `peek_frame_header()` untuk ekstraksi 2-tahap + verifikasi integritas lapis ke-2 **SHA-256**.
+- **Fase 4 — Medical Steganography Engine (2D Haar DWT QIM — Branch `feat/stego`):**
+  - [`dwt.py`](medcrypt-vault/backend/core/steganography/dwt.py) — Transformasi **1-level 2D Haar DWT / IDWT** (Grayscale 2D & citra warna 3-channel via kanal luminansi `Y` pada `YCrCb`), pembatasan blok `2×2` utuh (`floor(H/2) × floor(W/2)`) untuk dimensi ganjil agar bebas *edge-padding aliasing*, kalkulasi kapasitas `LH + HL`, dan helper bit/byte vektorisasi.
+  - [`embedder.py`](medcrypt-vault/backend/core/steganography/embedder.py) — **Parity-Preserving Nearest-Lattice Integer QIM** (`delta = 4.0` default, rentang `[2.0, 6.0]`) dengan rekonsiliasi paritas `HH` mod-4 dan *fallback* vektorisasi untuk batas jenuh `0/255` & pembulatan `YCrCb↔BGR`. Sub-band `LL` **100% utuh** (`ll_unchanged = True`).
+  - [`extractor.py`](medcrypt-vault/backend/core/steganography/extractor.py) — Ekstraksi dua tahap terintegrasi dengan `peek_frame_header()` lalu `unpack_frame(strict_length=True)`.
+  - **Hasil Uji Terukur (`chest_xray_512.png` + `sample_ehr_01.json`, `delta = 4.0`):** `raw = 1.693 B` → `compressed = 1.201 B` → `frame = 1.291 B` (`10.328 / 131.072 bit`, utilisasi `7,88%`), **MSE = `0.039207`**, **PSNR = `62.20 dB`** (target `>= 40 dB`), **SSIM = `0.999405`** (target `>= 0.990`), **BER = `0.00%`**, `ll_unchanged = True`.
+  - **Multi-Resolusi & Sapuan Parameter:** `512×512` (`62.18 dB`), `1024×1024` (`68.24 dB`), `2048×2048` (`74.25 dB`), ganjil `513×511` (`62.18 dB`), warna `512×512×3` (`51.66 dB`, `SSIM = 0.995295`), tepi jenuh `0/255` (`65.67 dB`), serta `delta = 2.0..6.0` (`64.37–65.61 dB`) seluruhnya **`BER = 0.00%`** dan `ll_unchanged = True`.
+- **Unit & Integration Test Suite:** **39/39 PASS** pada `test_scaffolding.py`, `test_compression.py`, `test_security.py`, dan `test_steganography.py` (frontend `npm run build` juga exit code `0`).
 - **UI/UX Frontend (`React 18 + Vite + Tailwind CSS + shadcn/ui`):**
   - Tampilan *Medical PACS Workstation* modern (Clinical Light & Radiology Dark toggle), Hero editorial + strip alur `01–04`, viewer X-ray dengan mini toolbar (`Contrast`, `2D-DWT Overlay`, `Zoom`), *Live Capacity Usage Bar*, *Animated 4-Step Pipeline Stepper*, dan *MCVT 90-Byte Header Inspector*.
-  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 4–6 selesai.
+  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 5–6 selesai.
 
 ---
 
-## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 6 Fase: Fase 4–9)
+## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 5 Fase: Fase 5–9)
 
-Folder berikut sudah disiapkan namun isinya **masih kosong** (hanya `__init__.py`) dan harus segera dibangun:
+Folder berikut sudah disiapkan namun isinya **masih kosong** (hanya `__init__.py`) atau menunggu integrasi penuh:
 
 | Fase | Modul / Bagian yang Belum Selesai | Target Teknis & Kriteria Selesai |
 | :---: | :--- | :--- |
-| **Fase 4** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) | Transformasi **2D Haar DWT / IDWT**, proteksi mutlak sub-band `LL`, *capacity pre-check*, serta penyisipan & ekstraksi bit via **QIM** ($\Delta \in [2, 6]$) pada sub-band `LH` & `HL`. |
 | **Fase 5** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) | Kalkulasi nyata **MSE**, **PSNR** ($\ge 40$ dB), **SSIM** ($\ge 0.990$), **BER** ($0.00\%$), uji statistik **Chi-Square ($\chi^2$, $p > 0.05$)**, dan *Amplified Difference Map* ($|I - I'| \times 20$). |
 | **Fase 6** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`) + SQLite `audit_logs` | Endpoint nyata FastAPI: `POST /api/v1/pipeline/encode`, `POST /api/v1/pipeline/extract`, `POST /api/v1/forensics/compare`, `GET /api/v1/audit/logs`, serta skema Pydantic v2 & error RFC 7807. |
 | **Fase 7** | Integrasi penuh `medcrypt-vault/frontend/src/` ke API asli | Ganti seluruh data *mock* di Tab 1, 2, dan 3 dengan *upload* file X-Ray asli, unduh PNG stego asli, ekstraksi nyata dengan autentikasi passphrase, serta grafik forensik/histogram dari hasil perhitungan asli. |
-| **Fase 8** | End-to-End QA & Test Suite (`medcrypt-vault/backend/tests/`) | Pytest untuk security, steganografi, metrics, dan integrasi penuh (uji resolusi `512×512`, `1024×1024`, `2048×2048`, uji password salah, dan uji citra rusak/termodifikasi). |
+| **Fase 8** | End-to-End QA & API Integration Test Suite (`medcrypt-vault/backend/tests/`) | Lengkapi uji otomatis metrics/Chi-Square dan integrasi endpoint FastAPI (unit & pipeline test core Fase 2–4 sudah lulus 39/39). |
 | **Fase 9** | Paket Presentasi & Demo Live | Dataset uji radiologi (Chest X-Ray, Brain MRI, Dental X-Ray), skrip demonstrasi langsung di depan dosen, serta slide/laporan akhir pendukung. |
 
 ---
 
 ## 3. ⚡ Apa Saja Hal yang Perlu Segera Dilakukan?
 
-Dengan sisa waktu **17 hari menuju deadline 16 Januari 2027**, berikut langkah prioritas tim:
+Dengan sisa waktu **16 hari menuju deadline 16 Januari 2027**, berikut langkah prioritas tim:
 
-1. **Sinkronisasi Repositori & Branching:**
-   - Semua anggota melakukan `git clone` / `git pull` dari branch `main`.
-   - Kerjakan fitur di branch masing-masing agar tidak terjadi konflik: `feat/security`, `feat/stego`, `feat/forensics`, `feat/api-ui`, lalu buat *Pull Request* ke `main`.
-2. **Eksekusi Paralel Fase 3, 4, dan 5 (Prioritas Tertinggi):**
-   - Karena `core/security/`, `core/steganography/`, dan `core/metrics/` terpisah satu sama lain, ketiga modul ini **bisa dikerjakan bersamaan** tanpa saling menunggu.
+1. **Review & Merge PR Branch `feat/stego` ke `main`:**
+   - Merge commit audit Fase 3 (`aa9cf84`) dan implementasi Fase 4 (`feat/stego`) ke `main`, lalu seluruh anggota menjalankan `git pull origin main`.
+   - Gunakan branch fitur terpisah untuk pekerjaan berikutnya: `feat/forensics`, `feat/api`, `feat/ui-integration`.
+2. **Eksekusi Fase 5 (Forensics & Metrics):**
+   - Karena `core/compression/`, `core/security/`, dan `core/steganography/` sudah tuntas, **Fase 5 (`core/metrics/`)** dapat langsung dibangun tanpa blocker dan bisa dikerjakan paralel dengan persiapan **Fase 6** (skema Pydantic v2 & SQLite WAL `audit_logs`).
 3. **Integrasi Backend API & Frontend (Fase 6–7):**
-   - Segera sambungkan ketiga modul `core/` ke FastAPI dan hubungkan seluruh tombol *upload/download/extract/forensics* di React `App.tsx`.
+   - Segera sambungkan keempat modul `core/` ke endpoint FastAPI di `main.py` dan hubungkan seluruh tombol *upload/download/extract/forensics* di React `App.tsx`.
 4. **Uji Demo End-to-End & Kesiapan Penilaian (Fase 8–9):**
    - Pastikan alur **encode → unduh PNG → upload ulang PNG → extract → data pasien pulih 100% (`BER = 0.00%`)** berjalan mulus di satu komputer demo.
    - Kriteria nilai maksimal **100** pada RTM Kelas 7A mewajibkan aplikasi: **orisinal, bermanfaat, berfungsi dengan baik, dan dapat dipresentasikan/didemonstrasikan**.
@@ -103,22 +108,22 @@ python run_system.py
 
 ## 4. 👥 Berapa Anggota yang Mengerjakan Project Ini?
 
-Berdasarkan dokumen resmi **RTM TK-PD** (`2026 RTM TKPD v.1.0.docx.pdf`, hal. 3):
-- **Proyek Tugas Akhir (Kelas 7A):** dikerjakan secara berkelompok dengan **maksimal 4 orang** per kelompok.
-- *(Catatan: batas maksimal 2 orang hanya berlaku untuk Tugas Presentasi Materi mingguan, bukan Proyek Tugas Akhir.)*
+Berdasarkan kesepakatan internal kelompok, proyek ini dikerjakan oleh **5 anggota**, dengan pembagian **Fase 3–7 masing-masing 1 anggota** serta **Fase 8–9 dikerjakan bersama**. *(Catatan administratif: dokumen resmi **RTM TK-PD** `2026 RTM TKPD v.1.0.docx.pdf` hal. 3 mencantumkan ketentuan formal maksimal 4 orang per kelompok Proyek Tugas Akhir — tim dapat mengonfirmasi kembali ke dosen pengampu bila diperlukan.)*
+
+*(Fase 1 & Fase 2 telah diselesaikan lebih awal sebagai fondasi bersama sebelum pembagian paralel Fase 3–7.)*
 
 ---
 
-## 5. 🧩 Pembagian Kerjaan Masing-Masing Anggota (4 Orang)
+## 5. 🧩 Pembagian Kerjaan Masing-Masing Anggota (5 Orang)
 
 | Anggota | Peran & Fokus | Folder / File Tanggung Jawab | Status & Pekerjaan Tersisa |
 | :--- | :--- | :--- | :--- |
-| **Anggota 1** | **Spesialis Kompresi Teks & Entropi** | `medcrypt-vault/backend/core/compression/` (`entropy.py`, `lz77.py`, `huffman.py`, `pipeline.py`) & `tests/test_compression.py` | ✅ **Core selesai (Fase 2).** Sisa: bantu QA integrasi akhir (Fase 8) dan siapkan penjelasan matematis Modul 1, 2, 4, 6 saat demo/tanya jawab. |
-| **Anggota 2** | **Spesialis Steganografi Domain Frekuensi** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) & `tests/test_steganography.py` | ⏳ **Belum dikerjakan (Fase 4).** Bangun 2D Haar DWT/IDWT, proteksi sub-band `LL`, penyisipan/ekstraksi QIM di `LH`+`HL`, dan *capacity pre-check*. |
-| **Anggota 3** | **Spesialis Kriptografi & Evaluasi Forensik** | `medcrypt-vault/backend/core/security/` (`cipher.py`, `framing.py`) + `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) + test-nya | ⏳ **Belum dikerjakan (Fase 3 & Fase 5).** Bangun AES-256-GCM + PBKDF2 + Header 90-byte `MCVT`, serta kalkulasi MSE, PSNR, SSIM, BER, Chi-Square ($\chi^2$), dan *Diff Map*. |
-| **Anggota 4** | **Spesialis API, Frontend UI/UX & Dokumentasi** | `medcrypt-vault/backend/api/` (`routes`, `schemas`, `services`, SQLite `audit_logs`) + `medcrypt-vault/frontend/src/` + slide & skrip demo | 🟡 **Shell UI preview sudah siap.** Sisa (**Fase 6, 7, 9**): bangun endpoint FastAPI lengkap, sambungkan *upload/download/extract*/grafik asli di UI shadcn/ui, dan siapkan paket demo akhir. |
-
-> **Catatan:** Jika jumlah anggota aktual kurang dari 4 orang, beban **Fase 3 & 5** dapat digabungkan dengan Anggota 1 (karena Fase 2 sudah tuntas), sementara Anggota 2 fokus di **Fase 4** dan Anggota 4 fokus di **Fase 6, 7, dan 9**.
+| **Anggota 1** | **Spesialis Kriptografi & Binary Framing (Fase 3)** | `medcrypt-vault/backend/core/security/` (`cipher.py`, `framing.py`) & `tests/test_security.py` | ✅ **Selesai (`59065dc`, diperketat di `aa9cf84`).** Sisa: ikut QA & presentasi (Fase 8–9). |
+| **Anggota 2 (Firdaus)** | **Spesialis Steganografi Domain Frekuensi 2D-DWT (Fase 4)** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) & `tests/test_steganography.py` | ✅ **Selesai di branch `feat/stego`.** Parity-preserving integer Haar QIM, `BER = 0.00%`, `PSNR = 62.20 dB`, `LL` utuh. Sisa: review PR, Fase 8–9. |
+| **Anggota 3** | **Spesialis Evaluasi Forensik & Metrik Kualitas (Fase 5)** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) & `tests/test_metrics.py` | ⏳ **Belum dikerjakan.** Bangun MSE, PSNR, SSIM, BER, uji statistik Chi-Square ($\chi^2$, $p > 0.05$), dan *Amplified Difference Map*. |
+| **Anggota 4** | **Spesialis Backend REST API & SQLite WAL (Fase 6)** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`, SQLite `audit_logs`) & `main.py` | ⏳ **Belum dikerjakan.** Bangun endpoint `/pipeline/encode`, `/pipeline/extract`, `/forensics/compare`, `/audit/logs`, skema Pydantic v2, & RFC 7807. |
+| **Anggota 5** | **Spesialis Integrasi Frontend PACS UI/UX (Fase 7)** | `medcrypt-vault/frontend/src/` (React 18, Tailwind CSS, `shadcn/ui`, `Recharts`) | 🟡 **Shell UI preview sudah siap.** Ganti mock di Tab 1–3 dengan integrasi API asli (upload X-Ray, download PNG stego, ekstraksi & grafik forensik nyata). |
+| **Seluruh Tim (5 Orang)** | **QA End-to-End & Presentasi Akhir (Fase 8 & 9)** | `tests/`, `sample_data/`, slide & skrip demo live | ⏳ **Dikerjakan bersama** setelah Fase 5–7 selesai menuju deadline **16 Januari 2027**. |
 
 ---
 

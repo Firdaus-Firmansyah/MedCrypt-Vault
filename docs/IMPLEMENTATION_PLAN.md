@@ -1,7 +1,7 @@
 # Implementation Plan & Engineering Checklist
 ## MedCrypt-Vault: Step-by-Step Build Roadmap (React 18 + shadcn/ui + FastAPI)
 
-> **Status Terkini (30 Desember 2026):** **Fase 1 & Fase 2 SELESAI (16/16 pytest PASS)** • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 3–9** menuju deadline **16 Januari 2027**.
+> **Status Terkini (31 Desember 2026):** **Fase 1–4 SELESAI di branch `feat/stego` (39/39 pytest PASS)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 5–9** menuju deadline **16 Januari 2027**.
 
 ---
 
@@ -84,27 +84,29 @@ gantt
 
 ---
 
-#### FASE 3: Cryptographic & Binary Framing Engine ✅ SELESAI
+#### FASE 3: Cryptographic & Binary Framing Engine ✅ SELESAI (Diperketat di `aa9cf84`)
 - [x] **Modul `cipher.py`:**
   - Penurunan kunci dengan `PBKDF2HMAC` (SHA-256, 600.000 iterasi, 16-byte salt acak).
   - Enkripsi dan dekripsi menggunakan `AESGCM` (256-bit key, 12-byte nonce acak, 16-byte authentication tag).
+  - Hardening audit: validasi tipe `ciphertext` (`TypeError`) dan penyempitan blok `except InvalidTag`.
 - [x] **Modul `framing.py`:**
   - Pembentukan paket biner 90-byte: Magic byte (`MCVT`), salt, nonce, compressed_size, original_size, auth_tag, SHA-256 hash.
-  - Parser dan validator frame biner pada saat ekstraksi.
+  - Parser dan validator frame biner pada saat ekstraksi, validasi input non-kosong, serta helper `peek_frame_header()`.
 
 ---
 
-#### FASE 4: Medical Steganography Engine (2D-DWT)
-- [ ] **Modul `dwt.py`:**
-  - Fungsi transformasi 2D Haar DWT menghasilkan matriks sub-band $LL, LH, HL, HH$.
+#### FASE 4: Medical Steganography Engine (2D-DWT) ✅ SELESAI (`feat/stego`)
+- [x] **Modul `dwt.py`:**
+  - Fungsi transformasi 2D Haar DWT menghasilkan matriks sub-band $LL, LH, HL, HH$ (Grayscale 2D & citra warna 3-channel via luminansi `Y` pada `YCrCb`).
   - Fungsi rekonstruksi 2D Inverse DWT (IDWT) dengan pemotongan rentang $[0, 255]$ dan pembulatan uint8.
-- [ ] **Modul `embedder.py`:**
-  - Pemeriksa kapasitas (*Capacity Pre-Check*): Memastikan panjang payload biner $\le \text{panjang koefisien}(LH + HL)$.
-  - Penyisipan adaptif dengan *Quantization Index Modulation (QIM)* pada sub-band $LH$ dan $HL$.
-  - Proteksi penuh sub-band $LL$ agar tidak diubah sama sekali.
-- [ ] **Modul `extractor.py`:**
-  - Ekstraksi urutan bit dari koefisien sub-band $LH$ dan $HL$ citra stego.
-  - Deteksi magic byte dan parsing frame payload biner.
+  - Pembatasan blok `2×2` utuh (`floor(H/2) × floor(W/2)`) agar dimensi ganjil (mis. `513×511`) bebas *edge-padding aliasing*.
+- [x] **Modul `embedder.py`:**
+  - Pemeriksa kapasitas (*Capacity Pre-Check*): Memastikan panjang payload biner $\le \text{panjang koefisien}(LH + HL)$ pada blok utuh.
+  - Penyisipan vektorisasi *Parity-Preserving Nearest-Lattice Integer QIM* ($\Delta \in [2.0, 6.0]$, default `4.0`) pada sub-band $LH$ dan $HL$ + rekonsiliasi paritas `HH` mod-4.
+  - Proteksi penuh sub-band $LL$ agar tidak diubah sama sekali (`ll_unchanged = True` di seluruh pengujian).
+- [x] **Modul `extractor.py`:**
+  - Ekstraksi urutan bit dari koefisien sub-band $LH$ dan $HL$ citra stego dengan pembulatan `np.round(..., 9)` sebelum modulo.
+  - Ekstraksi dua tahap terintegrasi dengan `peek_frame_header()` (90 byte pertama) lalu `unpack_frame(strict_length=True)`.
 
 ---
 
@@ -140,13 +142,14 @@ gantt
 
 ---
 
-#### FASE 8: Comprehensive Verification & Test Suite
+#### FASE 8: Comprehensive Verification & Test Suite 🟡 CORE SELESAI (39/39 PASS)
 - [ ] Uji coba otomatis via `pytest` mencakup:
-  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 16/16 test total lulus bersama `test_scaffolding.py`).
-  - [ ] Uji kekebalan enkripsi AES-GCM terhadap salah kunci (harus melempar exception otentikasi).
-  - Uji round-trip embedding dan ekstraksi pada citra rontgen resolusi $512 \times 512$, $1024 \times 1024$, dan $2048 \times 2048$.
-  - Verifikasi bahwa Bit Error Rate (**BER = 0.00%**) dan checksum SHA-256 cocok 100%.
-  - Verifikasi bahwa rata-rata skor **PSNR $> 40\text{ dB}$** dan **SSIM $> 0.990$**.
+  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 39/39 test total lulus bersama `test_scaffolding.py`, `test_security.py`, dan `test_steganography.py`).
+  - [x] Uji kekebalan enkripsi AES-GCM terhadap salah kunci, tampering, tipe non-bytes, dan `peek_frame_header` (`tests/test_security.py`).
+  - [x] Uji round-trip embedding dan ekstraksi pada citra rontgen resolusi $512 \times 512$, $1024 \times 1024$, $2048 \times 2048$, dimensi ganjil $513 \times 511$, warna RGB/BGR, dan tepi jenuh `0/255` (`tests/test_steganography.py`).
+  - [x] Verifikasi bahwa Bit Error Rate (**BER = 0.00%**) dan checksum SHA-256 cocok 100% pada alur penuh Fase 2 → Fase 3 → Fase 4 → PNG → balik.
+  - [x] Verifikasi bahwa skor uji terukur **PSNR = 51.66–74.25 dB** ($> 40\text{ dB}$) dan **SSIM = 0.9953–0.99997** ($> 0.990$).
+  - [ ] Uji metrik forensik Chi-Square (Fase 5) dan integrasi endpoint REST API end-to-end (Fase 6–7).
 
 ---
 
