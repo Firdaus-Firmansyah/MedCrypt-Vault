@@ -1,9 +1,22 @@
-import React from "react"
-import { Cpu, Zap, CheckCircle2, BarChart2 } from "lucide-react"
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
+import { CheckCircle2, Cpu, Zap } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 
 export interface CompressionStats {
   rawBytes: number
@@ -13,6 +26,7 @@ export interface CompressionStats {
   rawEntropy: number
   compressedEntropy: number
   algorithm: string
+  hexPreview?: string
 }
 
 interface Props {
@@ -30,68 +44,135 @@ export function CompressionMeter({
     algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
   },
 }: Props) {
+  const clampedSaving = Math.max(0, Math.min(100, stats.spaceSavingPercent))
+
   return (
-    <Card className="bg-slate-900/60 border-slate-800">
+    <Card className="clinical-card">
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base text-white flex items-center gap-2">
-            <Cpu className="w-4 h-4 text-cyan-400" /> Compression Engine Metrik (Modul 1, 2, 4, 6)
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
+              <Cpu className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span>
+              Metrik Compression <span className="text-[#12A89D]">Engine</span>{" "}
+              (Modul 1, 2, 4, 6)
+            </span>
           </CardTitle>
-          <Badge variant="success" className="text-[11px]">
-            <CheckCircle2 className="w-3 h-3 mr-1" /> Lossless (BER = 0.00%)
+          <Badge variant="success" className="px-3 py-1 text-[11px] font-semibold">
+            <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
+            Lossless (BER = 0.00%)
           </Badge>
         </div>
-        <CardDescription className="text-xs text-slate-400">
-          Algoritma Hibrida: LZ77 Sliding Window + Canonical Huffman Coding
+        <CardDescription className="text-xs text-[#64748B]">
+          {stats.algorithm}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
         {/* Space Saving Progress Bar */}
         <div className="space-y-1.5">
-          <div className="flex justify-between items-center text-xs">
-            <span className="text-slate-400">Penghematan Ruang Penyimpanan (Space Saving)</span>
-            <span className="text-cyan-400 font-bold text-sm">{stats.spaceSavingPercent}%</span>
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-[#475569]">
+              Penghematan Ruang Penyimpanan (Space Saving)
+            </span>
+            <span className="tabular-nums font-mono text-sm font-bold text-[#12A89D]">
+              {stats.spaceSavingPercent.toFixed(2)}%
+            </span>
           </div>
-          <Progress value={stats.spaceSavingPercent} className="h-2.5 bg-slate-800" />
+          <Progress
+            value={clampedSaving}
+            aria-label={`Penghematan ruang ${stats.spaceSavingPercent.toFixed(2)} persen`}
+            className="h-2.5 bg-[#E0F5F4]"
+          />
         </div>
 
         {/* Statistical Table */}
-        <Table>
-          <TableHeader>
-            <TableRow className="border-slate-800 hover:bg-transparent">
-              <TableHead className="text-slate-400 text-xs">Parameter</TableHead>
-              <TableHead className="text-slate-400 text-xs">Data Mentah (Raw)</TableHead>
-              <TableHead className="text-slate-400 text-xs">Hasil Kompresi</TableHead>
-              <TableHead className="text-slate-400 text-xs text-right">Efisiensi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody className="text-xs">
-            <TableRow className="border-slate-800/60">
-              <TableCell className="font-medium text-slate-300">Ukuran Berkas</TableCell>
-              <TableCell className="text-slate-400 font-mono">{stats.rawBytes.toLocaleString()} Byte</TableCell>
-              <TableCell className="text-cyan-400 font-mono">{stats.compressedBytes.toLocaleString()} Byte</TableCell>
-              <TableCell className="text-right text-emerald-400 font-bold">Rasio {stats.compressionRatio}:1</TableCell>
-            </TableRow>
-            <TableRow className="border-slate-800/60">
-              <TableCell className="font-medium text-slate-300">Shannon Entropy</TableCell>
-              <TableCell className="text-slate-400 font-mono">{stats.rawEntropy} bit/B</TableCell>
-              <TableCell className="text-cyan-400 font-mono">{stats.compressedEntropy} bit/B</TableCell>
-              <TableCell className="text-right text-slate-400">Max teoritis: 8.0</TableCell>
-            </TableRow>
-            <TableRow className="border-slate-800/60">
-              <TableCell className="font-medium text-slate-300">Struktur Kamus</TableCell>
-              <TableCell className="text-slate-400">Sliding Window 32 KB</TableCell>
-              <TableCell className="text-cyan-400">Canonical Bit-Lengths</TableCell>
-              <TableCell className="text-right text-emerald-400">Prefix-Free</TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+          <Table>
+            <TableHeader className="bg-[#F8FAFC]">
+              <TableRow className="border-[#E2E8F0] hover:bg-transparent">
+                <TableHead className="text-xs font-semibold text-[#475569]">
+                  Parameter
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-[#475569]">
+                  Data Mentah (Raw)
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-[#475569]">
+                  Hasil Kompresi
+                </TableHead>
+                <TableHead className="text-right text-xs font-semibold text-[#475569]">
+                  Efisiensi
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="text-xs">
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
+                <TableCell className="font-semibold text-[#1E293B]">
+                  Ukuran Berkas
+                </TableCell>
+                <TableCell className="tabular-nums font-mono text-[#64748B]">
+                  {stats.rawBytes.toLocaleString("id-ID")} Byte
+                </TableCell>
+                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72]">
+                  {stats.compressedBytes.toLocaleString("id-ID")} Byte
+                </TableCell>
+                <TableCell className="tabular-nums text-right font-bold text-emerald-700">
+                  Rasio {stats.compressionRatio.toFixed(2)}:1
+                </TableCell>
+              </TableRow>
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
+                <TableCell className="font-semibold text-[#1E293B]">
+                  Shannon Entropy
+                </TableCell>
+                <TableCell className="tabular-nums font-mono text-[#64748B]">
+                  {stats.rawEntropy.toFixed(4)} bit/B
+                </TableCell>
+                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72]">
+                  {stats.compressedEntropy.toFixed(4)} bit/B
+                </TableCell>
+                <TableCell className="text-right text-[#64748B]">
+                  Maks. teoritis: 8.0
+                </TableCell>
+              </TableRow>
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
+                <TableCell className="font-semibold text-[#1E293B]">
+                  Struktur Kamus
+                </TableCell>
+                <TableCell className="text-[#64748B]">
+                  Sliding Window 32 KB
+                </TableCell>
+                <TableCell className="font-medium text-[#0E7A72]">
+                  Canonical Bit-Lengths
+                </TableCell>
+                <TableCell className="text-right font-semibold text-emerald-700">
+                  Prefix-Free
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
 
-        <div className="rounded-lg bg-cyan-950/20 border border-cyan-500/20 p-2.5 flex items-center gap-2 text-xs text-cyan-300">
-          <Zap className="w-4 h-4 text-cyan-400 shrink-0" />
+        {stats.hexPreview && (
+          <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] px-3.5 py-2.5 text-[11px]">
+            <span className="mb-1 block font-medium text-[#64748B]">
+              Preview Hex Bitstream Terkompresi (32 Byte pertama):
+            </span>
+            <code className="block break-all font-mono font-semibold text-[#0E7A72]">
+              {stats.hexPreview}
+            </code>
+          </div>
+        )}
+
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#CBEBE9] bg-[#E0F5F4]/60 p-3 text-xs text-[#0E7A72]">
+          <Zap
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#12A89D]"
+            aria-hidden="true"
+          />
           <span>
-            <strong>Inspeksi Akademik:</strong> Tokenisasi LZ77 memangkas redundansi pola kata berulang, disusul Canonical Huffman yang mengoptimalkan panjang bit simbol frekuensi tinggi secara deterministik.
+            <strong>Inspeksi Akademik:</strong> Tokenisasi LZ77 memangkas
+            redundansi pola kata berulang, disusul Canonical Huffman yang
+            mengoptimalkan panjang bit simbol secara deterministik.
           </span>
         </div>
       </CardContent>

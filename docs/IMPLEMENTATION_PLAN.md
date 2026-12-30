@@ -84,11 +84,11 @@ gantt
 
 ---
 
-#### FASE 3: Cryptographic & Binary Framing Engine
-- [ ] **Modul `cipher.py`:**
+#### FASE 3: Cryptographic & Binary Framing Engine ✅ SELESAI
+- [x] **Modul `cipher.py`:**
   - Penurunan kunci dengan `PBKDF2HMAC` (SHA-256, 600.000 iterasi, 16-byte salt acak).
   - Enkripsi dan dekripsi menggunakan `AESGCM` (256-bit key, 12-byte nonce acak, 16-byte authentication tag).
-- [ ] **Modul `framing.py`:**
+- [x] **Modul `framing.py`:**
   - Pembentukan paket biner 90-byte: Magic byte (`MCVT`), salt, nonce, compressed_size, original_size, auth_tag, SHA-256 hash.
   - Parser dan validator frame biner pada saat ekstraksi.
 

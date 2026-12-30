@@ -29,7 +29,7 @@
 
 ## 1. 📊 Sudah Sejauh Mana Project Ini?
 
-Per **30 Desember 2026**, progres proyek berada di sekitar **30%–35% selesai** (**Fase 1 & Fase 2 tuntas**, serta prototipe *UI Preview* sudah berjalan). Repositori GitHub berada pada commit terakhir `27bbadb`.
+Per **31 Desember 2026**, progres proyek berada di sekitar **45%–50% selesai** (**Fase 1, Fase 2, dan Fase 3 tuntas**, serta UI/UX *Clinical Light & Radiology Dark Mode* sudah diperbarui).
 
 ### ✅ Yang Sudah Selesai & Berfungsi:
 - **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`), katalog panduan rekayasa lengkap di [`skills/README.md`](skills/README.md), serta auto-discovery skills untuk AI IDE di [`.agents/skills/`](.agents/skills/).
@@ -43,20 +43,22 @@ Per **30 Desember 2026**, progres proyek berada di sekitar **30%–35% selesai**
   - [`lz77.py`](medcrypt-vault/backend/core/compression/lz77.py) — *Sliding Window* 32 KB dengan optimasi *Hash-Chaining* 3-gram.
   - [`huffman.py`](medcrypt-vault/backend/core/compression/huffman.py) — *Canonical Huffman Coding* (Min-Heap, verifikasi *prefix property*, *bit-packer/unpacker*).
   - [`pipeline.py`](medcrypt-vault/backend/core/compression/pipeline.py) — *Adaptive Hybrid Pipeline* (`0x01` LZ77+Huffman, `0x02` Pure Huffman, `0x03` Pure LZ77, `0x00` Raw).
-  - **Unit Test:** **16/16 PASS** pada `test_scaffolding.py` & `test_compression.py` (`BER = 0.00%`).
-- **UI Preview Frontend (`React 18 + Vite + Tailwind CSS + shadcn/ui`):**
-  - Tampilan *Medical PACS Workstation* 3 tab di [`App.tsx`](medcrypt-vault/frontend/src/App.tsx) dan [`CompressionMeter.tsx`](medcrypt-vault/frontend/src/components/medical/CompressionMeter.tsx) sudah jadi secara visual (`npm run build` sukses 0 error).
-  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 3–6 selesai.
+- **Fase 3 — Cryptographic & Binary Framing Engine:**
+  - [`cipher.py`](medcrypt-vault/backend/core/security/cipher.py) — Enkripsi **AES-256-GCM AEAD**, derivasi kunci **PBKDF2-HMAC-SHA256** (`600.000` iterasi, salt 16 B, nonce 12 B, tag 16 B), `zeroize_buffer()`, dan *fail-closed* `AuthenticationFailedError`.
+  - [`framing.py`](medcrypt-vault/backend/core/security/framing.py) — Pembentukan & validasi **Header Biner 90-byte (`MCVT`)** + **74-byte AAD** + verifikasi integritas lapis ke-2 **SHA-256**.
+  - **Unit Test:** **27/27 PASS** pada `test_scaffolding.py`, `test_compression.py`, & `test_security.py` (`BER = 0.00%`).
+- **UI/UX Frontend (`React 18 + Vite + Tailwind CSS + shadcn/ui`):**
+  - Tampilan *Medical PACS Workstation* modern (Clinical Light & Radiology Dark toggle), Hero editorial + strip alur `01–04`, viewer X-ray dengan mini toolbar (`Contrast`, `2D-DWT Overlay`, `Zoom`), *Live Capacity Usage Bar*, *Animated 4-Step Pipeline Stepper*, dan *MCVT 90-Byte Header Inspector*.
+  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 4–6 selesai.
 
 ---
 
-## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 7 Fase: Fase 3–9)
+## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 6 Fase: Fase 4–9)
 
 Folder berikut sudah disiapkan namun isinya **masih kosong** (hanya `__init__.py`) dan harus segera dibangun:
 
 | Fase | Modul / Bagian yang Belum Selesai | Target Teknis & Kriteria Selesai |
 | :---: | :--- | :--- |
-| **Fase 3** | `medcrypt-vault/backend/core/security/` (`cipher.py`, `framing.py`) | Enkripsi **AES-256-GCM**, derivasi kunci **PBKDF2** (SHA-256, 600.000 iterasi, salt 16 B), dan frame biner **Header 90-byte (`MCVT`)** + checksum SHA-256. |
 | **Fase 4** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) | Transformasi **2D Haar DWT / IDWT**, proteksi mutlak sub-band `LL`, *capacity pre-check*, serta penyisipan & ekstraksi bit via **QIM** ($\Delta \in [2, 6]$) pada sub-band `LH` & `HL`. |
 | **Fase 5** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) | Kalkulasi nyata **MSE**, **PSNR** ($\ge 40$ dB), **SSIM** ($\ge 0.990$), **BER** ($0.00\%$), uji statistik **Chi-Square ($\chi^2$, $p > 0.05$)**, dan *Amplified Difference Map* ($|I - I'| \times 20$). |
 | **Fase 6** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`) + SQLite `audit_logs` | Endpoint nyata FastAPI: `POST /api/v1/pipeline/encode`, `POST /api/v1/pipeline/extract`, `POST /api/v1/forensics/compare`, `GET /api/v1/audit/logs`, serta skema Pydantic v2 & error RFC 7807. |
