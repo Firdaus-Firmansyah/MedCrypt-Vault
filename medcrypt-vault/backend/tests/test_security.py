@@ -36,6 +36,7 @@ from backend.core.security import (
     derive_key,
     encrypt_and_frame,
     pack_frame,
+    peek_frame_header,
     unpack_frame,
     verify_original_integrity,
     verify_sha256,
@@ -271,3 +272,45 @@ def test_verify_original_integrity_detects_mismatch():
     with pytest.raises(AuthenticationFailedError):
         verify_original_integrity(b"Short", header)
     assert not verify_sha256(original, b"\x00" * 10)
+
+
+def test_decrypt_raises_type_error_on_non_bytes_ciphertext():
+    """decrypt must surface TypeError instead of masking programming errors."""
+    cipher = AES256GCMCipher(iterations=FAST_ITERS)
+    with pytest.raises(TypeError):
+        cipher.decrypt(
+            ciphertext="not-bytes",  # type: ignore[arg-type]
+            passphrase="ValidPassword#1",
+            salt=b"\x01" * SALT_SIZE_BYTES,
+            nonce=b"\x02" * NONCE_SIZE_BYTES,
+            auth_tag=b"\x03" * AUTH_TAG_SIZE_BYTES,
+        )
+
+
+def test_encrypt_and_frame_rejects_empty_inputs():
+    """encrypt_and_frame rejects empty compressed_data or original_data."""
+    with pytest.raises(ValueError):
+        encrypt_and_frame(b"", b"non-empty", "ValidPass#1", iterations=FAST_ITERS)
+    with pytest.raises(ValueError):
+        encrypt_and_frame(b"non-empty", b"", "ValidPass#1", iterations=FAST_ITERS)
+
+
+def test_peek_frame_header_reads_prefix_only_and_validates():
+    """peek_frame_header parses only the leading 90 bytes for Phase 4 DWT extraction."""
+    raw = b"Clinical summary for two-stage DWT extraction"
+    frame = encrypt_and_frame(raw, raw, "TwoStage#1", iterations=FAST_ITERS)
+
+    # Works with only the 90-byte prefix (no payload yet)
+    header_prefix = peek_frame_header(frame[:HEADER_SIZE_BYTES])
+    assert header_prefix.magic == b"MCVT"
+    assert header_prefix.total_frame_size == len(frame)
+
+    # Works with trailing noise/padding bytes beyond the frame
+    header_padded = peek_frame_header(frame + b"\xff" * 64)
+    assert header_padded == header_prefix
+
+    # Rejects invalid magic and truncated prefix
+    with pytest.raises(CorruptFrameHeaderError):
+        peek_frame_header(b"BAD!" + frame[4:HEADER_SIZE_BYTES])
+    with pytest.raises(CorruptFrameHeaderError):
+        peek_frame_header(frame[:HEADER_SIZE_BYTES - 1])

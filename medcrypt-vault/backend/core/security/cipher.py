@@ -244,8 +244,13 @@ class AES256GCMCipher:
         Raises:
             AuthenticationFailedError: If key derivation or GCM tag
                 verification fails.
+            TypeError: If ciphertext is not bytes or bytearray.
             ValueError: If passphrase is empty or parameter sizes are invalid.
         """
+        if not isinstance(ciphertext, (bytes, bytearray)):
+            raise TypeError(
+                f"Ciphertext must be bytes or bytearray, got {type(ciphertext).__name__}."
+            )
         if len(salt) != SALT_SIZE_BYTES:
             raise ValueError(f"Salt must be exactly {SALT_SIZE_BYTES} bytes, got {len(salt)}.")
         if len(nonce) != NONCE_SIZE_BYTES:
@@ -255,14 +260,13 @@ class AES256GCMCipher:
                 f"Auth tag must be exactly {AUTH_TAG_SIZE_BYTES} bytes, got {len(auth_tag)}."
             )
 
+        ciphertext_bytes = bytes(ciphertext)
         key_buf = bytearray(derive_key(passphrase, salt, iterations=self.iterations))
         try:
             aesgcm = AESGCM(bytes(key_buf))
-            combined = ciphertext + auth_tag
+            combined = ciphertext_bytes + auth_tag
             return aesgcm.decrypt(nonce, combined, associated_data)
         except InvalidTag as exc:
-            raise AuthenticationFailedError(_GENERIC_AUTH_ERROR_MESSAGE) from exc
-        except Exception as exc:
             raise AuthenticationFailedError(_GENERIC_AUTH_ERROR_MESSAGE) from exc
         finally:
             zeroize_buffer(key_buf)

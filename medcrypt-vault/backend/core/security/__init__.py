@@ -26,6 +26,7 @@ from .framing import (
     deframe_and_decrypt,
     encrypt_and_frame,
     pack_frame,
+    peek_frame_header,
     unpack_frame,
     verify_original_integrity,
 )
@@ -52,6 +53,7 @@ __all__ = [
     "encrypt_and_frame",
     "encrypt_bytes",
     "pack_frame",
+    "peek_frame_header",
     "unpack_frame",
     "verify_original_integrity",
     "verify_sha256",
