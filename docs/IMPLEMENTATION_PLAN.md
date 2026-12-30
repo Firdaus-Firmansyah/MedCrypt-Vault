@@ -1,6 +1,8 @@
 # Implementation Plan & Engineering Checklist
 ## MedCrypt-Vault: Step-by-Step Build Roadmap (React 18 + shadcn/ui + FastAPI)
 
+> **Status Terkini (30 Desember 2026):** **Fase 1 & Fase 2 SELESAI (16/16 pytest PASS)** • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 3–9** menuju deadline **16 Januari 2027**.
+
 ---
 
 ### 1. Phased Architecture Breakdown
@@ -30,8 +32,8 @@ gantt
 
 ### 2. Rincian Pekerjaan Tiap Fase (Checklist)
 
-#### FASE 1: Inisialisasi Proyek & Scaffolding
-- [ ] Buat struktur folder proyek monorepo modular di folder `TUGAS AKHIR/medcrypt-vault`:
+#### FASE 1: Inisialisasi Proyek & Scaffolding ✅ SELESAI
+- [x] Buat struktur folder proyek monorepo modular di folder `TUGAS AKHIR/medcrypt-vault`:
   ```
   medcrypt-vault/
   ├── backend/
@@ -59,24 +61,23 @@ gantt
   ├── docs/                   # Spesifikasi lengkap (PRD, TRD, APP_FLOW, dll.)
   └── run_system.py           # Unified launcher (starts backend & frontend)
   ```
-- [ ] Siapkan Python virtual environment (`venv`) dengan pustaka:
-  `numpy`, `PyWavelets`, `opencv-python-headless`, `cryptography`, `pydantic`, `fastapi`, `uvicorn`, `pytest`.
-- [ ] Inisialisasi Frontend dengan Node.js (Vite + React + TypeScript):
+- [x] Siapkan dependensi Python (`requirements.txt`):
+  `numpy`, `PyWavelets`, `opencv-python-headless`, `cryptography`, `pydantic`, `fastapi`, `uvicorn`, `pytest`. *(Catatan: saat ini terpasang di environment Python 3.12 sistem; opsional buat `venv` jika dibutuhkan anggota tim.)*
+- [x] Inisialisasi Frontend dengan Node.js (Vite + React + TypeScript):
   `npm create vite@latest frontend -- --template react-ts`
 
 ---
 
-#### FASE 2: Core Compression & Entropy Engine (Pure Python)
-- [ ] **Modul `entropy.py`:**
-  - Fungsi `calculate_entropy(data: bytes) -> float` berbasis rumus Shannon.
+#### FASE 2: Core Compression & Entropy Engine (Pure Python) ✅ SELESAI
+- [x] **Modul `entropy.py`:**
+  - Fungsi `calculate_shannon_entropy(data: bytes) -> float` berbasis rumus Shannon.
   - Fungsi `calculate_image_entropy(image: np.ndarray) -> float`.
-- [ ] **Modul `lz77.py`:**
+- [x] **Modul `lz77.py`:**
   - Implementasi *Sliding Window* dengan Hash-Chaining untuk mencari *Longest Common Match*.
   - Parameter: $W_s = 32.768\text{ byte}$ (search buffer), $W_l = 256\text{ byte}$ (lookahead buffer), minimum match = 3 byte.
-  - Fungsi `compress(raw_bytes: bytes) -> list[Token]`.
-  - Fungsi `decompress(tokens: list[Token]) -> bytes`.
-- [ ] **Modul `huffman.py`:**
-  - Membangun *Min-Heap Priority Queue* berdasarkan frekuensi kemunculan token LZ77.
+  - Fungsi `tokenize` / `untokenize` serta `compress(data: bytes) -> bytes` & `decompress(packed_data: bytes) -> bytes`.
+- [x] **Modul `huffman.py`:**
+  - Membangun *Min-Heap Priority Queue* berdasarkan frekuensi kemunculan simbol/byte.
   - Memverifikasi aturan *Prefix Property* secara matematis.
   - Mengonversi pohon ke format *Canonical Huffman* untuk efisiensi serialisasi bitstream.
   - Bit-packer dan bit-unpacker untuk pembungkusan byte presisi tinggi.
@@ -129,26 +130,20 @@ gantt
 
 ---
 
-#### FASE 7: Interactive Medical PACS Frontend UI (shadcn/ui + Tailwind CSS)
-- [ ] Konfigurasi Tailwind CSS dan Tailwind Animate pada proyek React Vite.
-- [ ] Inisialisasi shadcn/ui dengan CLI:
-  `npx shadcn@latest init`
-- [ ] Pasang komponen shadcn/ui yang diperlukan:
-  `npx shadcn@latest add button card tabs slider badge progress dialog sonner table input label textarea separator tooltip`
-- [ ] Pasang pustaka pendukung UI:
-  `npm install lucide-react recharts clsx tailwind-merge axios`
-- [ ] Susun layout workstation medis:
-  - Header dengan status backend dan navigasi tab.
-  - Tab 1: Workflow Encode & Embed (Upload X-Ray, input formulir pasien, meteran kompresi, tombol eksekusi, unduh stego).
-  - Tab 2: Workflow Extract & Restore (Upload stego, PIN dokter, dialog resume rekam medis pasien).
-  - Tab 3: Forensic Lab (Slider perbandingan citra asli vs stego, visualizer 4 kuadran DWT, grafik interaktif Chi-Square & histogram Recharts).
+#### FASE 7: Interactive Medical PACS Frontend UI (shadcn/ui + Tailwind CSS) 🟡 SHELL PREVIEW SELESAI
+- [x] Konfigurasi Tailwind CSS v3 pada proyek React Vite.
+- [x] Konfigurasi `components.json` dan komponen shadcn/ui inti (`button`, `card`, `tabs`, `slider`, `badge`, `progress`, `dialog`, `table`, `input`, `label`, `separator`) di `src/components/ui/`.
+- [x] Pasang pustaka pendukung UI:
+  `lucide-react`, `recharts`, `clsx`, `tailwind-merge`, `axios`, `sonner`.
+- [x] Susun layout workstation medis (prototipe preview 3 tab di `App.tsx` + `CompressionMeter.tsx`).
+- [ ] Integrasi penuh ke REST API backend asli (upload X-Ray, download PNG stego nyata, ekstraksi nyata Tab 2, dan grafik forensik/Chi-Square/histogram asli Tab 3).
 
 ---
 
 #### FASE 8: Comprehensive Verification & Test Suite
 - [ ] Uji coba otomatis via `pytest` mencakup:
-  - 100% test pass pada kompresi-dekompresi LZ77 dan Huffman untuk berbagai jenis berkas teks.
-  - Uji kekebalan enkripsi AES-GCM terhadap salah kunci (harus melempar exception otentikasi).
+  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 16/16 test total lulus bersama `test_scaffolding.py`).
+  - [ ] Uji kekebalan enkripsi AES-GCM terhadap salah kunci (harus melempar exception otentikasi).
   - Uji round-trip embedding dan ekstraksi pada citra rontgen resolusi $512 \times 512$, $1024 \times 1024$, dan $2048 \times 2048$.
   - Verifikasi bahwa Bit Error Rate (**BER = 0.00%**) dan checksum SHA-256 cocok 100%.
   - Verifikasi bahwa rata-rata skor **PSNR $> 40\text{ dB}$** dan **SSIM $> 0.990$**.
