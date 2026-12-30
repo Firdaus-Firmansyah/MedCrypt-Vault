@@ -222,6 +222,26 @@ class FrameHeader:
         return header
 
 
+def peek_frame_header(raw_bytes: bytes) -> FrameHeader:
+    """Parses and validates only the leading 90-byte MCVT header prefix.
+
+    Designed for two-stage steganography extraction (Phase 4) so the extractor
+    can read the first 720 bits (90 bytes), validate the MCVT signature, and
+    determine exact total frame size before decoding remaining sub-band bits.
+
+    Args:
+        raw_bytes: Byte buffer containing at least the 90-byte header prefix.
+
+    Returns:
+        FrameHeader: Validated header dataclass.
+
+    Raises:
+        CorruptFrameHeaderError: If the prefix is truncated, magic bytes are
+            invalid, or version is unsupported.
+    """
+    return FrameHeader.from_bytes(raw_bytes[:HEADER_SIZE_BYTES])
+
+
 def pack_frame(header: FrameHeader, encrypted_payload: bytes) -> bytes:
     """Packs a validated 90-byte header and encrypted payload into one frame.
 
@@ -304,7 +324,15 @@ def encrypt_and_frame(
 
     Returns:
         bytes: Complete 90-byte header + ciphertext binary frame.
+
+    Raises:
+        ValueError: If compressed_data or original_data is empty.
     """
+    if not compressed_data:
+        raise ValueError("compressed_data cannot be empty.")
+    if not original_data:
+        raise ValueError("original_data cannot be empty.")
+
     salt = os.urandom(SALT_SIZE_BYTES)
     nonce = os.urandom(NONCE_SIZE_BYTES)
     original_size = len(original_data)
