@@ -32,7 +32,7 @@
 Per **30 Desember 2026**, progres proyek berada di sekitar **30%–35% selesai** (**Fase 1 & Fase 2 tuntas**, serta prototipe *UI Preview* sudah berjalan). Repositori GitHub berada pada commit terakhir `27bbadb`.
 
 ### ✅ Yang Sudah Selesai & Berfungsi:
-- **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`) serta 6 panduan rekayasa di [`skills/`](skills/).
+- **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`), katalog panduan rekayasa lengkap di [`skills/README.md`](skills/README.md), serta auto-discovery skills untuk AI IDE di [`.agents/skills/`](.agents/skills/).
 - **Fase 1 — Scaffolding & Data Sampel:**
   - Struktur monorepo `medcrypt-vault/backend/` dan `medcrypt-vault/frontend/`.
   - Peluncur terpadu [`medcrypt-vault/run_system.py`](medcrypt-vault/run_system.py).

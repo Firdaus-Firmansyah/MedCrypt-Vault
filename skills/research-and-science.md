@@ -31,3 +31,8 @@
   Tests whether pairs of values (PoVs) in the pixel histogram have been equalized by steganographic modification:
   $$\chi^2 = \sum_{k=1}^{128} \frac{(h_{2k} - h^*_{2k})^2}{h^*_{2k}}, \quad h^*_{2k} = \frac{h_{2k} + h_{2k+1}}{2}$$
   Target: $p\text{-value} > 0.05$ (Fail to reject null hypothesis; image appears natural and free of statistical anomalies).
+
+### 4. Scientific Visualization & Benchmarking (Data Science)
+- **Konsistensi Data Eksperimen:** Simpan parameter uji (nama citra, resolusi, ukuran payload, `delta`, timestamp) di setiap benchmark sehingga angka pada tabel laporan, grafik `Recharts` (frontend), dan diagram `matplotlib` (laporan) selalu 100% cocok dan dapat direproduksi.
+- **Visualisasi Jelas:** Sertakan satuan eksplisit (`Byte`, `bit/byte`, `dB`, `%`), garis ambang batas referensi (`PSNR = 40 dB`, `p = 0.05` pada grafik $\chi^2$), serta *tooltip* interaktif dengan angka tabular terformat.
+- **Uji Multi-Resolusi & Edge Cases:** Lakukan benchmark minimal pada citra `512×512`, `1024×1024`, dan `2048×2048`, serta pada payload teks tunggal vs multi-kunjungan vs data acak berentropi tinggi.

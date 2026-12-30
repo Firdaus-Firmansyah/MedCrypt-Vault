@@ -25,3 +25,12 @@
 - **Side-by-Side Synchronized Viewing:** Original cover vs. stego image with interactive split-slider.
 - **Sub-Band Exploration:** Interactive visual grid of the 4 DWT quadrants ($LL, LH, HL, HH$).
 - **Responsive Layout:** Optimized for desktop / clinical workstation displays (min-width: 1280px) while maintaining fluid responsive behavior down to mobile.
+
+### 4. Accessibility & Quality (`ui-ux-pro-max` & `web-design-guidelines`)
+- **Kontras WCAG AA:** Pastikan seluruh teks label, badge status, dan axis grafik memiliki rasio kontras ≥ 4.5:1 di atas latar `slate-950`/`slate-900`.
+- **Keyboard & ARIA:** Gunakan primitif Radix UI pada shadcn/ui agar tab, slider, dan dialog mendukung navigasi keyboard penuh (`Tab`, `Arrow`, `Escape`) serta label `htmlFor`/`aria-label`.
+- **Feedback Non-Destruktif:** Tampilkan status *loading* pada tombol eksekusi dan gunakan `Sonner` toast atau alert inline yang jelas (tidak bergantung pada warna saja — sertakan ikon dan teks).
+- **Empty & Error States:** Setiap area upload, dialog ekstraksi, dan panel grafik harus menangani kondisi kosong maupun error jaringan secara informatif.
+
+### 5. Interactive Diagrams Standard (`@xyflow/react`)
+- Setiap diagram alur sistem, pipeline kompresi-enkripsi-steganografi, atau state visualizer interaktif di antarmuka web **wajib menggunakan React Flow (`@xyflow/react`)** dari `https://github.com/xyflow/xyflow` (bukan paket legacy `reactflow`), lengkap dengan `import '@xyflow/react/dist/style.css'`, wrapper berdimensi eksplisit, dan `fitView`.

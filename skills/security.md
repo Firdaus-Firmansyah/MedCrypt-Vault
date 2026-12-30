@@ -15,3 +15,9 @@
 ### 3. Regulatory Compliance
 - **UU PDP No. 27/2022:** Protection of specific personal medical data against unauthorized interception.
 - **HIPAA Security Rule:** Encryption in transit and at rest, non-repudiation via SHA-256 integrity digest, and tamper-evident audit trails.
+
+### 4. Static Analysis & Web Security Checklist (`static-analysis` & `audit-website`)
+- **Validasi Unggahan Berkas:** Periksa MIME type, *magic bytes* file citra (jangan hanya ekstensi), dan batas ukuran file (mis. maks. 15 MB) untuk mencegah serangan DoS atau upload berbahaya.
+- **CORS & Konfigurasi Lokal:** Batasi `allow_origins` pada FastAPI ke origin frontend yang sah (`http://localhost:5173`, `http://127.0.0.1:5173`, atau env var `CORS_ORIGINS`); hindari wildcard `*` bersama `allow_credentials=True` untuk deployment produksi.
+- **Pencegahan Oracle & Bocor Rahasia:** Gunakan pesan error generik untuk kegagalan autentikasi (`AuthenticationFailedError`), jangan pernah mencatat passphrase atau plaintext EHR ke log/database, dan jangan commit secret (`.env`, API key, data pasien asli) ke GitHub.
+- **Audit Dependensi:** Periksa `pip list` / `requirements.txt` dan `npm audit` sebelum rilis demo akhir untuk memastikan tidak ada celah kritis pada paket web.
