@@ -1,1 +1,65 @@
-"""Quality, fidelity, and forensic steganalysis metrics package."""
+"""Quality, fidelity, and forensic steganalysis metrics package (Phase 5)."""
+
+from backend.core.metrics.quality import (
+    BERReport,
+    CLINICAL_PSNR_THRESHOLD_DB,
+    CLINICAL_SSIM_THRESHOLD,
+    ImageQualityReport,
+    MAX_PIXEL_VALUE,
+    SSIM_GAUSSIAN_SIGMA,
+    SSIM_GAUSSIAN_WIN_SIZE,
+    calculate_ber,
+    calculate_ber_details,
+    calculate_mse,
+    calculate_psnr,
+    calculate_ssim,
+    classify_clinical_quality,
+    evaluate_image_quality,
+)
+from backend.core.metrics.steganalysis import (
+    ChiSquareCurvePoint,
+    ChiSquareResult,
+    DEFAULT_CURVE_POINTS,
+    DEFAULT_DIFF_AMPLIFICATION,
+    DEFAULT_SIGNIFICANCE_LEVEL,
+    DifferenceMapResult,
+    ForensicComparisonReport,
+    chi_square_steganalysis,
+    compute_chi_square_curve,
+    compute_histogram,
+    generate_difference_map,
+    generate_dwt_subband_visualization,
+    run_forensic_comparison,
+)
+
+__all__ = [
+    # quality.py
+    "MAX_PIXEL_VALUE",
+    "CLINICAL_PSNR_THRESHOLD_DB",
+    "CLINICAL_SSIM_THRESHOLD",
+    "SSIM_GAUSSIAN_WIN_SIZE",
+    "SSIM_GAUSSIAN_SIGMA",
+    "BERReport",
+    "ImageQualityReport",
+    "calculate_mse",
+    "calculate_psnr",
+    "calculate_ssim",
+    "calculate_ber",
+    "calculate_ber_details",
+    "classify_clinical_quality",
+    "evaluate_image_quality",
+    # steganalysis.py
+    "DEFAULT_SIGNIFICANCE_LEVEL",
+    "DEFAULT_DIFF_AMPLIFICATION",
+    "DEFAULT_CURVE_POINTS",
+    "ChiSquareResult",
+    "ChiSquareCurvePoint",
+    "DifferenceMapResult",
+    "ForensicComparisonReport",
+    "compute_histogram",
+    "chi_square_steganalysis",
+    "compute_chi_square_curve",
+    "generate_difference_map",
+    "generate_dwt_subband_visualization",
+    "run_forensic_comparison",
+]

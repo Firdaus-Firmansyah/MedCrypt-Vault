@@ -1,7 +1,7 @@
 # Implementation Plan & Engineering Checklist
 ## MedCrypt-Vault: Step-by-Step Build Roadmap (React 18 + shadcn/ui + FastAPI)
 
-> **Status Terkini (31 Desember 2026):** **Fase 1–4 SELESAI di branch `feat/stego` (39/39 pytest PASS)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 5–9** menuju deadline **16 Januari 2027**.
+> **Status Terkini (31 Desember 2026):** **Fase 1–5 SELESAI (45/45 pytest PASS)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 6–9** menuju deadline **16 Januari 2027**.
 
 ---
 
@@ -110,16 +110,15 @@ gantt
 
 ---
 
-#### FASE 5: Forensic & Quality Analytics Engine
-- [ ] **Modul `quality.py`:**
-  - Perhitungan Mean Squared Error (MSE).
-  - Perhitungan Peak Signal-to-Noise Ratio (PSNR) dengan validasi $PSNR > 40\text{ dB}$.
-  - Perhitungan Structural Similarity Index (SSIM) menggunakan jendela Gaussian $11 \times 11$.
-  - Perhitungan Bit Error Rate (BER): Membandingkan bit asli vs bit terekskrak (target: $BER = 0.00\%$).
-- [ ] **Modul `steganalysis.py`:**
-  - Algoritma uji statistik $\chi^2$ (Chi-Square) pada histogram pasangan nilai piksel (PoVs).
-  - Kalkulasi nilai $p\text{-value}$ dan derajat kebebasan (*degrees of freedom*).
-  - Pembuatan peta selisih citra (*Amplified Difference Map* $|I - I'| \times 20$).
+#### FASE 5: Forensic & Quality Analytics Engine ✅ SELESAI
+- [x] **Modul `quality.py`:**
+  - Perhitungan Mean Squared Error (MSE) tervektorisasi (`calculate_mse`).
+  - Perhitungan Peak Signal-to-Noise Ratio (PSNR) dengan validasi $PSNR \ge 40\text{ dB}$ (`calculate_psnr`).
+  - Perhitungan Structural Similarity Index (SSIM) menggunakan jendela Gaussian $11 \times 11$ (`calculate_ssim`, $\sigma = 1.5$, Grayscale 2D & 3-channel color).
+  - Perhitungan Bit Error Rate (BER) untuk `bytes` dan array bit (`calculate_ber`, `calculate_ber_details`, target: $BER = 0.00\%$), serta `evaluate_image_quality()` terpadu dengan Shannon Entropy & verdict klinis.
+- [x] **Modul `steganalysis.py`:**
+  - Algoritma uji statistik $\chi^2$ (Chi-Square) pada histogram pasangan nilai piksel (PoVs) (`chi_square_steganalysis`) beserta derajat kebebasan (*degrees of freedom*) dan $p\text{-value}$ ($p > 0.05$ untuk citra alami/DWT, terdeteksi anomali pada LSB replacement).
+  - Kurva progresif Chi-Square (`compute_chi_square_curve`), histogram 256-bin (`compute_histogram`), peta selisih citra (*Amplified Difference Map* $|I - I'| \times 20$, `generate_difference_map`), visualisasi grid 2×2 sub-band DWT (`generate_dwt_subband_visualization`), dan orkestrator `run_forensic_comparison()`.
 
 ---
 
@@ -142,14 +141,15 @@ gantt
 
 ---
 
-#### FASE 8: Comprehensive Verification & Test Suite 🟡 CORE SELESAI (39/39 PASS)
+#### FASE 8: Comprehensive Verification & Test Suite 🟡 CORE SELESAI (45/45 PASS)
 - [ ] Uji coba otomatis via `pytest` mencakup:
-  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 39/39 test total lulus bersama `test_scaffolding.py`, `test_security.py`, dan `test_steganography.py`).
+  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 45/45 test total lulus bersama `test_scaffolding.py`, `test_security.py`, `test_steganography.py`, dan `test_metrics.py`).
   - [x] Uji kekebalan enkripsi AES-GCM terhadap salah kunci, tampering, tipe non-bytes, dan `peek_frame_header` (`tests/test_security.py`).
   - [x] Uji round-trip embedding dan ekstraksi pada citra rontgen resolusi $512 \times 512$, $1024 \times 1024$, $2048 \times 2048$, dimensi ganjil $513 \times 511$, warna RGB/BGR, dan tepi jenuh `0/255` (`tests/test_steganography.py`).
   - [x] Verifikasi bahwa Bit Error Rate (**BER = 0.00%**) dan checksum SHA-256 cocok 100% pada alur penuh Fase 2 → Fase 3 → Fase 4 → PNG → balik.
   - [x] Verifikasi bahwa skor uji terukur **PSNR = 51.66–74.25 dB** ($> 40\text{ dB}$) dan **SSIM = 0.9953–0.99997** ($> 0.990$).
-  - [ ] Uji metrik forensik Chi-Square (Fase 5) dan integrasi endpoint REST API end-to-end (Fase 6–7).
+  - [x] Uji metrik forensik Chi-Square, kurva progresif, *Amplified Difference Map*, dan deteksi anomali LSB replacement (`tests/test_metrics.py` — Fase 5).
+  - [ ] Integrasi endpoint REST API end-to-end (Fase 6–7).
 
 ---
 
