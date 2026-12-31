@@ -55,3 +55,22 @@ Thumbs.db
 
 # Temporary & Log files
 *.log
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# SQLite databases & WAL files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Runtime data & generated media artifacts
+data/
+medcrypt-vault/backend/data/
+medcrypt-vault/backend/artifacts/
+medcrypt-vault/backend/runtime/
+medcrypt-vault/backend/tmp/

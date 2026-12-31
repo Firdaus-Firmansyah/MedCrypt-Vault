@@ -20,11 +20,23 @@ def run_services():
     print(" 🏥 MEDCRYPT-VAULT: Medical EHR Compression & Steganography Platform")
     print("=" * 70)
 
-    # 1. Start FastAPI Backend
+    # 1. Start FastAPI Backend (canonical `backend.main:app` namespace from ROOT_DIR)
     print("[1/2] Starting FastAPI Backend on http://127.0.0.1:8000 ...")
     backend_proc = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8000", "--reload"],
-        cwd=str(BACKEND_DIR),
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "backend.main:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+            "--reload",
+            "--reload-dir",
+            "backend",
+        ],
+        cwd=str(ROOT_DIR),
     )
 
     # 2. Check frontend
