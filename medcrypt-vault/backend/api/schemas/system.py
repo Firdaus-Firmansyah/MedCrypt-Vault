@@ -6,6 +6,9 @@ from typing import List
 
 from pydantic import BaseModel, ConfigDict, Field
 
+MAX_COMPRESS_PREVIEW_CHARS: int = 1_048_576
+MAX_COMPRESS_PREVIEW_BYTES: int = 1_048_576
+
 
 class SystemHealthResponse(BaseModel):
     """System health metadata returned by ``GET /health`` and ``GET /api/v1/system/health``."""
@@ -25,7 +28,14 @@ class SystemHealthResponse(BaseModel):
 class CompressRequest(BaseModel):
     """Request schema for the legacy preview compression endpoint ``POST /api/v1/compress``."""
 
-    data: str = Field(..., min_length=1, description="Non-empty UTF-8 text or JSON payload.")
+    model_config = ConfigDict(extra="forbid")
+
+    data: str = Field(
+        ...,
+        min_length=1,
+        max_length=MAX_COMPRESS_PREVIEW_CHARS,
+        description="Non-empty UTF-8 text or JSON payload (max 1 MiB).",
+    )
 
 
 class CompressResponse(BaseModel):

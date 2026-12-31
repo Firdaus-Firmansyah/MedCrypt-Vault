@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from backend.api.schemas.system import (
     CompressRequest,
     CompressResponse,
+    MAX_COMPRESS_PREVIEW_BYTES,
     SystemHealthResponse,
 )
 from backend.core.compression.pipeline import compress_payload
+from backend.core.exceptions import CapacityExceededError
 
 SUPPORTED_CODECS: list[str] = [
     "Pure LZ77",
@@ -60,7 +62,7 @@ async def v1_health_check() -> SystemHealthResponse:
     tags=["Compression"],
     summary="Preview Hybrid Compression (LZ77 + Canonical Huffman)",
 )
-async def compress_text(req: CompressRequest) -> CompressResponse:
+async def compress_text(req: CompressRequest, response: Response) -> CompressResponse:
     """Compresses UTF-8 text/JSON payload using pure LZ77 + Canonical Huffman.
 
     Preserved for backward compatibility with the Phase 7 preview frontend.
@@ -68,8 +70,15 @@ async def compress_text(req: CompressRequest) -> CompressResponse:
     raw_bytes = req.data.encode("utf-8")
     if not raw_bytes:
         raise ValueError("Payload cannot be empty.")
+    if len(raw_bytes) > MAX_COMPRESS_PREVIEW_BYTES:
+        raise CapacityExceededError(
+            "Ukuran payload preview kompresi melebihi batas maksimum 1 MiB."
+        )
 
     compressed, metrics = compress_payload(raw_bytes)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     return CompressResponse(
         **metrics,
         hex_preview=compressed[:32].hex(" ").upper(),

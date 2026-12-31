@@ -97,6 +97,57 @@ def test_legacy_compress_endpoint_preserved():
     assert "hex_preview" in body
 
 
+def test_compress_sets_no_store_and_nosniff_headers():
+    """Legacy /api/v1/compress responses include no-store and nosniff headers."""
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/compress",
+        json={"data": "SYNTHETIC_HEADER_CHECK"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers.get("cache-control") == "no-store"
+    assert response.headers.get("pragma") == "no-cache"
+    assert response.headers.get("x-content-type-options") == "nosniff"
+
+
+def test_compress_rejects_extra_fields_with_rfc7807_422():
+    """Legacy /api/v1/compress forbids unknown request body fields (RFC 7807 422)."""
+    client = TestClient(app)
+    response = client.post(
+        "/api/v1/compress",
+        json={"data": "ok", "unexpected": True},
+    )
+
+    assert response.status_code == 422
+    assert response.headers["content-type"].startswith(PROBLEM_JSON_MEDIA_TYPE)
+    body = response.json()
+    assert body["status"] == 422
+    assert body["instance"] == "/api/v1/compress"
+
+
+def test_compress_rejects_oversized_payload_above_1mib():
+    """Legacy /api/v1/compress rejects >1M chars (422) and >1 MiB UTF-8 bytes (413)."""
+    client = TestClient(app)
+
+    too_many_chars = client.post(
+        "/api/v1/compress",
+        json={"data": "A" * (1_048_576 + 1)},
+    )
+    assert too_many_chars.status_code == 422
+    assert too_many_chars.headers["content-type"].startswith(PROBLEM_JSON_MEDIA_TYPE)
+    assert too_many_chars.json()["status"] == 422
+
+    # 600,000 'é' chars is < 1,048,576 chars but encodes to 1,200,000 UTF-8 bytes (> 1 MiB)
+    too_many_bytes = client.post(
+        "/api/v1/compress",
+        json={"data": "é" * 600_000},
+    )
+    assert too_many_bytes.status_code == 413
+    assert too_many_bytes.headers["content-type"].startswith(PROBLEM_JSON_MEDIA_TYPE)
+    assert too_many_bytes.json()["status"] == 413
+
+
 def test_openapi_and_swagger_ui_available():
     """OpenAPI schema JSON and Swagger UI HTML are accessible."""
     client = TestClient(app)

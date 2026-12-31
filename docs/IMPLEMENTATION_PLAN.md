@@ -1,7 +1,7 @@
 # Implementation Plan & Engineering Checklist
 ## MedCrypt-Vault: Step-by-Step Build Roadmap (React 18 + shadcn/ui + FastAPI)
 
-> **Status Terkini (31 Desember 2026):** **Fase 1–5 SELESAI di branch `feat/forensics-audit` (50/50 pytest PASS)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) berjalan dengan endpoint `/health` & `/api/v1/compress` • **Tersisa Fase 6–9** menuju deadline **16 Januari 2027**.
+> **Status Terkini (1 Januari 2027):** **Fase 1–6 SELESAI di branch `feat/api-audit` (136/136 pytest PASS di Python 3.12.6)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) siap disambungkan ke 9 endpoint asli • **Tersisa Fase 7–9** menuju deadline **16 Januari 2027**.
 
 ---
 
@@ -123,12 +123,16 @@ gantt
 
 ---
 
-#### FASE 6: Backend Service & REST API Layer (FastAPI)
-- [ ] Buat skema Pydantic v2 untuk formulir rekam medis pasien (`PatientRecordSchema`).
-- [ ] Endpoint `POST /api/v1/pipeline/encode`: Menerima berkas citra medis, formulir rekam medis JSON, dan passphrase $\to$ menghasilkan citra stego PNG + metrik kompresi & kualitas.
-- [ ] Endpoint `POST /api/v1/pipeline/extract`: Menerima berkas citra stego dan passphrase $\to$ mengembalikan JSON rekam medis utuh.
-- [ ] Endpoint `POST /api/v1/forensics/compare`: Menerima citra cover & stego $\to$ mengembalikan data JSON kurva Chi-square, SSIM, PSNR, dan peta selisih citra.
-- [ ] Endpoint `GET /api/v1/system/health`: Memeriksa status kesehatan server backend dan alokasi memori.
+#### FASE 6: Backend Service & REST API Layer (FastAPI) ✅ SELESAI (Diperketat di `feat/api-audit`)
+- [x] Skema Pydantic v2 modular (`api/schemas/`: `common.py`, `problem.py`, `system.py`, `pipeline.py`, `forensics.py`, `audit.py`) dengan `SecretStr` dan `extra="forbid"`.
+- [x] Infrastruktur inti: `api/config.py` (CORS eksplisit), `api/middleware.py` (ASGI pre-parsing body guard 32 MiB), `api/errors.py` (RFC 7807 `application/problem+json`), *zero-tempfile streaming multipart parser* (`multipart_parser.py`), `upload_validation.py` (magic bytes, anti-decompression-bomb thread-safe `25 MP`), dan `ArtifactStore` terisolasi (TTL `410 Gone`, anti-traversal/symlink).
+- [x] SQLite WAL Zero-Plaintext (`database.py`, `audit_repository.py`, `audit_service.py`) untuk tabel `audit_logs` & `doctor_sessions` dengan *parameterized queries* dan transaksi `BEGIN IMMEDIATE`.
+- [x] 9 Endpoint aktif:
+  - `POST /api/v1/pipeline/encode` & `GET /api/v1/download/{file_id}`
+  - `POST /api/v1/pipeline/extract`
+  - `POST /api/v1/forensics/compare` & `GET /api/v1/forensics/{file_id}`
+  - `GET /api/v1/audit/logs` (paginasi & filter)
+  - `GET /health`, `GET /api/v1/system/health`, dan `POST /api/v1/compress` (hardening `LOW-03`: 1 MiB, `extra="forbid"`, `Cache-Control: no-store`, `Pragma: no-cache`, `X-Content-Type-Options: nosniff`).
 
 ---
 
@@ -142,15 +146,16 @@ gantt
 
 ---
 
-#### FASE 8: Comprehensive Verification & Test Suite 🟡 CORE SELESAI (50/50 PASS)
+#### FASE 8: Comprehensive Verification & Test Suite 🟡 BACKEND & API SELESAI (136/136 PASS)
 - [ ] Uji coba otomatis via `pytest` mencakup:
-  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — 50/50 test total lulus bersama `test_scaffolding.py`, `test_security.py`, `test_steganography.py`, dan `test_metrics.py`).
+  - [x] 100% test pass pada kompresi-dekompresi LZ77 dan Huffman (`tests/test_compression.py` — **136/136 test total lulus di Python 3.12.6** bersama core Fase 3–5 dan 86 test API/DB/E2E Fase 6 termasuk hardening `LOW-03`).
   - [x] Uji kekebalan enkripsi AES-GCM terhadap salah kunci, tampering, tipe non-bytes, dan `peek_frame_header` (`tests/test_security.py`).
   - [x] Uji round-trip embedding dan ekstraksi pada citra rontgen resolusi $512 \times 512$, $1024 \times 1024$, $2048 \times 2048$, dimensi ganjil $513 \times 511$, warna RGB/BGR, dan tepi jenuh `0/255` (`tests/test_steganography.py`).
   - [x] Verifikasi bahwa Bit Error Rate (**BER = 0.00%**) dan checksum SHA-256 cocok 100% pada alur penuh Fase 2 → Fase 3 → Fase 4 → PNG → balik.
   - [x] Verifikasi bahwa skor uji terukur **PSNR = 51.66–74.25 dB** ($> 40\text{ dB}$) dan **SSIM = 0.9953–0.99997** ($> 0.990$).
   - [x] Uji metrik forensik Chi-Square, kurva progresif inkremental, *Amplified Difference Map*, citra identik JSON-safe, validasi `NaN`/`Inf`/`bool`, multi-resolusi `512/1024` + ganjil `513×511`, dan deteksi anomali LSB replacement (`tests/test_metrics.py` — Fase 5).
-  - [ ] Integrasi endpoint REST API end-to-end (Fase 6–7).
+  - [x] Uji integrasi REST API backend, SQLite WAL, RFC 7807, zero-tempfile multipart, keamanan artefak, & E2E backend (`test_api_foundation.py`, `test_api_schemas_and_uploads.py`, `test_audit_db.py`, `test_audit_api.py`, `test_pipeline_services.py`, `test_encode_api.py`, `test_extract_api.py`, `test_forensics_api.py`, `test_e2e_integration.py`).
+  - [ ] Uji E2E full-stack bersama UI frontend hasil integrasi Fase 7.
 
 ---
 
