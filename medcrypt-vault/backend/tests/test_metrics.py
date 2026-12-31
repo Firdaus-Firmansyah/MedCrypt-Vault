@@ -15,6 +15,7 @@ Verifies:
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -279,3 +280,74 @@ def test_color_image_quality_and_forensics():
     report = run_forensic_comparison(color_cover, stego)
     assert report.stego_chi_square.passed is True
     assert report.difference_map.difference_map.shape == color_cover.shape
+
+
+def test_identical_images_forensic_comparison_and_json_safety():
+    """Identical images yield MSE=0, inf PSNR mapped to None, and strict JSON output."""
+    img = _make_medical_phantom(256, 256)
+    report = run_forensic_comparison(img, img)
+
+    assert report.quality.mse == 0.0
+    assert math.isinf(report.quality.psnr_db)
+    assert report.quality.ssim == pytest.approx(1.0, abs=1e-6)
+    assert report.quality.to_dict()["psnr_db"] is None
+    assert report.difference_map.changed_pixel_count == 0
+    assert report.difference_map.max_abs_diff == 0
+
+    summary = report.to_summary_dict()
+    serialized = json.dumps(summary, allow_nan=False)
+    assert '"psnr_db": null' in serialized
+
+
+def test_numeric_parameter_validation_rejects_nan_inf_and_bool():
+    """Reject NaN/Inf/bool/float numeric parameters and handle small-image curves safely."""
+    img = _make_medical_phantom(64, 64)
+
+    for bad_float in (float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(ValueError):
+            calculate_psnr(img, img, max_pixel=bad_float)
+        with pytest.raises(ValueError):
+            calculate_ssim(img, img, sigma=bad_float)
+        with pytest.raises(ValueError):
+            generate_difference_map(img, img, amplification=bad_float)
+        with pytest.raises(ValueError):
+            run_forensic_comparison(img, img, significance_level=bad_float)
+
+    for bad_win in (True, False, 11.5):
+        with pytest.raises(ValueError):
+            calculate_ssim(img, img, win_size=bad_win)  # type: ignore[arg-type]
+
+    for bad_pts in (True, False, 5.5):
+        with pytest.raises(ValueError):
+            compute_chi_square_curve(img, num_points=bad_pts)  # type: ignore[arg-type]
+
+    # Small 4x4 image with num_points > total_pixels must clamp cleanly and match full scan
+    tiny = np.arange(16, dtype=np.uint8).reshape(4, 4) * 15
+    curve = compute_chi_square_curve(tiny, num_points=20)
+    full = chi_square_steganalysis(tiny)
+    assert len(curve) == 20
+    assert all(1 <= pt.pixel_count <= 16 for pt in curve)
+    assert curve[-1].pixel_count == 16
+    assert curve[-1].chi_square_statistic == pytest.approx(full.chi_square_statistic, abs=1e-12)
+    assert curve[-1].p_value == pytest.approx(full.p_value, abs=1e-12)
+
+
+@pytest.mark.parametrize("height,width", [(512, 512), (1024, 1024), (513, 511)])
+def test_multiresolution_and_odd_dimensions_metrics_and_dwt_grid(height: int, width: int):
+    """Verify Phase 5 metrics and DWT visualization grid across resolutions and odd shapes."""
+    cover = _make_medical_phantom(height, width)
+    raw = (b"Phase 5 multi-resolution forensic check. " * 30)[:1024]
+    frame = encrypt_and_frame(raw, raw, "Phase5Multi#Key", iterations=FAST_ITERS)
+
+    stego = embed_payload(cover, frame, delta=DEFAULT_QUANT_STEP).stego_image
+    extracted, _ = extract_frame(stego, delta=DEFAULT_QUANT_STEP)
+    assert calculate_ber(frame, extracted) == 0.0
+
+    report = run_forensic_comparison(cover, stego)
+    assert report.quality.psnr_db >= CLINICAL_PSNR_THRESHOLD_DB
+    assert report.quality.ssim >= CLINICAL_SSIM_THRESHOLD
+    assert report.stego_chi_square.passed is True
+
+    grid = generate_dwt_subband_visualization(stego)
+    assert grid.shape == (2 * math.ceil(height / 2), 2 * math.ceil(width / 2))
+    assert grid.dtype == np.uint8

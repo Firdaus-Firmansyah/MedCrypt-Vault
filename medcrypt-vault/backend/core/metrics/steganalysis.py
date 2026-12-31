@@ -11,6 +11,7 @@ Provides pure, vectorized forensic inspection tools for MedCrypt-Vault:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any, Dict, List
 
@@ -273,7 +274,7 @@ def compute_chi_square_curve(
     Raises:
         ValueError: If num_points < 2 or significance_level is invalid.
     """
-    if num_points < 2:
+    if isinstance(num_points, bool) or not isinstance(num_points, int) or num_points < 2:
         raise ValueError(f"num_points must be >= 2, got {num_points}.")
     if not (0.0 < significance_level < 1.0):
         raise ValueError(
@@ -283,12 +284,20 @@ def compute_chi_square_curve(
     plane_flat = _extract_luminance_plane(image).ravel()
     total_pixels = int(plane_flat.size)
     points: List[ChiSquareCurvePoint] = []
+    cumulative_hist = np.zeros(256, dtype=np.int64)
+    prev_count = 0
 
     for idx in range(1, num_points + 1):
         fraction = idx / num_points
-        count = max(1, int(round(total_pixels * fraction)))
-        hist = np.bincount(plane_flat[:count], minlength=256).astype(np.int64)
-        res = _chi_square_from_histogram(hist, significance_level=significance_level)
+        count = max(1, min(total_pixels, int(round(total_pixels * fraction))))
+        if count > prev_count:
+            cumulative_hist += np.bincount(
+                plane_flat[prev_count:count], minlength=256
+            ).astype(np.int64)
+            prev_count = count
+        res = _chi_square_from_histogram(
+            cumulative_hist, significance_level=significance_level
+        )
         points.append(
             ChiSquareCurvePoint(
                 sample_percent=fraction * 100.0,
@@ -325,8 +334,8 @@ def generate_difference_map(
         ValueError: If amplification <= 0.
     """
     validate_image_pair(cover, stego)
-    if amplification <= 0.0:
-        raise ValueError(f"amplification must be positive, got {amplification}.")
+    if not math.isfinite(amplification) or amplification <= 0.0:
+        raise ValueError(f"amplification must be finite and positive, got {amplification}.")
 
     abs_diff = np.abs(cover.astype(np.int16) - stego.astype(np.int16))
     amplified = np.clip(np.round(abs_diff.astype(np.float64) * amplification), 0, 255).astype(
@@ -408,6 +417,10 @@ def run_forensic_comparison(
     Returns:
         ForensicComparisonReport: Structured forensic comparison output.
     """
+    if not (0.0 < significance_level < 1.0):
+        raise ValueError(
+            f"significance_level must be strictly between 0 and 1, got {significance_level}."
+        )
     validate_image_pair(cover, stego)
 
     quality = evaluate_image_quality(cover, stego)

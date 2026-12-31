@@ -203,8 +203,8 @@ def calculate_psnr(
         InvalidImageFormatError: If images are invalid or have mismatched shapes.
         ValueError: If max_pixel is not strictly positive.
     """
-    if max_pixel <= 0.0:
-        raise ValueError(f"max_pixel must be positive, got {max_pixel}.")
+    if not math.isfinite(max_pixel) or max_pixel <= 0.0:
+        raise ValueError(f"max_pixel must be finite and positive, got {max_pixel}.")
     mse = calculate_mse(cover, stego)
     if mse == 0.0:
         return float("inf")
@@ -237,10 +237,15 @@ def calculate_ssim(
         ValueError: If win_size is not an odd integer >= 3 or sigma <= 0.
     """
     validate_image_pair(cover, stego)
-    if win_size < 3 or win_size % 2 == 0:
+    if (
+        isinstance(win_size, bool)
+        or not isinstance(win_size, int)
+        or win_size < 3
+        or win_size % 2 == 0
+    ):
         raise ValueError(f"win_size must be an odd integer >= 3, got {win_size}.")
-    if sigma <= 0.0:
-        raise ValueError(f"sigma must be positive, got {sigma}.")
+    if not math.isfinite(sigma) or sigma <= 0.0:
+        raise ValueError(f"sigma must be finite and positive, got {sigma}.")
 
     min_dim = min(cover.shape[0], cover.shape[1])
     if min_dim < 3:

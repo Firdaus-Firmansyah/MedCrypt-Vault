@@ -6,7 +6,7 @@
 > **Dosen Pengampu:** Ir. Dimas Febriawan, S.Kom., M.T.I.  
 > **Batas Pengumpulan (RTM Kelas 7A):** **16 Januari 2027**  
 > **Target Capaian:** Nilai Sempurna (100 Poin) sesuai Rubrik RTM  
-> **Terakhir Diperbarui:** 31 Desember 2026 (Branch `feat/stego` — audit Fase 3 `aa9cf84` & implementasi Fase 4 selesai)
+> **Terakhir Diperbarui:** 31 Desember 2026 (Branch `feat/forensics-audit` — audit & hardening Fase 5 di atas `feat/forensics` `545f44f`)
 
 ---
 
@@ -52,14 +52,14 @@ Per **31 Desember 2026**, progres proyek berada di sekitar **70% selesai** (**Fa
   - [`extractor.py`](medcrypt-vault/backend/core/steganography/extractor.py) — Ekstraksi dua tahap terintegrasi dengan `peek_frame_header()` lalu `unpack_frame(strict_length=True)`.
   - **Hasil Uji Terukur (`chest_xray_512.png` + `sample_ehr_01.json`, `delta = 4.0`):** `raw = 1.693 B` → `compressed = 1.201 B` → `frame = 1.291 B` (`10.328 / 131.072 bit`, utilisasi `7,88%`), **MSE = `0.039207`**, **PSNR = `62.20 dB`** (target `>= 40 dB`), **SSIM = `0.999405`** (target `>= 0.990`), **BER = `0.00%`**, `ll_unchanged = True`.
   - **Multi-Resolusi & Sapuan Parameter:** `512×512` (`62.18 dB`), `1024×1024` (`68.24 dB`), `2048×2048` (`74.25 dB`), ganjil `513×511` (`62.18 dB`), warna `512×512×3` (`51.66 dB`, `SSIM = 0.995295`), tepi jenuh `0/255` (`65.67 dB`), serta `delta = 2.0..6.0` (`64.37–65.61 dB`) seluruhnya **`BER = 0.00%`** dan `ll_unchanged = True`.
-- **Fase 5 — Forensic & Quality Analytics Engine:**
+- **Fase 5 — Forensic & Quality Analytics Engine (Diperketat di `feat/forensics-audit`):**
   - [`quality.py`](medcrypt-vault/backend/core/metrics/quality.py) — Kalkulasi tervektorisasi **MSE**, **PSNR** (target $\ge 40.0$ dB), **SSIM** (jendela Gaussian $11 \times 11$, $\sigma = 1.5$, target $\ge 0.990$), **BER** (`bytes` & bit array, target $0.00\%$), serta `evaluate_image_quality()` terpadu dengan *Shannon Entropy* & verdict klinis.
-  - [`steganalysis.py`](medcrypt-vault/backend/core/metrics/steganalysis.py) — Uji statistik **Chi-Square ($\chi^2$)** pada *Pairs of Values (PoVs)* dengan derajat kebebasan & $p\text{-value}$ ($p > 0.05$ untuk citra alami/DWT, mendeteksi anomali LSB replacement), kurva progresif $\chi^2$, histogram 256-bin, *Amplified Difference Map* ($|I - I'| \times 20$), visualisasi grid 2×2 sub-band DWT, dan orkestrator `run_forensic_comparison()`.
+  - [`steganalysis.py`](medcrypt-vault/backend/core/metrics/steganalysis.py) — Uji statistik **Chi-Square ($\chi^2$)** pada *Pairs of Values (PoVs)* dengan derajat kebebasan & $p\text{-value}$ ($p > 0.05$ untuk citra alami/DWT, mendeteksi anomali LSB replacement), kurva progresif $\chi^2$ inkremental $O(N)$, histogram 256-bin, *Amplified Difference Map* ($|I - I'| \times 20$), visualisasi grid 2×2 sub-band DWT, dan orkestrator `run_forensic_comparison()`.
   - **Hasil Uji Terukur (`chest_xray_512.png` + `sample_ehr_01.json`, `delta = 4.0`):** `PSNR = 61.98 dB`, `SSIM = 0.999386`, `BER = 0.00%`, `Chi-Square stego = 1377.02 (df = 118, p = 1.0 > 0.05, LOLOS)`, `max_abs_diff = 1` (`4.12%` piksel berubah).
-- **Unit & Integration Test Suite:** **45/45 PASS** pada `test_scaffolding.py`, `test_compression.py`, `test_security.py`, `test_steganography.py`, dan `test_metrics.py` (frontend `npm run build` juga exit code `0`).
+- **Unit & Integration Test Suite:** **50/50 PASS** pada `test_scaffolding.py`, `test_compression.py`, `test_security.py`, `test_steganography.py`, dan `test_metrics.py` (frontend `npm run build` juga exit code `0`).
 - **UI/UX Frontend (`React 18 + Vite + Tailwind CSS + shadcn/ui`):**
   - Tampilan *Medical PACS Workstation* modern (Clinical Light & Radiology Dark toggle), Hero editorial + strip alur `01–04`, viewer X-ray dengan mini toolbar (`Contrast`, `2D-DWT Overlay`, `Zoom`), *Live Capacity Usage Bar*, *Animated 4-Step Pipeline Stepper*, dan *MCVT 90-Byte Header Inspector*.
-  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 5–6 selesai.
+  - **Catatan penting:** Saat ini di [`main.py`](medcrypt-vault/backend/main.py) baru endpoint `/health` dan `/api/v1/compress` yang nyata. **Tab 2 (*Extract*) dan Tab 3 (*Forensic Lab*) masih berupa simulasi/mock** dan menunggu backend Fase 6 selesai.
 
 ---
 
@@ -71,7 +71,7 @@ Folder berikut sudah disiapkan namun isinya **masih kosong** (hanya `__init__.py
 | :---: | :--- | :--- |
 | **Fase 6** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`) + SQLite `audit_logs` | Endpoint nyata FastAPI: `POST /api/v1/pipeline/encode`, `POST /api/v1/pipeline/extract`, `POST /api/v1/forensics/compare`, `GET /api/v1/audit/logs`, serta skema Pydantic v2 & error RFC 7807. |
 | **Fase 7** | Integrasi penuh `medcrypt-vault/frontend/src/` ke API asli | Ganti seluruh data *mock* di Tab 1, 2, dan 3 dengan *upload* file X-Ray asli, unduh PNG stego asli, ekstraksi nyata dengan autentikasi passphrase, serta grafik forensik/histogram dari hasil perhitungan asli. |
-| **Fase 8** | End-to-End QA & API Integration Test Suite (`medcrypt-vault/backend/tests/`) | Lengkapi uji otomatis metrics/Chi-Square dan integrasi endpoint FastAPI (unit & pipeline test core Fase 2–4 sudah lulus 39/39). |
+| **Fase 8** | End-to-End QA & API Integration Test Suite (`medcrypt-vault/backend/tests/`) | Lengkapi uji integrasi endpoint FastAPI (unit & pipeline test core Fase 2–5 sudah lulus 50/50). |
 | **Fase 9** | Paket Presentasi & Demo Live | Dataset uji radiologi (Chest X-Ray, Brain MRI, Dental X-Ray), skrip demonstrasi langsung di depan dosen, serta slide/laporan akhir pendukung. |
 
 ---
@@ -80,13 +80,12 @@ Folder berikut sudah disiapkan namun isinya **masih kosong** (hanya `__init__.py
 
 Dengan sisa waktu **16 hari menuju deadline 16 Januari 2027**, berikut langkah prioritas tim:
 
-1. **Review & Merge PR Branch `feat/stego` ke `main`:**
-   - Merge commit audit Fase 3 (`aa9cf84`) dan implementasi Fase 4 (`feat/stego`) ke `main`, lalu seluruh anggota menjalankan `git pull origin main`.
-   - Gunakan branch fitur terpisah untuk pekerjaan berikutnya: `feat/forensics`, `feat/api`, `feat/ui-integration`.
-2. **Eksekusi Fase 5 (Forensics & Metrics):**
-   - Karena `core/compression/`, `core/security/`, dan `core/steganography/` sudah tuntas, **Fase 5 (`core/metrics/`)** dapat langsung dibangun tanpa blocker dan bisa dikerjakan paralel dengan persiapan **Fase 6** (skema Pydantic v2 & SQLite WAL `audit_logs`).
-3. **Integrasi Backend API & Frontend (Fase 6–7):**
-   - Segera sambungkan keempat modul `core/` ke endpoint FastAPI di `main.py` dan hubungkan seluruh tombol *upload/download/extract/forensics* di React `App.tsx`.
+1. **Review & Merge PR Fase 5 (`feat/forensics-audit`) ke `main`:**
+   - Review hasil implementasi Fase 5 (`545f44f`) beserta *hardening* audit di branch `feat/forensics-audit`, lalu merge ke `main` dan minta seluruh anggota menjalankan `git pull origin main`.
+2. **Eksekusi Fase 6 (`feat/api` — Backend REST API & SQLite WAL):**
+   - Seluruh modul `core/` (Fase 2–5) sudah tuntas tanpa blocker. Tim Fase 6 dapat langsung membangun endpoint `/pipeline/encode`, `/pipeline/extract`, `/forensics/compare`, `/audit/logs`, skema Pydantic v2, RFC 7807, dan SQLite WAL `audit_logs`.
+3. **Integrasi Frontend (Fase 7 — `feat/ui-integration`):**
+   - Hubungkan seluruh tombol *upload/download/extract/forensics* dan grafik di React `App.tsx` ke endpoint FastAPI asli.
 4. **Uji Demo End-to-End & Kesiapan Penilaian (Fase 8–9):**
    - Pastikan alur **encode → unduh PNG → upload ulang PNG → extract → data pasien pulih 100% (`BER = 0.00%`)** berjalan mulus di satu komputer demo.
    - Kriteria nilai maksimal **100** pada RTM Kelas 7A mewajibkan aplikasi: **orisinal, bermanfaat, berfungsi dengan baik, dan dapat dipresentasikan/didemonstrasikan**.
@@ -122,8 +121,8 @@ Berdasarkan kesepakatan internal kelompok, proyek ini dikerjakan oleh **5 anggot
 | Anggota | Peran & Fokus | Folder / File Tanggung Jawab | Status & Pekerjaan Tersisa |
 | :--- | :--- | :--- | :--- |
 | **Anggota 1** | **Spesialis Kriptografi & Binary Framing (Fase 3)** | `medcrypt-vault/backend/core/security/` (`cipher.py`, `framing.py`) & `tests/test_security.py` | ✅ **Selesai (`59065dc`, diperketat di `aa9cf84`).** Sisa: ikut QA & presentasi (Fase 8–9). |
-| **Anggota 2 (Firdaus)** | **Spesialis Steganografi Domain Frekuensi 2D-DWT (Fase 4)** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) & `tests/test_steganography.py` | ✅ **Selesai di branch `feat/stego`.** Parity-preserving integer Haar QIM, `BER = 0.00%`, `PSNR = 62.20 dB`, `LL` utuh. Sisa: review PR, Fase 8–9. |
-| **Anggota 3** | **Spesialis Evaluasi Forensik & Metrik Kualitas (Fase 5)** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) & `tests/test_metrics.py` | ✅ **Selesai.** MSE, PSNR, SSIM ($11\times 11$ Gaussian), BER, uji statistik Chi-Square ($\chi^2$, $p > 0.05$), kurva progresif, *Amplified Difference Map* ($\times 20$), & 6 unit/integration test lulus (total 45/45 PASS). |
+| **Anggota 2 (Firdaus)** | **Spesialis Steganografi Domain Frekuensi 2D-DWT (Fase 4)** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) & `tests/test_steganography.py` | ✅ **Selesai (merged ke `main` `04fe771`).** Parity-preserving integer Haar QIM, `BER = 0.00%`, `PSNR = 62.20 dB`, `LL` utuh. Sisa: Fase 8–9. |
+| **Anggota 3** | **Spesialis Evaluasi Forensik & Metrik Kualitas (Fase 5)** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) & `tests/test_metrics.py` | ✅ **Selesai (diperketat di `feat/forensics-audit`).** MSE, PSNR, SSIM ($11\times 11$ Gaussian), BER, uji statistik Chi-Square ($\chi^2$, $p > 0.05$), kurva progresif inkremental $O(N)$, *Amplified Difference Map* ($\times 20$), & 50/50 pytest PASS. |
 | **Anggota 4** | **Spesialis Backend REST API & SQLite WAL (Fase 6)** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`, SQLite `audit_logs`) & `main.py` | ⏳ **Belum dikerjakan.** Bangun endpoint `/pipeline/encode`, `/pipeline/extract`, `/forensics/compare`, `/audit/logs`, skema Pydantic v2, & RFC 7807. |
 | **Anggota 5** | **Spesialis Integrasi Frontend PACS UI/UX (Fase 7)** | `medcrypt-vault/frontend/src/` (React 18, Tailwind CSS, `shadcn/ui`, `Recharts`) | 🟡 **Shell UI preview sudah siap.** Ganti mock di Tab 1–3 dengan integrasi API asli (upload X-Ray, download PNG stego, ekstraksi & grafik forensik nyata). |
 | **Seluruh Tim (5 Orang)** | **QA End-to-End & Presentasi Akhir (Fase 8 & 9)** | `tests/`, `sample_data/`, slide & skrip demo live | ⏳ **Dikerjakan bersama** setelah Fase 5–7 selesai menuju deadline **16 Januari 2027**. |
