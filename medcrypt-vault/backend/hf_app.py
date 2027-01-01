@@ -17,6 +17,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 # Safe writable defaults for Hugging Face Spaces ephemeral container filesystem
+os.environ["GRADIO_SSR_MODE"] = "false"
 os.environ.setdefault("MEDCRYPT_DB_PATH", "/tmp/medcrypt_audit.db")
 os.environ.setdefault("MEDCRYPT_ARTIFACTS_DIR", "/tmp/medcrypt_artifacts")
 os.environ.setdefault(
@@ -47,8 +48,12 @@ with gr.Blocks(title="MedCrypt-Vault API") as demo:
         """
     )
 
-app = gr.mount_gradio_app(fastapi_app, demo, path="/")
+app = gr.mount_gradio_app(fastapi_app, demo, path="/", ssr_mode=False)
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "7860"))
+    port = int(
+        os.environ.get("GRADIO_SERVER_PORT")
+        or os.environ.get("PORT")
+        or "7860"
+    )
     uvicorn.run(app, host="0.0.0.0", port=port)
