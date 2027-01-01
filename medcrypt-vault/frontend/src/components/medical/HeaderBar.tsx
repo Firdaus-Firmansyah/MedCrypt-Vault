@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BookOpen, Menu, Moon, ShieldCheck, Sun, X } from "lucide-react"
+import { BookOpen, Menu, Moon, Sun, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -23,9 +23,9 @@ interface HeaderBarProps {
 }
 
 const SECTION_LINKS = [
-  { id: "workspace", label: "Workstation" },
-  { id: "kapabilitas", label: "Kapabilitas" },
-  { id: "arsitektur-3d", label: "3D Layers" },
+  { id: "tentang", label: "Tentang" },
+  { id: "workspace", label: "Aplikasi" },
+  { id: "kapabilitas", label: "Fitur" },
   { id: "cara-kerja", label: "Cara Kerja" },
   { id: "faq", label: "FAQ" },
 ]
@@ -41,6 +41,7 @@ export function HeaderBar({
 }: HeaderBarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>("")
 
   useEffect(() => {
     const onScroll = () => {
@@ -49,6 +50,31 @@ export function HeaderBar({
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  useEffect(() => {
+    const sectionEls = SECTION_LINKS.map((item) =>
+      document.getElementById(item.id)
+    ).filter((el): el is HTMLElement => el !== null)
+    if (sectionEls.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id)
+        }
+      },
+      {
+        rootMargin: "-20% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5],
+      }
+    )
+
+    sectionEls.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
 
   return (
@@ -61,12 +87,13 @@ export function HeaderBar({
         }`}
       >
         <div className="dentora-container flex h-[72px] items-center justify-between gap-4">
-          {/* Left: Dentora-style Compact Brand Emblem + Wordmark */}
+          {/* Left: Official UHAMKA Logo + Besok Wisuda */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault()
               setMobileOpen(false)
+              setActiveSection("")
               if (onScrollTop) {
                 onScrollTop()
               } else {
@@ -75,29 +102,50 @@ export function HeaderBar({
             }}
             className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-white/25 bg-white/15 text-white">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 ring-1 ring-white/30">
+              <img
+                src="/images/logo-uhamka.png"
+                alt="Logo UHAMKA"
+                width={36}
+                height={36}
+                className="h-full w-full object-contain"
+              />
             </div>
-            <span className="text-[0.95rem] font-bold tracking-[-0.01em] text-white">
-              MEDCRYPT-<span className="text-[#0BB8B8]">VAULT</span>
-            </span>
+            <div className="leading-tight">
+              <span className="block text-[0.98rem] font-bold tracking-[-0.01em] text-white">
+                Besok <span className="text-[#0BB8B8]">Wisuda</span>
+              </span>
+              <span className="hidden text-[10px] font-medium text-white/60 sm:block">
+                MedCrypt-Vault · UHAMKA
+              </span>
+            </div>
           </a>
 
-          {/* Center: Clean Desktop Navigation Links */}
+          {/* Center: Clear Chronological Indonesian Navigation Flow */}
           <nav
-            className="hidden items-center gap-7 md:flex"
+            className="hidden items-center gap-1 md:flex"
             aria-label="Navigasi utama"
           >
-            {SECTION_LINKS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigateSection(item.id)}
-                className="text-[0.76rem] font-medium text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
-              >
-                {item.label}
-              </button>
-            ))}
+            {SECTION_LINKS.map((item) => {
+              const active = activeSection === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveSection(item.id)
+                    onNavigateSection(item.id)
+                  }}
+                  className={`relative rounded-full px-3.5 py-1.5 text-[0.78rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8] ${
+                    active
+                      ? "bg-white/10 font-semibold text-[#0BB8B8]"
+                      : "font-medium text-white/75 hover:bg-white/[0.06] hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
           </nav>
 
           {/* Right: Live API Dot, Spec Dialog, Theme Toggle & Teal Pill CTA */}
@@ -236,19 +284,25 @@ export function HeaderBar({
       {mobileOpen && (
         <div className="fixed inset-0 z-30 flex flex-col justify-between bg-[#060C14]/95 px-6 pb-10 pt-24 text-white backdrop-blur-md md:hidden">
           <nav className="flex flex-col gap-5" aria-label="Navigasi mobile">
-            {SECTION_LINKS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false)
-                  onNavigateSection(item.id)
-                }}
-                className="border-b border-white/10 pb-4 text-left text-xl font-bold text-white transition-colors hover:text-[#0BB8B8]"
-              >
-                {item.label}
-              </button>
-            ))}
+            {SECTION_LINKS.map((item) => {
+              const active = activeSection === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false)
+                    setActiveSection(item.id)
+                    onNavigateSection(item.id)
+                  }}
+                  className={`border-b border-white/10 pb-4 text-left text-xl font-bold transition-colors ${
+                    active ? "text-[#0BB8B8]" : "text-white hover:text-[#0BB8B8]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
           </nav>
 
           <div className="space-y-4">
