@@ -27,6 +27,19 @@ Seluruh skill yang bersifat aktif bagi AI IDE (Antigravity, Claude Code, Cursor,
 | **DevOps, Infra & Automation** | [`devops-and-automation/deployment-and-ci.md`](devops-and-automation/deployment-and-ci.md) | `medcrypt-devops-and-context` | Fase 6–9 • Seluruh Tim |
 | **Memory, Context & Tokens/Cost** | [`memory-context-and-tokens/context-and-cost.md`](memory-context-and-tokens/context-and-cost.md) | `medcrypt-devops-and-context` | Semua Fase • Kolaborasi AI |
 
+### Anti-Slop UI, Copy & Code Discipline ([`miqdadbadjuber/anti-slop`](https://github.com/miqdadbadjuber/anti-slop))
+
+Dipasang langsung ke [`.agents/skills/`](../.agents/skills/) untuk menjaga kualitas desain antarmuka, bahasa, aksesibilitas, responsivitas mobile, dan kebersihan kode pada frontend `medcrypt-vault/frontend/`:
+
+| Skill Folder (`.agents/skills/`) | Peran Utama |
+| :--- | :--- |
+| `antislop/` | Aturan inti (*purpose test*, tiga tier aturan, *Delivery Gate*). |
+| `antislop-ui/` | Arah visual (`DESIGN.md`), disiplin warna, tipografi, radius, elevasi, & bebas gradien default AI. |
+| `antislop-copywriting/` | Bahasa klinis/manusia yang lugas tanpa *buzzword* AI generik. |
+| `antislop-human/` | Kontras WCAG AA, fokus keyboard, aksesibilitas Light/Dark mode (`contrast-check.py` + `references/`). |
+| `antislop-layoutmobile/` | Responsivitas dari lebar `360px`, target sentuh, dan pencegahan *overflow* horizontal. |
+| `antislop-code/` | Disiplin diff minimal, bebas komentar/kode sisa, dan konsistensi arsitektur. |
+
 ---
 
 ## 2. Kategori yang Sengaja Dikecualikan (Bebas *Bloat*)

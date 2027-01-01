@@ -6,7 +6,10 @@
 > **Dosen Pengampu:** Ir. Dimas Febriawan, S.Kom., M.T.I.  
 > **Batas Pengumpulan (RTM Kelas 7A):** **16 Januari 2027**  
 > **Target Capaian:** Nilai Sempurna (100 Poin) sesuai Rubrik RTM  
-> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/ui-integration-audit` — Fase 7 diaudit & dilengkapi di atas `feat/ui-integration` `7636d9d`)
+> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/ui-antislop-redesign` — panduan pemula, skill `anti-slop`, & redesain UI klinis di atas `main` `35407f7`)
+
+> **Baru membuka repo ini & bingung aplikasinya buat apa?**  
+> Baca **[Panduan Singkat (Bahasa Sederhana)](docs/PANDUAN_SINGKAT.md)** — berisi analogi kurir rahasia rumah sakit, perbandingan dengan aplikasi e-commerce, fungsi 4 tab aplikasi, serta rangkuman 1 paragraf siap jawab dosen.
 
 ---
 
@@ -149,6 +152,7 @@ Seluruh dokumen rekayasa perangkat lunak telah disusun di dalam folder [`docs/`]
 
 | Dokumen | Deskripsi & Isi Utama |
 | :--- | :--- |
+| 💡 **[PANDUAN_SINGKAT.md](docs/PANDUAN_SINGKAT.md)** | **Panduan Cepat (Bahasa Sederhana):** Analogi kurir rahasia rumah sakit, perbandingan dengan e-commerce, peran 4 tab aplikasi, dan ringkasan presentasi. |
 | 📄 **[PRD.md](docs/PRD.md)** | **Product Requirements Document:** Visi produk, profil pengguna, 5 fitur inti berstandar shadcn/ui, matriks pemenuhan nilai 100 rubrik RTM. |
 | 📄 **[TRD.md](docs/TRD.md)** | **Technical Requirements Document:** Arsitektur teknis C4, rumus matematis (Entropi, LZ77, Canonical Huffman, Haar 2D-DWT, QIM, MSE, PSNR, SSIM, Chi-Square), dan spesifikasi frame biner 90-byte. |
 | 🔀 **[APP_FLOW.md](docs/APP_FLOW.md)** | **Application Flow & User Journey:** Alur navigasi antarmuka, diagram state transition, wireframe layar pengirim, penerima, dan laboratorium forensik dengan pemetaan komponen shadcn/ui. |
