@@ -5,6 +5,7 @@ dist-ssr/
 *.local
 .eslintcache
 *.tsbuildinfo
+.vercel
 
 # Python artifacts
 __pycache__/

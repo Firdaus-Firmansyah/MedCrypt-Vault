@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: medcrypt-vault-api
+    runtime: docker
+    rootDir: medcrypt-vault/backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: MEDCRYPT_CORS_ORIGINS
+        sync: false
+      - key: MEDCRYPT_CORS_ORIGIN_REGEX
+        value: "^https://medcrypt-vault(-[a-z0-9-]+)?\\.vercel\\.app$"

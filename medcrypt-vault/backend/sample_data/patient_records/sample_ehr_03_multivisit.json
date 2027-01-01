@@ -1,0 +1,125 @@
+{
+  "bundle_metadata": {
+    "bundle_id": "EHR-SYN-MULTIVISIT-003",
+    "modality": "Panoramic Dental X-Ray",
+    "institution": "RS Pendidikan Simulasi FTII UHAMKA",
+    "synthetic_notice": "100% synthetic multi-visit longitudinal EHR bundle for compression benchmarking"
+  },
+  "patient_identity": {
+    "nik": "9999030303030003",
+    "full_name": "SYNTHETIC_DENTAL_LONGITUDINAL_C",
+    "gender": "Male",
+    "birth_date": "1998-03-21",
+    "department": "Klinik Gigi & Mulut Terpadu"
+  },
+  "visits": [
+    {
+      "visit_number": 1,
+      "visit_date": "2026-07-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — scheduled follow-up required"
+    },
+    {
+      "visit_number": 2,
+      "visit_date": "2026-08-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — scheduled follow-up required"
+    },
+    {
+      "visit_number": 3,
+      "visit_date": "2026-09-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — scheduled follow-up required"
+    },
+    {
+      "visit_number": 4,
+      "visit_date": "2026-10-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — scheduled follow-up required"
+    },
+    {
+      "visit_number": 5,
+      "visit_date": "2026-11-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — scheduled follow-up required"
+    },
+    {
+      "visit_number": 6,
+      "visit_date": "2026-12-05",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — annual maintenance scheduled"
+    },
+    {
+      "visit_number": 7,
+      "visit_date": "2026-12-19",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — annual maintenance scheduled"
+    },
+    {
+      "visit_number": 8,
+      "visit_date": "2026-12-28",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — annual maintenance scheduled"
+    },
+    {
+      "visit_number": 9,
+      "visit_date": "2027-01-01",
+      "attending_physician": "drg. Simulasi Ortodonti, Sp.Ort",
+      "department": "Klinik Gigi & Mulut Terpadu",
+      "diagnosis_icd10": "K02.9",
+      "diagnosis_description": "Dental caries, unspecified — routine preventive evaluation",
+      "procedure": "Oral prophylaxis scaling and panoramic radiograph review",
+      "medication_name": "Chlorhexidine Gluconate 0.12% Oral Rinse",
+      "medication_dosage": "10 mL gargle 2x daily for 7 days",
+      "status": "Completed — annual maintenance scheduled"
+    }
+  ]
+}

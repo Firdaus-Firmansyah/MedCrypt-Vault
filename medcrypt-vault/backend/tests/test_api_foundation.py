@@ -23,7 +23,12 @@ from pydantic import BaseModel, Field
 import pytest
 
 from backend.api import errors as api_errors
-from backend.api.config import APISettings, get_settings, parse_cors_origins
+from backend.api.config import (
+    APISettings,
+    get_settings,
+    parse_cors_origin_regex,
+    parse_cors_origins,
+)
 from backend.api.schemas.problem import PROBLEM_JSON_MEDIA_TYPE
 from backend.core import exceptions as core_exceptions
 from backend.core.exceptions import (
@@ -239,6 +244,47 @@ def test_cors_env_override_and_wildcard_rejection(monkeypatch: pytest.MonkeyPatc
 
     with pytest.raises(ValueError, match="Wildcard"):
         APISettings(cors_allowed_origins=("*",), cors_allow_credentials=True)
+
+
+def test_cors_origin_regex_env_override_and_validation(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Scoped CORS origin regex allows Vercel previews and rejects catch-alls."""
+    pattern = r"^https://medcrypt-vault(-[a-z0-9-]+)?\.vercel\.app$"
+    monkeypatch.setenv("MEDCRYPT_CORS_ORIGIN_REGEX", pattern)
+    settings = get_settings()
+    assert settings.cors_allow_origin_regex == pattern
+
+    custom_app = create_app(settings)
+    client = TestClient(custom_app)
+
+    preview_origin = "https://medcrypt-vault-git-feat-demo.vercel.app"
+    allowed = client.get("/health", headers={"Origin": preview_origin})
+    assert allowed.status_code == 200
+    assert allowed.headers.get("access-control-allow-origin") == preview_origin
+    assert allowed.headers.get("access-control-allow-credentials") == "true"
+
+    prod_origin = "https://medcrypt-vault.vercel.app"
+    allowed_prod = client.get("/health", headers={"Origin": prod_origin})
+    assert allowed_prod.status_code == 200
+    assert allowed_prod.headers.get("access-control-allow-origin") == prod_origin
+
+    blocked = client.get(
+        "/health",
+        headers={"Origin": "https://evil-medcrypt-vault.vercel.app"},
+    )
+    assert blocked.status_code == 200
+    assert "access-control-allow-origin" not in blocked.headers
+
+    for bad_regex in ("*", ".*", "^.*$", ".+", "^.+$", "https?://.*", "^https?://.*$"):
+        with pytest.raises(ValueError, match="Overly permissive"):
+            parse_cors_origin_regex(bad_regex)
+
+    with pytest.raises(ValueError, match="Invalid CORS origin regex"):
+        parse_cors_origin_regex("[unclosed")
+
+    assert parse_cors_origin_regex("   ") is None
+    assert parse_cors_origin_regex(None) is None
 
 
 # ---------------------------------------------------------------------------

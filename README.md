@@ -6,7 +6,7 @@
 > **Dosen Pengampu:** Ir. Dimas Febriawan, S.Kom., M.T.I.  
 > **Batas Pengumpulan (RTM Kelas 7A):** **16 Januari 2027**  
 > **Target Capaian:** Nilai Sempurna (100 Poin) sesuai Rubrik RTM  
-> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/ui-antislop-redesign` — panduan pemula, skill `anti-slop`, & redesain UI klinis di atas `main` `35407f7`)
+> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/phase8-9-qa-presentation` — **9/9 Fase Tuntas 100%**, UI redesign & logo UHAMKA sudah di-merge ke `main` `a56dd85`)
 
 > **Baru membuka repo ini & bingung aplikasinya buat apa?**  
 > Baca **[Panduan Singkat (Bahasa Sederhana)](docs/PANDUAN_SINGKAT.md)** — berisi analogi kurir rahasia rumah sakit, perbandingan dengan aplikasi e-commerce, fungsi 4 tab aplikasi, serta rangkuman 1 paragraf siap jawab dosen.
@@ -32,7 +32,7 @@
 
 ## 1. 📊 Sudah Sejauh Mana Project Ini?
 
-Per **1 Januari 2027**, progres proyek berada di sekitar **90% selesai** (**Fase 1–7 tuntas di branch `feat/ui-integration-audit`**, seluruh Tab 1–4 terintegrasi penuh ke 9 endpoint asli dan dilengkapi diagram interaktif `@xyflow/react`).
+Per **1 Januari 2027**, progres proyek mencapai **100% selesai (9/9 Fase tuntas di branch `feat/phase8-9-qa-presentation`)**: UI/UX Dentora + `PT Serif`/`Cabin` + GSAP/Motion/Lenis + 3D Exploded Layers + logo UHAMKA (*Besok Wisuda*) sudah ter-merge ke `main` (`a56dd85`), dilengkapi benchmark 3 modalitas (`140/140 pytest PASS`), laporan QA Fase 8, skrip demo 10 menit, dan outline 12 slide presentasi.
 
 ### ✅ Yang Sudah Selesai & Berfungsi:
 - **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`), katalog panduan rekayasa lengkap di [`skills/README.md`](skills/README.md), serta auto-discovery skills untuk AI IDE di [`.agents/skills/`](.agents/skills/).
@@ -71,14 +71,14 @@ Per **1 Januari 2027**, progres proyek berada di sekitar **90% selesai** (**Fase
 
 ---
 
-## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 2 Fase: Fase 8–9)
+## 2. ✅ Status Akhir Seluruh Fase (Fase 8–9 Tuntas)
 
-Berikut fase tersisa menuju penyelesaian akhir proyek:
+Seluruh **9 Fase** telah selesai disusun dan diverifikasi:
 
-| Fase | Modul / Bagian yang Belum Selesai | Target Teknis & Kriteria Selesai |
+| Fase | Modul / Deliverable | Hasil Terukur |
 | :---: | :--- | :--- |
-| **Fase 8** | Full-Stack E2E QA & Final Hardening (`medcrypt-vault/backend/tests/`) | Verifikasi E2E bersama UI live Fase 7 di browser & kesiapan CI/advisory (`136/136 pytest PASS` sudah mencakup unit, API integration, & E2E backend; frontend `npm run lint` & `npm run build` PASS). |
-| **Fase 9** | Paket Presentasi & Demo Live | Dataset uji radiologi (Chest X-Ray, Brain MRI, Dental X-Ray), skrip demonstrasi langsung di depan dosen, serta slide/laporan akhir pendukung. |
+| **Fase 8** | Multi-Modality QA & Benchmarks ([`test_quality_benchmarks.py`](medcrypt-vault/backend/tests/test_quality_benchmarks.py), [`PHASE8_QA_REPORT.md`](docs/PHASE8_QA_REPORT.md)) | **`140/140 pytest PASS`**, `PSNR 62.13–63.51 dB`, `SSIM 0.9994–0.9996`, `BER 0.00%`, `oxlint` 0 error, `vite build` bebas peringatan chunk. |
+| **Fase 9** | Paket Presentasi & Demo Live ([`DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), [`PRESENTATION_OUTLINE.md`](docs/PRESENTATION_OUTLINE.md)) | Dataset 3 modalitas (`Chest X-Ray`, `Brain MRI`, `Dental X-Ray`), 3 EHR (`sample_ehr_03` hemat **`81.56%`**), berkas cadangan `demo_backup/chest_xray_stego_demo.png`, skrip demo 10 menit, bank Q&A 5 anggota, & outline 12 slide. |
 
 ---
 
@@ -165,3 +165,6 @@ Seluruh dokumen rekayasa perangkat lunak telah disusun di dalam folder [`docs/`]
 | 🤝 **[PHASE6_API_HANDOVER.md](docs/PHASE6_API_HANDOVER.md)** | **Panduan Handover Fase 6 → Fase 7:** Kontrak lengkap 9 endpoint, contoh JSON, kode error, dan setup lokal bagi integrasi frontend. |
 | 🛡️ **[PHASE6_SECURITY_REVIEW.md](docs/PHASE6_SECURITY_REVIEW.md)** | **Laporan Audit Keamanan Fase 6:** Ringkasan temuan berdasarkan severity, kontrol aktif, status perbaikan (`MEDIUM-01`, `LOW-03`), dan verifikasi Python 3.12.6. |
 | 📊 **[PHASE6_BENCHMARK_REPORT.md](docs/PHASE6_BENCHMARK_REPORT.md)** | **Laporan Benchmark Fase 6:** Pengukuran latensi dan performa pipeline API backend. |
+| ✅ **[PHASE8_QA_REPORT.md](docs/PHASE8_QA_REPORT.md)** | **Laporan QA & Benchmark Akhir (Fase 8):** Hasil `140/140 pytest PASS`, tabel benchmark 3 modalitas (`Chest X-Ray`, `Brain MRI`, `Dental X-Ray`), & audit frontend WebP/WCAG AA. |
+| 🎤 **[DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)** | **Skrip Demo Live 10 Menit (Fase 9):** Checklist pra-demo, alur skenario normal/serangan/forensik, fallback PNG, & bank Q&A 5 anggota. |
+| 🖥️ **[PRESENTATION_OUTLINE.md](docs/PRESENTATION_OUTLINE.md)** | **Outline 12 Slide Presentasi (Fase 9):** Struktur slide sesuai rubrik RTM 100 poin lengkap dengan diagram Mermaid & referensi APA 7th. |
