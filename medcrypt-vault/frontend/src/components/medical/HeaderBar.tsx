@@ -24,8 +24,9 @@ interface HeaderBarProps {
 
 const SECTION_LINKS = [
   { id: "workspace", label: "Workstation" },
+  { id: "kapabilitas", label: "Kapabilitas" },
+  { id: "arsitektur-3d", label: "3D Layers" },
   { id: "cara-kerja", label: "Cara Kerja" },
-  { id: "tentang", label: "Arsitektur" },
   { id: "faq", label: "FAQ" },
 ]
 

@@ -10,12 +10,21 @@
 1. **Navbar (`HeaderBar`):** Fixed transparent over hero → transitions to frosted dark navy (`#060C14/90`) on scroll.
 2. **Hero (`HeroSection`):** Full-bleed dark radiology photograph (`hero-radiology.jpg`) with directional dark navy fade + bottom fade, teal accent last headline line, pill CTAs, translucent tag pills.
 3. **Interactive 4-Step Progress Bar (`HeroSection`):** Pure white (`#FFFFFF`) bar directly below hero with `border-b-2 border-[#0BB8B8]` active step linked to Tabs 1–4.
-4. **About / Animated Stats (`AboutStatsSection`):** Pure white (`#FFFFFF`) editorial statement with teal highlight, `IntersectionObserver` animated counters (`62.2 dB`, `0.999`, `0.00%`), and rounded clinic PACS photo (`clinic-pacs.jpg`).
+4. **About / Animated Stats (`AboutStatsSection`):** Pure white (`#FFFFFF`) editorial statement with teal highlight, `IntersectionObserver` animated counters (`62.2 dB`, `0.999`, `0.00%`), and rounded clinic PACS photo (`clinic-pacs.webp`).
 5. **Live PACS Workstation (`#workspace`):** Cool off-white (`#EEF2F7`), collapsible `@xyflow/react` pipeline diagram, pill tab switcher, and all 4 live tabs (`Enkripsi & Sisipkan`, `Ekstrak & Pulihkan`, `Lab Forensik`, `Audit Ledger`).
-6. **How It Works / 4-Step Process (`#cara-kerja`):** Deep dark navy (`#0A1520`) 4-column translucent cards with oversized watermark numerals (`01`–`04`) and teal circle badges.
-7. **FAQ (`#faq`):** Cool off-white (`#EEF2F7`) centered `max-w-3xl` accordion with smooth chevron rotation.
-8. **Final CTA:** Solid accessible teal band (`#088080`) with white pill primary button and ghost secondary button.
-9. **Footer:** Deep dark navy (`#0A1520`) 4-column layout with bottom divider.
+6. **Kapabilitas & Skenario Klinis (`#kapabilitas`):** Pure white (`#FFFFFF`), 6 interactive **3D Tilt** photo cards (`Tilt3DCard` + optimized WebP studio photography).
+7. **Arsitektur Berlapis 3D (`#arsitektur-3d`):** Cool off-white (`#EEF2F7`), 2-column checklist + interactive **3D Exploded Stego Layers** (`ExplodedStego3D`, drag-to-orbit + spread slider) with toggle to `medical-team.webp`.
+8. **Cara Kerja (`#cara-kerja`):** Deep dark navy (`#0A1520`) interactive `01 > 02 > 03 > 04` pipeline with WebP thumbnails, auto-play, `layoutId` active ring, and live micro-visualizer.
+9. **Full-Width Photo CTA Banner:** Consultation photo (`consult-doctor.webp`) with directional dark navy fade.
+10. **FAQ (`#faq`):** Cool off-white (`#EEF2F7`) centered `max-w-3xl` accordion with `AnimatePresence`.
+11. **Final CTA:** Solid accessible teal band (`#088080`) with white pill primary button and ghost secondary button.
+12. **Footer:** Deep dark navy (`#0A1520`) 4-column layout with bottom divider.
+
+### Studio WebP Asset Inventory (`public/images/`, Zero Watermarks, Offline-Safe)
+- `hero-radiology.webp` (`1600×900`, `fetchPriority="high"` LCP)
+- `consult-doctor.webp` (`1440×960`, `loading="lazy"`)
+- `medical-team.webp` (`960×720`, `loading="lazy"`)
+- `clinic-pacs.webp`, `card-xray-lab.webp`, `card-ehr-tablet.webp`, `card-security-vault.webp`, `card-forensic-audit.webp` (`900×600`, `loading="lazy"`)
 
 *(Radiology Dark Mode cleanly adapts White & Cool Off-White workstation sections to `#060C14` / `#0A1520` / `#0D1826`.)*
 

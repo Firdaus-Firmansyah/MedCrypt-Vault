@@ -34,6 +34,8 @@ interface ProcessStage {
   chip: string
   ctaLabel: string
   targetTab: string
+  image: string
+  imageAlt: string
   icon: "compress" | "crypto" | "dwt" | "forensic"
 }
 
@@ -51,6 +53,8 @@ const STAGES: ProcessStage[] = [
     chip: "1.693 B → 1.201 B",
     ctaLabel: "Uji Kompresi di Tab 1",
     targetTab: "embed",
+    image: "/images/card-ehr-tablet.webp",
+    imageAlt: "Tablet rekam medis elektronik di ruang konsultasi klinik",
     icon: "compress",
   },
   {
@@ -66,6 +70,8 @@ const STAGES: ProcessStage[] = [
     chip: "MCVT 90 B · AEAD",
     ctaLabel: "Inspeksi Frame MCVT",
     targetTab: "embed",
+    image: "/images/card-security-vault.webp",
+    imageAlt: "Render 3D perisai kaca dan lapisan data keamanan klinis",
     icon: "crypto",
   },
   {
@@ -81,6 +87,8 @@ const STAGES: ProcessStage[] = [
     chip: "LL 100% Untouched",
     ctaLabel: "Coba Steganografi 2D-DWT",
     targetTab: "embed",
+    image: "/images/card-xray-lab.webp",
+    imageAlt: "Monitor PACS menampilkan rontgen dada dengan cahaya teal halus",
     icon: "dwt",
   },
   {
@@ -96,6 +104,8 @@ const STAGES: ProcessStage[] = [
     chip: "PSNR 62.2 dB · BER 0%",
     ctaLabel: "Buka Lab Forensik",
     targetTab: "forensics",
+    image: "/images/card-forensic-audit.webp",
+    imageAlt: "Workstation laboratorium forensik medis dengan dual monitor",
     icon: "forensic",
   },
 ]
@@ -553,7 +563,7 @@ export function InteractiveProcessSection({
                   whileHover={{ y: -4 }}
                   whileTap={{ scale: 0.985 }}
                   transition={{ duration: 0.18 }}
-                  className={`relative flex w-full flex-col overflow-hidden rounded-2xl border p-6 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8] ${
+                  className={`group relative flex w-full flex-col overflow-hidden rounded-2xl border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8] ${
                     isActive
                       ? "border-[#0BB8B8]/70 bg-white/[0.07]"
                       : isPassed
@@ -581,8 +591,8 @@ export function InteractiveProcessSection({
 
                   <div className="relative z-10 flex w-full items-start justify-between">
                     <span
-                      className={`font-display tabular-nums text-[2.9rem] font-bold leading-none tracking-[-0.03em] transition-colors ${
-                        isActive ? "text-[#0BB8B8]/30" : "text-white/[0.09]"
+                      className={`font-display tabular-nums text-[2.4rem] font-bold leading-none tracking-[-0.03em] transition-colors ${
+                        isActive ? "text-[#0BB8B8]/40" : "text-white/[0.12]"
                       }`}
                       aria-hidden="true"
                     >
@@ -591,7 +601,20 @@ export function InteractiveProcessSection({
                     <StageIcon icon={step.icon} active={isActive} />
                   </div>
 
-                  <div className="relative z-10 mb-2.5 mt-5 flex items-center gap-2.5">
+                  {/* Dentora-style Stage Thumbnail */}
+                  <div className="relative z-10 mt-3.5 h-[116px] w-full overflow-hidden rounded-xl border border-white/10 bg-[#060C14]">
+                    <img
+                      src={step.image}
+                      alt={step.imageAlt}
+                      width={900}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover opacity-90 transition-transform duration-300 ease-out group-hover:scale-105"
+                    />
+                  </div>
+
+                  <div className="relative z-10 mb-2 mt-4 flex items-center gap-2.5">
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[0.68rem] font-bold transition-colors ${
                         isActive || isPassed

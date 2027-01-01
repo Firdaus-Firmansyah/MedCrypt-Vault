@@ -157,8 +157,12 @@ export function AboutStatsSection() {
             className="group h-[150px] w-full shrink-0 overflow-hidden rounded-2xl border border-[#DDE4EE] bg-[#EEF2F7] md:ml-auto md:w-[225px] dark:border-slate-800 dark:bg-[#0D1826]"
           >
             <img
-              src="/images/clinic-pacs.jpg"
+              src="/images/clinic-pacs.webp"
               alt="Ruang kerja radiologi modern PACS MedCrypt-Vault"
+              width={900}
+              height={600}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </MotionCard>

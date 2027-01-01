@@ -26,11 +26,13 @@ import { ExtractRestoreTab } from "@/components/medical/ExtractRestoreTab"
 import { HeaderBar } from "@/components/medical/HeaderBar"
 import { HeroSection } from "@/components/medical/HeroSection"
 import { McvtHeaderInspector } from "@/components/medical/McvtHeaderInspector"
+import { MedicalUseCasesSection } from "@/components/medical/MedicalUseCasesSection"
 import { PatientFormCard, type PatientEhrForm } from "@/components/medical/PatientFormCard"
 import { MotionCard } from "@/components/motion/MotionCard"
 import { SplitWordHeading } from "@/components/motion/SplitWordHeading"
 import { ProcessFaqFooter } from "@/components/medical/ProcessFaqFooter"
 import { SecurityConfigCard } from "@/components/medical/SecurityConfigCard"
+import { WhyMedCryptSection } from "@/components/medical/WhyMedCryptSection"
 import { useSmoothScroll } from "@/hooks/useSmoothScroll"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -894,7 +896,13 @@ export default function App() {
         </div>
       </main>
 
-      {/* Dentora Sections 07, 10, 11, 12 — Dark Process, FAQ, Teal CTA, 4-Col Footer */}
+      {/* Dentora 05 — 6 Interactive 3D Tilt Clinical Use-Case Cards */}
+      <MedicalUseCasesSection onSelectTab={scrollToWorkspace} />
+
+      {/* Dentora 06 — 2-Col Checklist + Interactive 3D Exploded Stego Layers */}
+      <WhyMedCryptSection onStartEmbed={() => scrollToWorkspace("embed")} />
+
+      {/* Dentora Sections 07, 09, 10, 11, 12 — Process, Photo CTA, FAQ, Teal CTA, Footer */}
       <ProcessFaqFooter
         onStartEmbed={() => scrollToWorkspace("embed")}
         onOpenForensics={() => scrollToWorkspace("forensics")}

@@ -47,6 +47,59 @@ export function ProcessFaqFooter({
       {/* Interactive 01 > 02 > 03 > 04 Process Showcase */}
       <InteractiveProcessSection onSelectTab={onSelectTab} />
 
+      {/* Dentora Section 09 — Full-Width Consultation Photo CTA Banner */}
+      <section className="relative flex min-h-[290px] items-center overflow-hidden bg-[#060C14] py-16 text-white sm:min-h-[320px]">
+        <img
+          src="/images/consult-doctor.webp"
+          alt="Dokter menjelaskan hasil pemeriksaan radiologi kepada pasien di klinik modern"
+          width={1440}
+          height={960}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 z-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(to_right,rgba(6,12,20,0.94)_0%,rgba(6,12,20,0.72)_52%,rgba(6,12,20,0.22)_100%)]"
+        />
+
+        <div className="dentora-container relative z-10 flex flex-wrap items-center justify-between gap-8">
+          <div className="max-w-xl">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#0BB8B8]">
+              Rujukan Klinis Aman
+            </p>
+            <h2 className="font-display mt-2.5 text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.15] tracking-[-0.02em] text-white">
+              Kirim rujukan medis tanpa{" "}
+              <span className="italic text-[#0BB8B8]">khawatir kebocoran.</span>
+            </h2>
+            <p className="mt-3 text-[0.9rem] leading-relaxed text-white/75">
+              Satu berkas PNG lossless menjaga privasi pasien sekaligus keutuhan
+              gambar diagnosis untuk dokter penerima.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              onClick={onStartEmbed}
+              className="h-12 rounded-full bg-[#0BB8B8] px-8 text-sm font-bold text-[#060C14] transition-colors hover:bg-[#19CCCC]"
+            >
+              Mulai Enkripsi
+              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onOpenForensics}
+              className="h-12 rounded-full border-white/35 bg-transparent px-7 text-sm font-medium text-white transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <FlaskConical className="mr-1.5 h-4 w-4" aria-hidden="true" />
+              Lab Forensik
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Dentora Section 10 — FAQ Accordion on Surface Light (#EEF2F7) */}
       <section
         id="faq"

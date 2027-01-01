@@ -42,8 +42,11 @@ export function HeroSection({
       {/* Dentora Section 02 — Full-Bleed Dark Photo Hero */}
       <section className="relative flex min-h-[82vh] items-end overflow-hidden bg-[#060C14] lg:min-h-[88vh]">
         <img
-          src="/images/hero-radiology.jpg"
+          src="/images/hero-radiology.webp"
           alt="Radiolog memeriksa citra rontgen dada pada workstation PACS gelap"
+          width={1600}
+          height={900}
+          fetchPriority="high"
           className="absolute inset-0 z-0 h-full w-full object-cover object-center"
         />
 
