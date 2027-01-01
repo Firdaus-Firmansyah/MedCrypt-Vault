@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  Database,
   Download,
   Lock,
   RefreshCw,
@@ -21,7 +22,6 @@ import {
   type CoverImageMeta,
 } from "@/components/medical/CoverImageCard"
 import { ExtractRestoreTab } from "@/components/medical/ExtractRestoreTab"
-import { ForensicLabTab } from "@/components/medical/ForensicLabTab"
 import { HeaderBar } from "@/components/medical/HeaderBar"
 import { HeroSection } from "@/components/medical/HeroSection"
 import { McvtHeaderInspector } from "@/components/medical/McvtHeaderInspector"
@@ -56,6 +56,33 @@ import {
   formatBytes,
   formatPsnr,
 } from "@/lib/securityUtils"
+
+const ForensicLabTab = lazy(() =>
+  import("@/components/medical/ForensicLabTab").then((m) => ({
+    default: m.ForensicLabTab,
+  }))
+)
+const AuditLedgerTab = lazy(() =>
+  import("@/components/medical/AuditLedgerTab").then((m) => ({
+    default: m.AuditLedgerTab,
+  }))
+)
+const PipelineFlowVisualizer = lazy(() =>
+  import("@/components/medical/PipelineFlowVisualizer").then((m) => ({
+    default: m.PipelineFlowVisualizer,
+  }))
+)
+
+function LazySectionFallback({ label }: { label: string }) {
+  return (
+    <Card className="clinical-card">
+      <CardContent className="flex items-center justify-center gap-2 p-8 text-xs text-[#64748B] dark:text-slate-400">
+        <RefreshCw className="h-4 w-4 animate-spin text-[#0D9488]" aria-hidden="true" />
+        Memuat {label}...
+      </CardContent>
+    </Card>
+  )
+}
 
 const DEFAULT_COVER: CoverImageMeta = {
   name: "chest_xray_512.png",
@@ -108,6 +135,20 @@ export default function App() {
   const [encodeResult, setEncodeResult] = useState<EncodeData | null>(null)
   const [encodeError, setEncodeError] = useState<ParsedApiError | null>(null)
   const [stats, setStats] = useState<CompressionStats | null>(null)
+  const [auditRefreshKey, setAuditRefreshKey] = useState(0)
+
+  const coverLoadSeqRef = useRef(0)
+  const pendingCoverUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    return () => {
+      coverLoadSeqRef.current += 1
+      if (pendingCoverUrlRef.current) {
+        URL.revokeObjectURL(pendingCoverUrlRef.current)
+        pendingCoverUrlRef.current = null
+      }
+    }
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -140,14 +181,17 @@ export default function App() {
   }, [isDarkMode])
 
   useEffect(() => {
-    checkSystemHealth()
+    const controller = new AbortController()
+    checkSystemHealth(controller.signal)
       .then((data) => {
         setHealth(data)
         setLoadingHealth(false)
       })
-      .catch(() => {
+      .catch((err) => {
+        if (parseApiError(err).isCanceled) return
         setLoadingHealth(false)
       })
+    return () => controller.abort()
   }, [])
 
   const rawPayloadJson = useMemo(
@@ -198,7 +242,14 @@ export default function App() {
   }, [coverFile])
 
   const handleSelectCoverFile = useCallback((file: File) => {
+    const seq = ++coverLoadSeqRef.current
+    if (pendingCoverUrlRef.current) {
+      URL.revokeObjectURL(pendingCoverUrlRef.current)
+      pendingCoverUrlRef.current = null
+    }
     const objectUrl = URL.createObjectURL(file)
+    pendingCoverUrlRef.current = objectUrl
+
     setCoverFile(file)
     setCoverEntropy(null)
     setEncodeResult(null)
@@ -209,6 +260,11 @@ export default function App() {
 
     const img = new Image()
     img.onload = () => {
+      if (seq !== coverLoadSeqRef.current) {
+        URL.revokeObjectURL(objectUrl)
+        return
+      }
+      pendingCoverUrlRef.current = null
       setCover({
         name: file.name,
         url: objectUrl,
@@ -221,6 +277,11 @@ export default function App() {
       )
     }
     img.onerror = () => {
+      if (seq !== coverLoadSeqRef.current) {
+        URL.revokeObjectURL(objectUrl)
+        return
+      }
+      pendingCoverUrlRef.current = null
       // Valid TIFF files may not decode in browser <img>; still allow backend upload
       setCover({
         name: file.name,
@@ -237,6 +298,11 @@ export default function App() {
   }, [])
 
   const handleResetCover = useCallback(() => {
+    coverLoadSeqRef.current += 1
+    if (pendingCoverUrlRef.current) {
+      URL.revokeObjectURL(pendingCoverUrlRef.current)
+      pendingCoverUrlRef.current = null
+    }
     setCover(DEFAULT_COVER)
     setCoverFile(null)
     setCoverEntropy(null)
@@ -322,6 +388,7 @@ export default function App() {
       setProgressStepName(
         `Selesai! Stego PNG siap diunduh (${data.execution_time_ms.toFixed(1)} ms).`
       )
+      setAuditRefreshKey((k) => k + 1)
       toast.success(
         `Encode berhasil! PSNR: ${formatPsnr(data.image_quality_metrics.psnr_db)} • SSIM: ${data.image_quality_metrics.ssim.toFixed(4)}`
       )
@@ -397,6 +464,21 @@ export default function App() {
           delta={deltaStep[0]}
         />
 
+        <Suspense
+          fallback={<LazySectionFallback label="diagram pipeline @xyflow/react" />}
+        >
+          <PipelineFlowVisualizer
+            rawByteSize={rawByteSize}
+            stats={stats}
+            delta={deltaStep[0]}
+            capacityBytes={capacityBytes}
+            encodeResult={encodeResult}
+            isProcessing={isProcessing}
+            passphraseReady={passphrase.length >= 8}
+            isDarkMode={isDarkMode}
+          />
+        </Suspense>
+
         <Tabs
           id="workspace"
           value={activeTab}
@@ -422,10 +504,17 @@ export default function App() {
               </TabsTrigger>
               <TabsTrigger
                 value="forensics"
-                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25"
+                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Activity className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 3. Forensic &amp; Quality Lab
+              </TabsTrigger>
+              <TabsTrigger
+                value="audit"
+                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <Database className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                4. Audit Ledger
               </TabsTrigger>
             </TabsList>
 
@@ -468,6 +557,7 @@ export default function App() {
                 <McvtHeaderInspector
                   compressedBytes={stats?.compressedBytes ?? 0}
                   originalBytes={stats?.rawBytes ?? rawByteSize}
+                  sha256Hash={encodeResult?.security_metadata.sha256_hash ?? null}
                 />
               </div>
 
@@ -495,11 +585,11 @@ export default function App() {
                 {encodeError && (
                   <Card
                     role="alert"
-                    className="border-rose-200 bg-rose-50 text-rose-800 shadow-sm"
+                    className="border-rose-200 bg-rose-50 text-rose-800 shadow-sm dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
                   >
                     <CardContent className="space-y-1.5 p-4 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 font-bold text-rose-700">
+                        <span className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
                           <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                           {encodeError.title}
                         </span>
@@ -512,7 +602,7 @@ export default function App() {
                           </Badge>
                         )}
                       </div>
-                      <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95">
+                      <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95 dark:text-rose-200/90">
                         <AlertTriangle
                           className="mt-0.5 h-3.5 w-3.5 shrink-0"
                           aria-hidden="true"
@@ -520,7 +610,7 @@ export default function App() {
                         <span>{encodeError.detail}</span>
                       </p>
                       {encodeError.errors && encodeError.errors.length > 0 && (
-                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2 text-[11px] text-rose-700">
+                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
                           {encodeError.errors.map((issue, idx) => (
                             <li key={`${issue.loc.join(".")}-${idx}`}>
                               <span className="font-mono font-semibold">
@@ -682,23 +772,37 @@ export default function App() {
               onSelectStegoFile={handleSelectStegoFile}
               initialDelta={deltaStep[0]}
               isStegoFromEncode={isStegoFromEncode}
+              onExtractComplete={() => setAuditRefreshKey((k) => k + 1)}
             />
           </TabsContent>
 
           {/* TAB 3: FORENSIC & QUALITY LAB */}
           <TabsContent value="forensics" className="mt-0">
-            <ForensicLabTab
-              coverFile={coverFile}
-              coverName={cover.name}
-              coverUrl={cover.url}
-              stegoFile={stegoFile}
-              stegoUrl={stegoUrl}
-              delta={deltaStep[0]}
-              onSelectCoverFile={handleSelectCoverFile}
-              onSelectStegoFile={handleSelectStegoFile}
-              onResolveCoverFile={resolveCoverFile}
-              onCoverEntropyUpdate={setCoverEntropy}
-            />
+            <Suspense
+              fallback={<LazySectionFallback label="Forensic & Quality Lab" />}
+            >
+              <ForensicLabTab
+                coverFile={coverFile}
+                coverName={cover.name}
+                coverUrl={cover.url}
+                stegoFile={stegoFile}
+                stegoUrl={stegoUrl}
+                delta={deltaStep[0]}
+                onSelectCoverFile={handleSelectCoverFile}
+                onSelectStegoFile={handleSelectStegoFile}
+                onResolveCoverFile={resolveCoverFile}
+                onCoverEntropyUpdate={setCoverEntropy}
+                isDarkMode={isDarkMode}
+                onForensicsComplete={() => setAuditRefreshKey((k) => k + 1)}
+              />
+            </Suspense>
+          </TabsContent>
+
+          {/* TAB 4: FORENSIC AUDIT LEDGER */}
+          <TabsContent value="audit" className="mt-0">
+            <Suspense fallback={<LazySectionFallback label="Audit Ledger" />}>
+              <AuditLedgerTab refreshKey={auditRefreshKey} />
+            </Suspense>
           </TabsContent>
         </Tabs>
       </main>

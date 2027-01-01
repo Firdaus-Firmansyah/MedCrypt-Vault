@@ -65,6 +65,7 @@ export interface ParsedApiError {
   type?: string
   errors?: ValidationIssue[] | null
   isNetworkError: boolean
+  isCanceled?: boolean
 }
 
 function isProblemDetail(value: unknown): value is ProblemDetail {
@@ -78,6 +79,15 @@ function isProblemDetail(value: unknown): value is ProblemDetail {
 }
 
 export function parseApiError(error: unknown): ParsedApiError {
+  if (axios.isCancel(error)) {
+    return {
+      status: null,
+      title: "Permintaan Dibatalkan",
+      detail: "Permintaan ke backend dibatalkan.",
+      isNetworkError: false,
+      isCanceled: true,
+    }
+  }
   if (axios.isAxiosError(error)) {
     const axiosErr = error as AxiosError<unknown>
     if (!axiosErr.response) {
@@ -293,14 +303,86 @@ export interface ForensicsCompareResponse {
 }
 
 // ---------------------------------------------------------------------------
+// Audit Ledger Contracts (backend/api/schemas/audit.py)
+// ---------------------------------------------------------------------------
+
+export type AuditOperationType = "ENCODE" | "DECODE" | "FORENSICS"
+export type AuditStatusType =
+  | "SUCCESS"
+  | "CAPACITY_EXCEEDED"
+  | "AUTH_FAILED"
+  | "CORRUPT_DATA"
+
+export interface AuditLogItem {
+  id: number
+  timestamp: string
+  operation_type: AuditOperationType
+  image_filename: string
+  image_width: number
+  image_height: number
+  raw_payload_bytes: number | null
+  compressed_payload_bytes: number | null
+  compression_ratio: number | null
+  psnr_db: number | null
+  ssim_score: number | null
+  mse_score: number | null
+  chi_square_p_val: number | null
+  payload_sha256: string
+  status: AuditStatusType
+  execution_time_ms: number
+}
+
+export interface AuditLogsResponse {
+  status: "success"
+  total: number
+  limit: number
+  offset: number
+  items: AuditLogItem[]
+}
+
+export interface AuditLogsQueryParams {
+  limit?: number
+  offset?: number
+  operationType?: AuditOperationType | "ALL"
+  status?: AuditStatusType | "ALL"
+}
+
+// ---------------------------------------------------------------------------
 // API Methods
 // ---------------------------------------------------------------------------
 
 /**
  * Checks whether the FastAPI backend engine is reachable and healthy.
  */
-export async function checkSystemHealth(): Promise<SystemHealth> {
-  const { data } = await apiClient.get<SystemHealth>("/health")
+export async function checkSystemHealth(
+  signal?: AbortSignal
+): Promise<SystemHealth> {
+  const { data } = await apiClient.get<SystemHealth>("/health", { signal })
+  return data
+}
+
+/**
+ * Fetches paginated Zero-Plaintext forensic audit logs from GET /api/v1/audit/logs.
+ */
+export async function fetchAuditLogs(
+  params: AuditLogsQueryParams = {},
+  signal?: AbortSignal
+): Promise<AuditLogsResponse> {
+  const query: Record<string, string | number> = {
+    limit: params.limit ?? 10,
+    offset: params.offset ?? 0,
+  }
+  if (params.operationType && params.operationType !== "ALL") {
+    query.operation_type = params.operationType
+  }
+  if (params.status && params.status !== "ALL") {
+    query.status = params.status
+  }
+
+  const { data } = await apiClient.get<AuditLogsResponse>("/api/v1/audit/logs", {
+    params: query,
+    signal,
+  })
   return data
 }
 

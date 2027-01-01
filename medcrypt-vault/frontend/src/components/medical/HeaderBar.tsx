@@ -32,6 +32,7 @@ export function HeaderBar({
     { id: "embed", label: "Secure & Embed" },
     { id: "extract", label: "Extract & Restore" },
     { id: "forensics", label: "Forensic Lab" },
+    { id: "audit", label: "Audit Ledger" },
   ]
 
   return (

@@ -73,11 +73,11 @@ export function CompressionMeter({ stats, isProcessing = false }: Props) {
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D] dark:bg-teal-500/20 dark:text-teal-300">
               <Cpu className="h-4 w-4" aria-hidden="true" />
             </span>
             <span>
-              Metrik Compression <span className="text-[#12A89D]">Engine</span>
+              Metrik Compression <span className="text-[#12A89D] dark:text-teal-300">Engine</span>
             </span>
           </CardTitle>
           <Badge variant="success" className="px-3 py-1 text-[11px] font-semibold">
@@ -104,71 +104,71 @@ export function CompressionMeter({ stats, isProcessing = false }: Props) {
           <Progress
             value={clampedSaving}
             aria-label={`Penghematan ruang ${stats.spaceSavingPercent.toFixed(2)} persen`}
-            className="h-2.5 bg-[#E0F5F4]"
+            className="h-2.5 bg-[#E0F5F4] dark:bg-slate-800"
           />
         </div>
 
         {/* Statistical Table */}
-        <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+        <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-slate-800">
           <Table>
-            <TableHeader className="bg-[#F8FAFC]">
-              <TableRow className="border-[#E2E8F0] hover:bg-transparent">
-                <TableHead className="text-xs font-semibold text-[#475569]">
+            <TableHeader className="bg-[#F8FAFC] dark:bg-slate-900/80">
+              <TableRow className="border-[#E2E8F0] hover:bg-transparent dark:border-slate-800">
+                <TableHead className="text-xs font-semibold text-[#475569] dark:text-slate-300">
                   Parameter
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-[#475569]">
+                <TableHead className="text-xs font-semibold text-[#475569] dark:text-slate-300">
                   Data Mentah (Raw)
                 </TableHead>
-                <TableHead className="text-xs font-semibold text-[#475569]">
+                <TableHead className="text-xs font-semibold text-[#475569] dark:text-slate-300">
                   Hasil Kompresi
                 </TableHead>
-                <TableHead className="text-right text-xs font-semibold text-[#475569]">
+                <TableHead className="text-right text-xs font-semibold text-[#475569] dark:text-slate-300">
                   Efisiensi
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody className="text-xs">
-              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
-                <TableCell className="font-semibold text-[#1E293B]">
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB] dark:border-slate-800 dark:hover:bg-slate-800/40">
+                <TableCell className="font-semibold text-[#1E293B] dark:text-slate-100">
                   Ukuran Berkas
                 </TableCell>
-                <TableCell className="tabular-nums font-mono text-[#64748B]">
+                <TableCell className="tabular-nums font-mono text-[#64748B] dark:text-slate-400">
                   {stats.rawBytes.toLocaleString("id-ID")} Byte
                 </TableCell>
-                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72]">
+                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72] dark:text-teal-300">
                   {stats.compressedBytes.toLocaleString("id-ID")} Byte
                 </TableCell>
-                <TableCell className="tabular-nums text-right font-bold text-emerald-700">
+                <TableCell className="tabular-nums text-right font-bold text-emerald-700 dark:text-emerald-300">
                   Rasio {stats.compressionRatio.toFixed(2)}:1
                 </TableCell>
               </TableRow>
-              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
-                <TableCell className="font-semibold text-[#1E293B]">
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB] dark:border-slate-800 dark:hover:bg-slate-800/40">
+                <TableCell className="font-semibold text-[#1E293B] dark:text-slate-100">
                   Shannon Entropy
                 </TableCell>
-                <TableCell className="tabular-nums font-mono text-[#64748B]">
+                <TableCell className="tabular-nums font-mono text-[#64748B] dark:text-slate-400">
                   {stats.rawEntropy !== null
                     ? `${stats.rawEntropy.toFixed(4)} bit/B`
                     : "-"}
                 </TableCell>
-                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72]">
+                <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72] dark:text-teal-300">
                   {stats.compressedEntropy.toFixed(4)} bit/B
                 </TableCell>
-                <TableCell className="text-right text-[#64748B]">
+                <TableCell className="text-right text-[#64748B] dark:text-slate-400">
                   Maks. teoritis: 8.0
                 </TableCell>
               </TableRow>
-              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB]">
-                <TableCell className="font-semibold text-[#1E293B]">
+              <TableRow className="border-[#E2E8F0] hover:bg-[#F6FBFB] dark:border-slate-800 dark:hover:bg-slate-800/40">
+                <TableCell className="font-semibold text-[#1E293B] dark:text-slate-100">
                   Struktur Kamus
                 </TableCell>
-                <TableCell className="text-[#64748B]">
+                <TableCell className="text-[#64748B] dark:text-slate-400">
                   Sliding Window 32 KB
                 </TableCell>
-                <TableCell className="font-medium text-[#0E7A72]">
+                <TableCell className="font-medium text-[#0E7A72] dark:text-teal-300">
                   Canonical Bit-Lengths
                 </TableCell>
-                <TableCell className="text-right font-semibold text-emerald-700">
+                <TableCell className="text-right font-semibold text-emerald-700 dark:text-emerald-300">
                   Prefix-Free
                 </TableCell>
               </TableRow>
@@ -176,9 +176,9 @@ export function CompressionMeter({ stats, isProcessing = false }: Props) {
           </Table>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#CBEBE9] bg-[#E0F5F4]/60 p-3 text-xs text-[#0E7A72]">
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#CBEBE9] bg-[#E0F5F4]/60 p-3 text-xs text-[#0E7A72] dark:border-teal-500/30 dark:bg-teal-950/35 dark:text-teal-200">
           <Zap
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#12A89D]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#12A89D] dark:text-teal-300"
             aria-hidden="true"
           />
           <span>

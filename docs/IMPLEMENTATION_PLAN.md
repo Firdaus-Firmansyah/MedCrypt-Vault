@@ -1,7 +1,7 @@
 # Implementation Plan & Engineering Checklist
 ## MedCrypt-Vault: Step-by-Step Build Roadmap (React 18 + shadcn/ui + FastAPI)
 
-> **Status Terkini (1 Januari 2027):** **Fase 1–6 SELESAI di branch `feat/api-audit` (136/136 pytest PASS di Python 3.12.6)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • Prototipe UI Preview (Fase 7 shell) siap disambungkan ke 9 endpoint asli • **Tersisa Fase 7–9** menuju deadline **16 Januari 2027**.
+> **Status Terkini (1 Januari 2027):** **Fase 1–7 SELESAI di branch `feat/ui-integration-audit` (136/136 pytest PASS di Python 3.12.6, frontend lint & build PASS)** • Pembagian tim **5 anggota** (Fase 3–7 masing-masing 1 orang; Fase 8–9 bersama) • **Tersisa Fase 8–9** menuju deadline **16 Januari 2027**.
 
 ---
 
@@ -136,13 +136,14 @@ gantt
 
 ---
 
-#### FASE 7: Interactive Medical PACS Frontend UI (shadcn/ui + Tailwind CSS) 🟡 SHELL PREVIEW SELESAI
+#### FASE 7: Interactive Medical PACS Frontend UI (shadcn/ui + Tailwind CSS + @xyflow/react) ✅ SELESAI (Dilengkapi di `feat/ui-integration-audit`)
 - [x] Konfigurasi Tailwind CSS v3 pada proyek React Vite.
 - [x] Konfigurasi `components.json` dan komponen shadcn/ui inti (`button`, `card`, `tabs`, `slider`, `badge`, `progress`, `dialog`, `table`, `input`, `label`, `separator`) di `src/components/ui/`.
 - [x] Pasang pustaka pendukung UI:
-  `lucide-react`, `recharts`, `clsx`, `tailwind-merge`, `axios`, `sonner`.
-- [x] Susun layout workstation medis (prototipe preview 3 tab di `App.tsx` + `CompressionMeter.tsx`).
-- [ ] Integrasi penuh ke REST API backend asli (upload X-Ray, download PNG stego nyata, ekstraksi nyata Tab 2, dan grafik forensik/Chi-Square/histogram asli Tab 3).
+  `lucide-react`, `recharts`, `clsx`, `tailwind-merge`, `axios`, `sonner`, **`@xyflow/react`**.
+- [x] Susun layout workstation medis (4 tab di `App.tsx`, `CompressionMeter.tsx`, `McvtHeaderInspector.tsx` dengan `sha256_hash` aktual).
+- [x] Integrasi penuh ke 9 endpoint REST API backend asli (Tab 1 *Encode & Download*, Tab 2 *Extract & Restore*, Tab 3 *Forensic & Quality Lab* dengan Chi-Square/histogram/diff/DWT asli, dan Tab 4 *Audit Ledger* `GET /api/v1/audit/logs` dengan filter & paginasi).
+- [x] Diagram interaktif alur pipeline 5 tahap berbasis `@xyflow/react` (`PipelineFlowVisualizer.tsx`), perbaikan *Dark Mode* WCAG AA (termasuk tooltip `Recharts`), pencegahan kebocoran `URL.createObjectURL` + `AbortController`, dan *lazy code-splitting* (`React.lazy` + `Suspense`).
 
 ---
 

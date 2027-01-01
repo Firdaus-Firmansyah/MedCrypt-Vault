@@ -28,7 +28,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x00",
     bytes: 4,
     aadProtected: true,
-    color: "bg-[#E0F5F4] border-[#8DD3CE] text-[#0E7A72]",
+    color: "bg-[#E0F5F4] border-[#8DD3CE] text-[#0E7A72] dark:bg-teal-950/50 dark:border-teal-500/40 dark:text-teal-200",
     description:
       "Signature ASCII 'MCVT' (MedCrypt Vault) untuk validasi awal stream biner.",
   },
@@ -38,7 +38,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x04",
     bytes: 2,
     aadProtected: true,
-    color: "bg-sky-50 border-sky-200 text-sky-800",
+    color: "bg-sky-50 border-sky-200 text-sky-800 dark:bg-sky-950/50 dark:border-sky-500/40 dark:text-sky-200",
     description: "Flag versi protokol (uint16 big-endian: 0x0100 untuk v1.0).",
   },
   {
@@ -47,7 +47,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x06",
     bytes: 16,
     aadProtected: true,
-    color: "bg-indigo-50 border-indigo-200 text-indigo-800",
+    color: "bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/50 dark:border-indigo-500/40 dark:text-indigo-200",
     description:
       "Salt acak kriptografis 128-bit untuk PBKDF2-HMAC-SHA256 (600.000 iterasi).",
   },
@@ -57,7 +57,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x16",
     bytes: 12,
     aadProtected: true,
-    color: "bg-violet-50 border-violet-200 text-violet-800",
+    color: "bg-violet-50 border-violet-200 text-violet-800 dark:bg-violet-950/50 dark:border-violet-500/40 dark:text-violet-200",
     description:
       "Initialization Vector 96-bit unik per sesi enkripsi AES-256-GCM.",
   },
@@ -67,7 +67,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x22",
     bytes: 4,
     aadProtected: true,
-    color: "bg-amber-50 border-amber-200 text-amber-800",
+    color: "bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/50 dark:border-amber-500/40 dark:text-amber-200",
     description: "Panjang ciphertext terkompresi dalam byte (uint32 big-endian).",
   },
   {
@@ -76,7 +76,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x26",
     bytes: 4,
     aadProtected: true,
-    color: "bg-orange-50 border-orange-200 text-orange-800",
+    color: "bg-orange-50 border-orange-200 text-orange-800 dark:bg-orange-950/50 dark:border-orange-500/40 dark:text-orange-200",
     description:
       "Panjang data rekam medis asli sebelum kompresi (uint32 big-endian).",
   },
@@ -86,7 +86,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x2A",
     bytes: 16,
     aadProtected: false,
-    color: "bg-rose-50 border-rose-200 text-rose-800",
+    color: "bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/50 dark:border-rose-500/40 dark:text-rose-200",
     description:
       "Tag autentikasi AES-256-GCM (128-bit). Mendeteksi modifikasi 1-bit pada ciphertext maupun header AAD.",
   },
@@ -96,7 +96,7 @@ const MCVT_FIELDS: FrameField[] = [
     offset: "0x3A",
     bytes: 32,
     aadProtected: true,
-    color: "bg-emerald-50 border-emerald-200 text-emerald-800",
+    color: "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-500/40 dark:text-emerald-200",
     description:
       "Digest integritas lapis kedua (256-bit) dari plaintext EHR asli sebelum kompresi.",
   },
@@ -105,11 +105,13 @@ const MCVT_FIELDS: FrameField[] = [
 interface McvtHeaderInspectorProps {
   compressedBytes: number
   originalBytes: number
+  sha256Hash?: string | null
 }
 
 export function McvtHeaderInspector({
   compressedBytes,
   originalBytes,
+  sha256Hash = null,
 }: McvtHeaderInspectorProps) {
   const [selected, setSelected] = useState<FrameField>(MCVT_FIELDS[0])
   const totalFramedBytes = 90 + compressedBytes
@@ -186,7 +188,7 @@ export function McvtHeaderInspector({
               </span>
               <Badge
                 variant="outline"
-                className="border-[#CBD5E1] bg-white tabular-nums font-mono text-[10px] text-[#334155]"
+                className="border-[#CBD5E1] bg-white tabular-nums font-mono text-[10px] text-[#334155] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 Offset {selected.offset} • {selected.bytes} Byte
               </Badge>
@@ -194,14 +196,24 @@ export function McvtHeaderInspector({
                 variant="outline"
                 className={
                   selected.aadProtected
-                    ? "border-emerald-200 bg-emerald-50 text-[10px] font-semibold text-emerald-700"
-                    : "border-rose-200 bg-rose-50 text-[10px] font-semibold text-rose-700"
+                    ? "border-emerald-200 bg-emerald-50 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    : "border-rose-200 bg-rose-50 text-[10px] font-semibold text-rose-700 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-300"
                 }
               >
                 {selected.aadProtected ? "Bound ke GCM AAD" : "Output GCM Tag"}
               </Badge>
             </div>
-            <p className="text-[#475569]">{selected.description}</p>
+            <p className="text-[#475569] dark:text-slate-300">{selected.description}</p>
+            {sha256Hash && (
+              <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[10px] dark:border-emerald-500/30 dark:bg-emerald-950/40">
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                  SHA-256 Aktual (Backend):{" "}
+                </span>
+                <code className="break-all font-mono text-emerald-900 dark:text-emerald-200">
+                  {sha256Hash}
+                </code>
+              </div>
+            )}
           </div>
         </div>
       </CardContent>

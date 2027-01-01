@@ -6,7 +6,7 @@
 > **Dosen Pengampu:** Ir. Dimas Febriawan, S.Kom., M.T.I.  
 > **Batas Pengumpulan (RTM Kelas 7A):** **16 Januari 2027**  
 > **Target Capaian:** Nilai Sempurna (100 Poin) sesuai Rubrik RTM  
-> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/api-audit` — Fase 6 diaudit & diperketat di atas `feat/api` `0ac4871`)
+> **Terakhir Diperbarui:** 1 Januari 2027 (Branch `feat/ui-integration-audit` — Fase 7 diaudit & dilengkapi di atas `feat/ui-integration` `7636d9d`)
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 1. 📊 Sudah Sejauh Mana Project Ini?
 
-Per **1 Januari 2027**, progres proyek berada di sekitar **80% selesai** (**Fase 1–6 tuntas di branch `feat/api-audit`**, serta UI/UX *Clinical Light & Radiology Dark Mode* sudah tersedia sebagai shell preview).
+Per **1 Januari 2027**, progres proyek berada di sekitar **90% selesai** (**Fase 1–7 tuntas di branch `feat/ui-integration-audit`**, seluruh Tab 1–4 terintegrasi penuh ke 9 endpoint asli dan dilengkapi diagram interaktif `@xyflow/react`).
 
 ### ✅ Yang Sudah Selesai & Berfungsi:
 - **Dokumentasi & Perencanaan Lengkap:** 9 dokumen spesifikasi arsitektur di [`docs/`](docs/) (`PRD`, `TRD`, `APP_FLOW`, `IMPLEMENTATION_PLAN`, `TESTING`, `SECURITY`, `CODE_STYLE`, `DATABASE`, `API`), katalog panduan rekayasa lengkap di [`skills/README.md`](skills/README.md), serta auto-discovery skills untuk AI IDE di [`.agents/skills/`](.agents/skills/).
@@ -61,20 +61,20 @@ Per **1 Januari 2027**, progres proyek berada di sekitar **80% selesai** (**Fase
   - **Keamanan & Infrastruktur:** Skema Pydantic v2 (`SecretStr`, `extra="forbid"`), *zero-tempfile streaming multipart parser* di RAM (`zeroize_buffer`), pre-parsing ASGI body guard 32 MiB, pemetaan error **RFC 7807**, validasi magic bytes + anti-decompression-bomb (`25 MP`, thread-safe), `ArtifactStore` terisolasi (regex, anti-traversal, anti-symlink, TTL `410 Gone`), CORS eksplisit, dan **SQLite WAL Zero-Plaintext** (`audit_logs` & `doctor_sessions`).
   - **Dokumentasi Handover:** [`PHASE6_API_HANDOVER.md`](docs/PHASE6_API_HANDOVER.md), [`PHASE6_SECURITY_REVIEW.md`](docs/PHASE6_SECURITY_REVIEW.md), dan [`PHASE6_BENCHMARK_REPORT.md`](docs/PHASE6_BENCHMARK_REPORT.md).
 - **Unit & Integration Test Suite:** **136/136 PASS di Python 3.12.6** (unit core Fase 2–5, integrasi API, keamanan upload/SQLite, & E2E backend; frontend `npm run build` juga exit code `0`).
-- **UI/UX Frontend (`React 18 + Vite + Tailwind CSS + shadcn/ui`):**
-  - Tampilan *Medical PACS Workstation* modern (Clinical Light & Radiology Dark toggle), Hero editorial + strip alur `01–04`, viewer X-ray dengan mini toolbar (`Contrast`, `2D-DWT Overlay`, `Zoom`), *Live Capacity Usage Bar*, *Animated 4-Step Pipeline Stepper*, dan *MCVT 90-Byte Header Inspector*.
-  - **Catatan penting:** Seluruh 9 endpoint backend Fase 6 sudah siap di branch `feat/api-audit`; **Tab 1–3 di `frontend/` masih berupa shell preview/mock** dan menunggu integrasi **Fase 7** (lihat [`docs/PHASE6_API_HANDOVER.md`](docs/PHASE6_API_HANDOVER.md)).
+- **UI/UX Frontend — Fase 7 Lengkap (`React + Vite + Tailwind CSS + shadcn/ui + @xyflow/react`):**
+  - **Tab 1–4 Terintegrasi Penuh ke 9 Endpoint Asli:** Tab 1 (*Secure & Embed* → `/pipeline/encode` & `/download/{file_id}`), Tab 2 (*Extract & Restore* → `/pipeline/extract`), Tab 3 (*Forensic & Quality Lab* → `/forensics/compare`, `/forensics/{file_id}`, kurva Chi-Square & histogram 256-bin `Recharts`), dan Tab 4 (*Audit Ledger* → `/audit/logs` dengan filter `operation_type`/`status`, paginasi, & badge *Zero-Plaintext Verified*).
+  - **Diagram Interaktif `@xyflow/react` (`PipelineFlowVisualizer.tsx`):** Visualisasi 5 tahap pipeline *collapsible* dengan node kustom terhubung ke state live Tab 1 (ukuran byte, rasio kompresi, `Δ`, `LL`, `PSNR`, `SSIM`, `SHA-256`, status `χ²`), lengkap dengan `Background`, `Controls`, `MiniMap`, `Panel`, dan `fitView`.
+  - **Hardening Audit Fase 7:** Perbaikan *Dark Mode* WCAG AA di seluruh panel/tabel/tooltip `Recharts`, `sha256_hash` aktual di `McvtHeaderInspector`, perbaikan potensi kebocoran `URL.createObjectURL` + `AbortController`, dan *lazy code-splitting* (`React.lazy` + `Suspense`) untuk komponen berat (`ForensicLabTab`, `AuditLedgerTab`, `PipelineFlowVisualizer`).
 
 ---
 
-## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 3 Fase: Fase 7–9)
+## 2. 🚧 Apa Saja yang Perlu Diselesaikan? (Sisa 2 Fase: Fase 8–9)
 
-Berikut fase tersisa menuju penyelesaian penuh proyek:
+Berikut fase tersisa menuju penyelesaian akhir proyek:
 
 | Fase | Modul / Bagian yang Belum Selesai | Target Teknis & Kriteria Selesai |
 | :---: | :--- | :--- |
-| **Fase 7** | Integrasi penuh `medcrypt-vault/frontend/src/` ke API asli | Ganti seluruh data *mock* di Tab 1, 2, dan 3 dengan *upload* file X-Ray asli, unduh PNG stego asli, ekstraksi nyata dengan autentikasi passphrase, grafik forensik/histogram asli, tabel *Audit Logs*, serta diagram interaktif alur pipeline (`@xyflow/react`). |
-| **Fase 8** | Full-Stack E2E QA & Final Hardening (`medcrypt-vault/backend/tests/`) | Verifikasi E2E bersama frontend Fase 7 & kesiapan CI/advisory (`136/136 pytest PASS` sudah mencakup unit, API integration, & E2E backend). |
+| **Fase 8** | Full-Stack E2E QA & Final Hardening (`medcrypt-vault/backend/tests/`) | Verifikasi E2E bersama UI live Fase 7 di browser & kesiapan CI/advisory (`136/136 pytest PASS` sudah mencakup unit, API integration, & E2E backend; frontend `npm run lint` & `npm run build` PASS). |
 | **Fase 9** | Paket Presentasi & Demo Live | Dataset uji radiologi (Chest X-Ray, Brain MRI, Dental X-Ray), skrip demonstrasi langsung di depan dosen, serta slide/laporan akhir pendukung. |
 
 ---
@@ -83,13 +83,12 @@ Berikut fase tersisa menuju penyelesaian penuh proyek:
 
 Dengan sisa waktu **15 hari menuju deadline 16 Januari 2027**, berikut langkah prioritas tim:
 
-1. **Review & Merge PR Fase 6 (`feat/api-audit`) ke `main`:**
-   - Review hasil Fase 6 (`0ac4871`) beserta *hardening* `feat/api-audit`, lalu merge ke `main` dan minta seluruh anggota menjalankan `git pull origin main`.
-2. **Eksekusi Fase 7 (`feat/ui-integration` — Integrasi Frontend React + `shadcn/ui` + `@xyflow/react`):**
-   - Seluruh 9 endpoint backend Fase 6 sudah siap tanpa blocker. Gunakan [`docs/PHASE6_API_HANDOVER.md`](docs/PHASE6_API_HANDOVER.md) untuk menyambungkan Tab 1 (*Encode*), Tab 2 (*Extract*), Tab 3 (*Forensic Lab*), tabel *Audit Logs*, serta visualisasi diagram alur interaktif menggunakan **`@xyflow/react`**.
-3. **Uji Demo End-to-End & Kesiapan Penilaian (Fase 8–9):**
-   - Pastikan alur **encode → unduh PNG → upload ulang PNG → extract → data pasien pulih 100% (`BER = 0.00%`)** berjalan mulus di satu komputer demo.
-   - Kriteria nilai maksimal **100** pada RTM Kelas 7A mewajibkan aplikasi: **orisinal, bermanfaat, berfungsi dengan baik, dan dapat dipresentasikan/didemonstrasikan**.
+1. **Review & Merge PR Fase 7 (`feat/ui-integration-audit`) ke `main`:**
+   - Review hasil integrasi Fase 7 (`7636d9d`) beserta kelengkapan Tab 4 *Audit Ledger*, diagram `@xyflow/react`, *Dark Mode*, & *lazy-loading* di `feat/ui-integration-audit`, lalu merge ke `main` dan minta seluruh anggota menjalankan `git pull origin main`.
+2. **Uji Demo Full-Stack End-to-End (Fase 8):**
+   - Jalankan `python medcrypt-vault/run_system.py` dan uji langsung di browser: **encode → unduh PNG → upload ulang PNG → extract → data pasien pulih 100% (`BER = 0.00%`) → audit forensik & cek entri di Tab 4 Audit Ledger**.
+3. **Paket Presentasi & Demo Live (Fase 9):**
+   - Siapkan dataset uji radiologi (Chest X-Ray, Brain MRI, Dental X-Ray), skrip demonstrasi langsung, serta slide/laporan akhir. Kriteria nilai maksimal **100** pada RTM Kelas 7A mewajibkan aplikasi: **orisinal, bermanfaat, berfungsi dengan baik, dan dapat dipresentasikan/didemonstrasikan**.
 
 ### Cara Menjalankan Proyek di Komputer Lokal
 ```bash
@@ -124,8 +123,8 @@ Berdasarkan kesepakatan internal kelompok, proyek ini dikerjakan oleh **5 anggot
 | **Anggota 1** | **Spesialis Kriptografi & Binary Framing (Fase 3)** | `medcrypt-vault/backend/core/security/` (`cipher.py`, `framing.py`) & `tests/test_security.py` | ✅ **Selesai (`59065dc`, diperketat di `aa9cf84`).** Sisa: ikut QA & presentasi (Fase 8–9). |
 | **Anggota 2 (Firdaus)** | **Spesialis Steganografi Domain Frekuensi 2D-DWT (Fase 4)** | `medcrypt-vault/backend/core/steganography/` (`dwt.py`, `embedder.py`, `extractor.py`) & `tests/test_steganography.py` | ✅ **Selesai (merged ke `main` `04fe771`).** Parity-preserving integer Haar QIM, `BER = 0.00%`, `PSNR = 62.20 dB`, `LL` utuh. Sisa: Fase 8–9. |
 | **Anggota 3** | **Spesialis Evaluasi Forensik & Metrik Kualitas (Fase 5)** | `medcrypt-vault/backend/core/metrics/` (`quality.py`, `steganalysis.py`) & `tests/test_metrics.py` | ✅ **Selesai (merged ke `main` `b9a1460`).** MSE, PSNR, SSIM ($11\times 11$ Gaussian), BER, uji statistik Chi-Square ($\chi^2$, $p > 0.05$), kurva progresif inkremental $O(N)$, & *Amplified Difference Map* ($\times 20$). |
-| **Anggota 4** | **Spesialis Backend REST API & SQLite WAL (Fase 6)** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`, SQLite `audit_logs`) & `main.py` | ✅ **Selesai (`0ac4871`, diaudit & diperketat di `feat/api-audit`).** 9 endpoint FastAPI, RFC 7807, streaming multipart zero-tempfile, SQLite WAL Zero-Plaintext, & **136/136 pytest PASS di Python 3.12.6**. |
-| **Anggota 5** | **Spesialis Integrasi Frontend PACS UI/UX (Fase 7)** | `medcrypt-vault/frontend/src/` (React 18, Tailwind CSS, `shadcn/ui`, `Recharts`) | 🟡 **Shell UI preview sudah siap.** Ganti mock di Tab 1–3 dengan integrasi API asli (upload X-Ray, download PNG stego, ekstraksi & grafik forensik nyata). |
+| **Anggota 4** | **Spesialis Backend REST API & SQLite WAL (Fase 6)** | `medcrypt-vault/backend/api/` (`routes/`, `schemas/`, `services/`, SQLite `audit_logs`) & `main.py` | ✅ **Selesai (merged ke `main` `6979507`).** 9 endpoint FastAPI, RFC 7807, streaming multipart zero-tempfile, SQLite WAL Zero-Plaintext, & **136/136 pytest PASS di Python 3.12.6**. |
+| **Anggota 5** | **Spesialis Integrasi Frontend PACS UI/UX (Fase 7)** | `medcrypt-vault/frontend/src/` (React, Tailwind CSS, `shadcn/ui`, `Recharts`, `@xyflow/react`) | ✅ **Selesai (`7636d9d`, diaudit & dilengkapi di `feat/ui-integration-audit`).** Tab 1–4 terintegrasi penuh (termasuk Audit Ledger), diagram `@xyflow/react`, *Dark Mode* WCAG AA, & *lazy-loading*. |
 | **Seluruh Tim (5 Orang)** | **QA End-to-End & Presentasi Akhir (Fase 8 & 9)** | `tests/`, `sample_data/`, slide & skrip demo live | ⏳ **Dikerjakan bersama** setelah Fase 5–7 selesai menuju deadline **16 Januari 2027**. |
 
 ---

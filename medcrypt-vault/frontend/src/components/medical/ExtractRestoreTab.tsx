@@ -41,6 +41,7 @@ interface ExtractRestoreTabProps {
   onSelectStegoFile: (file: File) => void
   initialDelta: number
   isStegoFromEncode?: boolean
+  onExtractComplete?: () => void
 }
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -58,6 +59,7 @@ export function ExtractRestoreTab({
   onSelectStegoFile,
   initialDelta,
   isStegoFromEncode = false,
+  onExtractComplete,
 }: ExtractRestoreTabProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [extractPassphrase, setExtractPassphrase] = useState("")
@@ -119,6 +121,7 @@ export function ExtractRestoreTab({
         quantizationStep: extractDelta[0],
       })
       setExtractResult(result)
+      onExtractComplete?.()
       toast.success(result.message)
     } catch (err) {
       const parsed = parseApiError(err)
@@ -357,12 +360,12 @@ export function ExtractRestoreTab({
             <div
               role="status"
               aria-live="polite"
-              className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-900"
+              className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-950/35 dark:text-emerald-100"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-2 dark:border-emerald-500/30">
+                <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-200">
                   <CheckCircle2
-                    className="h-4 w-4 text-emerald-600"
+                    className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
                     aria-hidden="true"
                   />
                   {extractResult.message}
@@ -394,11 +397,11 @@ export function ExtractRestoreTab({
                       ? "Match"
                       : "Mismatch"}
                   </Badge>
-                  <Badge variant="outline" className="bg-white text-[10px]">
+                  <Badge variant="outline" className="bg-white text-[10px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                     BER:{" "}
                     {formatBer(extractResult.integrity.bit_error_rate_percent)}
                   </Badge>
-                  <Badge variant="outline" className="bg-white text-[10px]">
+                  <Badge variant="outline" className="bg-white text-[10px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                     {extractResult.execution_time_ms.toFixed(1)} ms
                   </Badge>
                 </div>
@@ -413,15 +416,15 @@ export function ExtractRestoreTab({
                       key={key}
                       className={cn(isComplex && "sm:col-span-2")}
                     >
-                      <span className="block font-semibold uppercase tracking-wider text-emerald-700/80">
+                      <span className="block font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/90">
                         {key}
                       </span>
                       {isComplex ? (
-                        <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-emerald-200 bg-white/80 p-2.5 font-mono text-[11px] text-[#1E293B]">
+                        <pre className="mt-1 max-h-56 overflow-auto rounded-lg border border-emerald-200 bg-white/80 p-2.5 font-mono text-[11px] text-[#1E293B] dark:border-emerald-500/30 dark:bg-slate-900/80 dark:text-slate-100">
                           {formatRecordValue(value)}
                         </pre>
                       ) : (
-                        <span className="break-words font-medium text-[#1E293B]">
+                        <span className="break-words font-medium text-[#1E293B] dark:text-slate-100">
                           {formatRecordValue(value)}
                         </span>
                       )}
@@ -430,11 +433,11 @@ export function ExtractRestoreTab({
                 })}
               </div>
 
-              <div className="rounded-lg border border-emerald-200 bg-white/70 px-3 py-2 text-[10px]">
-                <span className="font-semibold text-emerald-800">
+              <div className="rounded-lg border border-emerald-200 bg-white/70 px-3 py-2 text-[10px] dark:border-emerald-500/30 dark:bg-slate-900/70">
+                <span className="font-semibold text-emerald-800 dark:text-emerald-300">
                   SHA-256 Payload:{" "}
                 </span>
-                <code className="break-all font-mono text-[#0E7A72]">
+                <code className="break-all font-mono text-[#0E7A72] dark:text-teal-300">
                   {extractResult.integrity.payload_sha256}
                 </code>
               </div>
@@ -445,7 +448,7 @@ export function ExtractRestoreTab({
                   variant="outline"
                   size="sm"
                   onClick={handleDownloadJson}
-                  className="rounded-lg border-emerald-300 bg-white text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                  className="rounded-lg border-emerald-300 bg-white text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
                 >
                   <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                   Unduh Resume Medis (JSON)
@@ -458,10 +461,10 @@ export function ExtractRestoreTab({
           {extractError && (
             <div
               role="alert"
-              className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800"
+              className="space-y-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-rose-700">
+                <div className="flex items-center gap-2 text-sm font-bold text-rose-700 dark:text-rose-300">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   {extractError.title}
                 </div>
@@ -471,15 +474,15 @@ export function ExtractRestoreTab({
                   </Badge>
                 )}
               </div>
-              <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-rose-700/95">
+              <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-rose-700/95 dark:text-rose-200/90">
                 <AlertTriangle
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400"
                   aria-hidden="true"
                 />
                 <span>{extractError.detail}</span>
               </p>
               {extractError.errors && extractError.errors.length > 0 && (
-                <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2.5 text-[11px] text-rose-700">
+                <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2.5 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
                   {extractError.errors.map((issue, idx) => (
                     <li key={`${issue.loc.join(".")}-${idx}`}>
                       <span className="font-mono font-semibold">
@@ -490,7 +493,7 @@ export function ExtractRestoreTab({
                   ))}
                 </ul>
               )}
-              <p className="text-[10px] font-medium text-rose-600/90">
+              <p className="text-[10px] font-medium text-rose-600/90 dark:text-rose-300/90">
                 Kebijakan fail-closed: tidak ada fragmen plaintext maupun data
                 sebelumnya yang ditampilkan saat verifikasi gagal.
               </p>

@@ -62,6 +62,8 @@ interface ForensicLabTabProps {
   onSelectStegoFile: (file: File) => void
   onResolveCoverFile: () => Promise<File>
   onCoverEntropyUpdate?: (entropy: number | null) => void
+  isDarkMode?: boolean
+  onForensicsComplete?: () => void
 }
 
 const COVER_ACCEPTED_TYPES = [
@@ -84,6 +86,8 @@ export function ForensicLabTab({
   onSelectStegoFile,
   onResolveCoverFile,
   onCoverEntropyUpdate,
+  isDarkMode = false,
+  onForensicsComplete,
 }: ForensicLabTabProps) {
   const coverInputRef = useRef<HTMLInputElement>(null)
   const stegoInputRef = useRef<HTMLInputElement>(null)
@@ -167,6 +171,7 @@ export function ForensicLabTab({
       setResult(data)
       setShowDiffAmplified(true)
       onCoverEntropyUpdate?.(data.metrics.entropy_cover)
+      onForensicsComplete?.()
       toast.success(
         `Audit forensik selesai (${data.execution_time_ms.toFixed(1)} ms) — PSNR: ${formatPsnr(data.metrics.psnr_db)}`
       )
@@ -226,6 +231,20 @@ export function ForensicLabTab({
   const dwtSubbandUrl = result
     ? resolveApiUrl(result.visualization_urls.dwt_subband_url)
     : null
+
+  const chartGridColor = isDarkMode ? "#1E293B" : "#E2E8F0"
+  const chartAxisColor = isDarkMode ? "#94A3B8" : "#64748B"
+  const chartLegendColor = isDarkMode ? "#CBD5E1" : "#475569"
+  const tooltipContentStyle = {
+    backgroundColor: isDarkMode ? "#0F172A" : "#FFFFFF",
+    borderColor: isDarkMode ? "#334155" : "#E2E8F0",
+    borderRadius: "10px",
+    fontSize: 12,
+    color: isDarkMode ? "#F1F5F9" : "#1E293B",
+    boxShadow: isDarkMode
+      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
+      : "0 8px 20px rgba(18, 168, 157, 0.12)",
+  }
 
   return (
     <div className="space-y-5">
@@ -411,10 +430,10 @@ export function ForensicLabTab({
           {error && (
             <div
               role="alert"
-              className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-rose-800"
+              className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-bold text-rose-700">
+                <span className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   {error.title}
                 </span>
@@ -424,7 +443,7 @@ export function ForensicLabTab({
                   </Badge>
                 )}
               </div>
-              <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95">
+              <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95 dark:text-rose-200/90">
                 <AlertTriangle
                   className="mt-0.5 h-3.5 w-3.5 shrink-0"
                   aria-hidden="true"
@@ -450,83 +469,83 @@ export function ForensicLabTab({
         <>
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-emerald-700">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-500/35 dark:bg-emerald-950/40">
+              <span className="block text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
                 PSNR
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900">
+              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900 dark:text-emerald-100">
                 {formatPsnr(result.metrics.psnr_db)}
               </span>
-              <span className="block text-[10px] text-emerald-700/80">
+              <span className="block text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
                 {result.metrics.meets_psnr_target ? "✓ ≥ 40 dB" : "Di bawah 40 dB"}
               </span>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-emerald-700">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-500/35 dark:bg-emerald-950/40">
+              <span className="block text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
                 SSIM
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900">
+              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900 dark:text-emerald-100">
                 {result.metrics.ssim.toFixed(6)}
               </span>
-              <span className="block text-[10px] text-emerald-700/80">
+              <span className="block text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
                 {result.metrics.meets_ssim_target ? "✓ ≥ 0.990" : "Di bawah 0.990"}
               </span>
             </div>
-            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-sky-700">
+            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-center dark:border-sky-500/35 dark:bg-sky-950/40">
+              <span className="block text-[10px] font-semibold uppercase text-sky-700 dark:text-sky-300">
                 MSE
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-sky-900">
+              <span className="tabular-nums font-mono text-sm font-bold text-sky-900 dark:text-sky-100">
                 {result.metrics.mse.toFixed(6)}
               </span>
-              <span className="block text-[10px] text-sky-700/80">
+              <span className="block text-[10px] text-sky-700/80 dark:text-sky-300/80">
                 {result.metrics.image_dimensions[1]}×
                 {result.metrics.image_dimensions[0]}
               </span>
             </div>
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-indigo-700">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-center dark:border-indigo-500/35 dark:bg-indigo-950/40">
+              <span className="block text-[10px] font-semibold uppercase text-indigo-700 dark:text-indigo-300">
                 BER
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-indigo-900">
+              <span className="tabular-nums font-mono text-sm font-bold text-indigo-900 dark:text-indigo-100">
                 {formatBer(result.metrics.bit_error_rate_percent)}
               </span>
-              <span className="block text-[10px] text-indigo-700/80">
+              <span className="block text-[10px] text-indigo-700/80 dark:text-indigo-300/80">
                 {result.metrics.bit_error_rate_percent === null
                   ? "Tidak diukur"
                   : "Terukur"}
               </span>
             </div>
-            <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-[#0E7A72]">
+            <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-3 text-center dark:border-teal-500/35 dark:bg-teal-950/40">
+              <span className="block text-[10px] font-semibold uppercase text-[#0E7A72] dark:text-teal-300">
                 Δ Entropi
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-[#0E7A72]">
+              <span className="tabular-nums font-mono text-sm font-bold text-[#0E7A72] dark:text-teal-100">
                 {result.metrics.entropy_difference.toFixed(4)}
               </span>
-              <span className="tabular-nums block text-[10px] text-[#64748B]">
+              <span className="tabular-nums block text-[10px] text-[#64748B] dark:text-slate-400">
                 {result.metrics.entropy_cover.toFixed(3)} →{" "}
                 {result.metrics.entropy_stego.toFixed(3)}
               </span>
             </div>
-            <div className="rounded-xl border border-[#CBD5E1] bg-white p-3 text-center">
-              <span className="block text-[10px] font-semibold uppercase text-[#64748B]">
+            <div className="rounded-xl border border-[#CBD5E1] bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-900/70">
+              <span className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-slate-400">
                 Piksel Berubah
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-[#1E293B]">
+              <span className="tabular-nums font-mono text-sm font-bold text-[#1E293B] dark:text-slate-100">
                 {result.difference_stats.changed_pixel_percent.toFixed(2)}%
               </span>
-              <span className="tabular-nums block text-[10px] text-[#64748B]">
+              <span className="tabular-nums block text-[10px] text-[#64748B] dark:text-slate-400">
                 Max |Δ|: {result.difference_stats.max_abs_diff}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] px-4 py-2.5 text-xs">
-            <span className="font-semibold text-[#0E7A72]">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] px-4 py-2.5 text-xs dark:border-teal-500/35 dark:bg-teal-950/35">
+            <span className="font-semibold text-[#0E7A72] dark:text-teal-200">
               Verdict Klinis: {result.metrics.clinical_verdict}
             </span>
-            <span className="tabular-nums font-mono text-[11px] text-[#64748B]">
+            <span className="tabular-nums font-mono text-[11px] text-[#64748B] dark:text-slate-300">
               Waktu eksekusi: {result.execution_time_ms.toFixed(1)} ms
             </span>
           </div>
@@ -639,23 +658,23 @@ export function ForensicLabTab({
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-center text-[11px]">
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2">
-                    <span className="block text-[#64748B]">Mean |Δ|</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72]">
+                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
+                    <span className="block text-[#64748B] dark:text-slate-400">Mean |Δ|</span>
+                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
                       {result.difference_stats.mean_abs_diff.toFixed(4)}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2">
-                    <span className="block text-[#64748B]">Piksel Diubah</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72]">
+                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
+                    <span className="block text-[#64748B] dark:text-slate-400">Piksel Diubah</span>
+                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
                       {result.difference_stats.changed_pixel_count.toLocaleString(
                         "id-ID"
                       )}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2">
-                    <span className="block text-[#64748B]">Total Piksel</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72]">
+                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
+                    <span className="block text-[#64748B] dark:text-slate-400">Total Piksel</span>
+                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
                       {result.difference_stats.total_pixels.toLocaleString(
                         "id-ID"
                       )}
@@ -712,8 +731,8 @@ export function ForensicLabTab({
                         className={cn(
                           "rounded-lg border px-2 py-1.5 font-mono text-xs font-bold transition-colors",
                           isActive
-                            ? "border-[#12A89D] bg-[#E0F5F4] text-[#0E7A72]"
-                            : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#12A89D]/50"
+                            ? "border-[#12A89D] bg-[#E0F5F4] text-[#0E7A72] dark:border-teal-400 dark:bg-teal-500/20 dark:text-teal-200"
+                            : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#12A89D]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                         )}
                       >
                         {key}
@@ -722,12 +741,12 @@ export function ForensicLabTab({
                   })}
                 </div>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed">
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-900/60">
                   {activeSubband === "LL" && (
-                    <p className="text-emerald-800">
+                    <p className="text-emerald-800 dark:text-emerald-200">
                       <strong className="inline-flex items-center gap-1">
                         <ShieldCheck
-                          className="h-3.5 w-3.5 text-emerald-600"
+                          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                           aria-hidden="true"
                         />
                         Kuadran LL (Low-Low):
@@ -737,21 +756,21 @@ export function ForensicLabTab({
                     </p>
                   )}
                   {activeSubband === "LH" && (
-                    <p className="text-[#0E7A72]">
+                    <p className="text-[#0E7A72] dark:text-teal-200">
                       <strong>Kuadran LH (Low-High):</strong> Detail tepi
                       horizontal. Sub-band primer penyisipan bit via QIM (Δ ={" "}
                       {delta}).
                     </p>
                   )}
                   {activeSubband === "HL" && (
-                    <p className="text-[#0E7A72]">
+                    <p className="text-[#0E7A72] dark:text-teal-200">
                       <strong>Kuadran HL (High-Low):</strong> Detail tepi
                       vertikal. Sub-band sekunder penyisipan bit tanpa
                       mengganggu LL.
                     </p>
                   )}
                   {activeSubband === "HH" && (
-                    <p className="text-purple-800">
+                    <p className="text-purple-800 dark:text-purple-200">
                       <strong>Kuadran HH (High-High):</strong> Detail diagonal
                       halus untuk menjaga paritas mod-4 tanpa distorsi visual
                       berarti.
@@ -799,20 +818,11 @@ export function ForensicLabTab({
                       data={chiSquareData}
                       margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="block" stroke="#64748B" fontSize={11} />
-                      <YAxis stroke="#64748B" domain={[0, 1]} fontSize={11} />
-                      <RechartsTooltip
-                        contentStyle={{
-                          backgroundColor: "#FFFFFF",
-                          borderColor: "#E2E8F0",
-                          borderRadius: "10px",
-                          fontSize: 12,
-                          color: "#1E293B",
-                          boxShadow: "0 8px 20px rgba(18, 168, 157, 0.12)",
-                        }}
-                      />
-                      <Legend wrapperStyle={{ fontSize: 11, color: "#475569" }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                      <XAxis dataKey="block" stroke={chartAxisColor} fontSize={11} />
+                      <YAxis stroke={chartAxisColor} domain={[0, 1]} fontSize={11} />
+                      <RechartsTooltip contentStyle={tooltipContentStyle} />
+                      <Legend wrapperStyle={{ fontSize: 11, color: chartLegendColor }} />
                       <ReferenceLine
                         y={result.chi_square_analysis.detection_threshold}
                         label={{
@@ -896,25 +906,16 @@ export function ForensicLabTab({
                     data={histogramData}
                     margin={{ top: 10, right: 16, left: -10, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
                     <XAxis
                       dataKey="bin"
-                      stroke="#64748B"
+                      stroke={chartAxisColor}
                       fontSize={10}
                       interval={histogramMode === "full" ? 31 : 0}
                     />
-                    <YAxis stroke="#64748B" fontSize={11} />
-                    <RechartsTooltip
-                      contentStyle={{
-                        backgroundColor: "#FFFFFF",
-                        borderColor: "#E2E8F0",
-                        borderRadius: "10px",
-                        fontSize: 12,
-                        color: "#1E293B",
-                        boxShadow: "0 8px 20px rgba(18, 168, 157, 0.12)",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: 11, color: "#475569" }} />
+                    <YAxis stroke={chartAxisColor} fontSize={11} />
+                    <RechartsTooltip contentStyle={tooltipContentStyle} />
+                    <Legend wrapperStyle={{ fontSize: 11, color: chartLegendColor }} />
                     <Bar
                       dataKey="original"
                       fill="#38BDF8"
