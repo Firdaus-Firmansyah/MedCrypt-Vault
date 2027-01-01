@@ -1,6 +1,9 @@
 import { useState } from "react"
 import { ArrowRight, Check, ChevronDown, FlaskConical, ShieldCheck } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 
+import { MotionCard } from "@/components/motion/MotionCard"
+import { SplitWordHeading } from "@/components/motion/SplitWordHeading"
 import { Button } from "@/components/ui/button"
 
 const PROCESS_CARDS = [
@@ -67,23 +70,33 @@ export function ProcessFaqFooter({
       {/* Dentora Section 07 — Dark Navy 4-Step Process */}
       <section id="cara-kerja" className="scroll-mt-20 bg-[#0A1520] py-20 text-white">
         <div className="dentora-container">
-          <div className="mx-auto mb-14 max-w-[560px] text-center">
+          <div className="mx-auto mb-14 max-w-[600px] text-center">
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#0BB8B8]">
               Cara Kerja
             </p>
-            <h2 className="mt-3 text-[clamp(1.8rem,3vw,2.7rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-white">
-              Empat tahap perlindungan data medis.
-            </h2>
+            <SplitWordHeading
+              as="h2"
+              className="font-display mt-3 text-[clamp(1.9rem,3.2vw,2.8rem)] font-bold leading-[1.15] tracking-[-0.015em] text-white"
+              segments={[
+                { text: "Empat tahap" },
+                {
+                  text: "perlindungan data medis.",
+                  className: "italic text-[#0BB8B8]",
+                },
+              ]}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_CARDS.map((step) => (
-              <div
+            {PROCESS_CARDS.map((step, idx) => (
+              <MotionCard
                 key={step.num}
-                className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 transition-colors hover:border-[#0BB8B8]/40"
+                delay={idx * 0.08}
+                hoverLift
+                className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 transition-colors hover:border-[#0BB8B8]/50 hover:shadow-[0_20px_48px_rgba(0,0,0,0.35)]"
               >
                 <p
-                  className="tabular-nums mb-6 text-[3rem] font-extrabold leading-none tracking-[-0.04em] text-white/[0.08]"
+                  className="font-display tabular-nums mb-6 text-[3.1rem] font-bold leading-none tracking-[-0.03em] text-white/[0.09]"
                   aria-hidden="true"
                 >
                   {step.num}
@@ -92,14 +105,14 @@ export function ProcessFaqFooter({
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0BB8B8] font-mono text-[0.68rem] font-bold text-[#060C14]">
                     {step.num}
                   </span>
-                  <h3 className="text-[0.9rem] font-bold text-white">
+                  <h3 className="text-[0.94rem] font-bold text-white">
                     {step.title}
                   </h3>
                 </div>
-                <p className="text-[0.8rem] font-light leading-relaxed text-white/65">
+                <p className="text-[0.83rem] leading-relaxed text-white/70">
                   {step.desc}
                 </p>
-              </div>
+              </MotionCard>
             ))}
           </div>
         </div>
@@ -115,9 +128,17 @@ export function ProcessFaqFooter({
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#066E6E] dark:text-[#0BB8B8]">
               FAQ
             </p>
-            <h2 className="mt-3 text-[clamp(1.75rem,3vw,2.6rem)] font-extrabold tracking-[-0.025em] text-[#0A1520] dark:text-white">
-              Pertanyaan umum, jawaban ringkas.
-            </h2>
+            <SplitWordHeading
+              as="h2"
+              className="font-display mt-3 text-[clamp(1.8rem,3.1vw,2.65rem)] font-bold tracking-[-0.015em] text-[#0A1520] dark:text-white"
+              segments={[
+                { text: "Pertanyaan umum," },
+                {
+                  text: "jawaban ringkas.",
+                  className: "italic text-[#088080] dark:text-[#0BB8B8]",
+                },
+              ]}
+            />
           </div>
 
           <div className="divide-y divide-[#DDE4EE] border-b border-t border-[#DDE4EE] dark:divide-slate-800 dark:border-slate-800">
@@ -131,7 +152,7 @@ export function ProcessFaqFooter({
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
                   >
-                    <span className="text-[0.92rem] font-semibold text-[#0A1520] dark:text-white">
+                    <span className="text-[0.95rem] font-semibold text-[#0A1520] dark:text-white">
                       {item.q}
                     </span>
                     <ChevronDown
@@ -141,11 +162,22 @@ export function ProcessFaqFooter({
                       aria-hidden="true"
                     />
                   </button>
-                  {isOpen && (
-                    <p className="mt-3 pb-1 text-[0.84rem] font-light leading-relaxed text-[#5B6D82] dark:text-slate-300">
-                      {item.a}
-                    </p>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="answer"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.24, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-3 pb-1 text-[0.88rem] leading-relaxed text-[#5B6D82] dark:text-slate-300">
+                          {item.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               )
             })}
@@ -156,36 +188,45 @@ export function ProcessFaqFooter({
       {/* Dentora Section 11 — Solid Accessible Teal Final CTA */}
       <section className="bg-[#088080] py-20 text-white">
         <div className="mx-auto max-w-2xl px-6 text-center">
-          <h2 className="text-[clamp(1.9rem,4vw,3.1rem)] font-extrabold leading-tight tracking-[-0.03em] text-white">
-            Siap mengamankan rekam medis Anda?
-          </h2>
-          <p className="mt-5 text-[0.94rem] font-light leading-relaxed text-white/85">
+          <SplitWordHeading
+            as="h2"
+            className="font-display text-[clamp(2rem,4vw,3.15rem)] font-bold leading-tight tracking-[-0.02em] text-white"
+            segments={[
+              { text: "Siap mengamankan" },
+              { text: "rekam medis Anda?", className: "italic" },
+            ]}
+          />
+          <p className="mt-5 text-[0.96rem] leading-relaxed text-white/85">
             Uji kompresi lossless, enkripsi AES-256-GCM, dan steganografi 2D
             Haar DWT langsung melalui workstation lokal sekarang.
           </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Button
-              type="button"
-              onClick={onStartEmbed}
-              className="h-12 rounded-full bg-white px-9 text-sm font-bold text-[#066E6E] transition-colors hover:bg-white/90"
-            >
-              Mulai Enkripsi &amp; Sisipkan
-              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-            </Button>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                type="button"
+                onClick={onStartEmbed}
+                className="h-12 rounded-full bg-white px-9 text-sm font-bold text-[#066E6E] transition-colors hover:bg-white/90"
+              >
+                Mulai Enkripsi &amp; Sisipkan
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Button>
+            </motion.div>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onOpenForensics}
-              className="h-12 rounded-full border-white/45 bg-transparent px-8 text-sm font-medium text-white transition-colors hover:bg-white/10 hover:text-white"
-            >
-              <FlaskConical className="mr-2 h-4 w-4" aria-hidden="true" />
-              Buka Lab Forensik
-            </Button>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onOpenForensics}
+                className="h-12 rounded-full border-white/45 bg-transparent px-8 text-sm font-medium text-white transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <FlaskConical className="mr-2 h-4 w-4" aria-hidden="true" />
+                Buka Lab Forensik
+              </Button>
+            </motion.div>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-[0.8rem] font-light text-white/85">
+          <div className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-2 text-[0.82rem] text-white/85">
             <span className="inline-flex items-center gap-1.5">
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               Sub-band LL 100% utuh
@@ -211,17 +252,17 @@ export function ProcessFaqFooter({
                 <div className="flex h-7 w-7 items-center justify-center rounded-[7px] border border-white/25 bg-white/15">
                   <ShieldCheck className="h-4 w-4 text-white" aria-hidden="true" />
                 </div>
-                <span className="text-[1.05rem] font-extrabold tracking-[-0.01em] text-white">
+                <span className="text-[1.05rem] font-bold tracking-[-0.01em] text-white">
                   MEDCRYPT-<span className="text-[#0BB8B8]">VAULT</span>
                 </span>
               </div>
-              <p className="mt-2 text-[0.74rem] font-light tracking-[0.06em] text-white/55">
+              <p className="mt-2 text-[0.76rem] tracking-[0.04em] text-white/55">
                 Medical PACS Security Workstation
               </p>
               <p className="mt-5 text-sm font-semibold text-white">
                 FTII UHAMKA · Kelas 7A
               </p>
-              <p className="mt-1 text-sm font-light text-white/60">
+              <p className="mt-1 text-sm text-white/60">
                 Teknik Kompresi &amp; Penyamaran Data
               </p>
             </div>
@@ -274,7 +315,7 @@ export function ProcessFaqFooter({
               <p className="mb-5 text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/40">
                 Pipeline Teknis
               </p>
-              <ul className="space-y-3 text-sm font-light text-white/65">
+              <ul className="space-y-3 text-sm text-white/65">
                 <li>LZ77 (32 KB) + Huffman</li>
                 <li>AES-256-GCM AEAD</li>
                 <li>PBKDF2 600.000 Iterasi</li>
@@ -297,10 +338,10 @@ export function ProcessFaqFooter({
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs font-light text-white/45 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row">
             <p>© 2027 MedCrypt-Vault · Proyek Tugas Akhir TK-PD 7A UHAMKA.</p>
             <p className="font-mono text-[11px] text-white/45">
-              FastAPI · React 19 · @xyflow/react · SQLite WAL
+              FastAPI · React 19 · GSAP · Motion · Lenis · @xyflow/react
             </p>
           </div>
         </div>

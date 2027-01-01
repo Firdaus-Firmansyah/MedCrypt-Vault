@@ -41,9 +41,15 @@
 
 ---
 
-## 3. Typography & Layout Rules
+## 3. Typography, Motion & Layout Rules
 
-- **Fonts:** `Plus Jakarta Sans` (`300;400;500;600;700;800`) + `JetBrains Mono` (`400;500;600`) with `tabular-nums`.
+- **Editorial Display Headings (`H1`, `H2`, hero & section titles):** `PT Serif` (`400;700`, normal & italic — Hongkiat Top 10 Free Fonts #10), italicizing teal accent phrases for medical-journal authority.
+- **UI, Body, Forms, Tables & Buttons:** `Cabin` (`400;500;600;700` — Hongkiat Top 10 Free Fonts #3), a humanist sans-serif with clean clinical warmth.
+- **Technical Telemetry, Byte Offsets, Metrics & SHA-256:** `JetBrains Mono` (`400;500;600`) with `tabular-nums`.
+- **Motion Architecture (all respecting `prefers-reduced-motion: reduce`):**
+  - **Lenis** (`lenis.dev`): smooth wheel scrolling synced to `gsap.ticker`, explicitly excluding `.react-flow` zoom canvas and `[role="dialog"]` modals.
+  - **GSAP + ScrollTrigger** (`gsap.com`): word-by-word masked reveal on display headings (`SplitWordHeading.tsx`), wrapped in `gsap.context()` for React 19 StrictMode safety.
+  - **Motion** (`motion.dev`, `<MotionConfig reducedMotion="user">`): card entrance reveals, restrained hover lifts (`MotionCard.tsx`), hero stagger, and FAQ accordion `AnimatePresence`.
 - **Container:** `max-w-[1200px] mx-auto px-6 lg:px-[60px]` on every section wrapper; `max-w-3xl mx-auto` for FAQ/narrow blocks.
 - **Buttons:** Pill-shaped (`rounded-full`) for all primary, secondary, ghost, and tab switcher buttons.
 - **Cards:** `rounded-2xl border border-[#DDE4EE]` (no colored top stripes, no heavy shadows at rest).

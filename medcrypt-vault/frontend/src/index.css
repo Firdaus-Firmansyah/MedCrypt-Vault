@@ -4,7 +4,9 @@
 
 @layer base {
   :root {
-    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    /* Editorial typography pairing sourced from Hongkiat Top 10 Free Fonts */
+    --font-display: "PT Serif", Georgia, "Times New Roman", serif;
+    --font-sans: "Cabin", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Exact Dentora Design System Tokens */
@@ -13,7 +15,7 @@
     --surface-light: #eef2f7;
     --dentora-teal: #0bb8b8;
     --dentora-teal-aa: #088080;
-    --dentora-teal-text: #077e7e;
+    --dentora-teal-text: #066e6e;
     --dentora-teal-pale: #ebf9f9;
     --dentora-border: #dde4ee;
     --dentora-muted: #5b6d82;
@@ -65,7 +67,6 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
 }
 
 html.dark {
@@ -86,36 +87,16 @@ html.dark body {
   color: #f8fafc;
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
 .font-mono {
   font-family: var(--font-mono);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-@keyframes dentoraFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-dentora-up {
-  animation: dentoraFadeUp 0.55s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-dentora-up {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 @layer utilities {

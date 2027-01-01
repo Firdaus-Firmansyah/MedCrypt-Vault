@@ -19,6 +19,7 @@ interface HeaderBarProps {
   onToggleTheme: () => void
   onStartEmbed: () => void
   onNavigateSection: (sectionId: string) => void
+  onScrollTop?: () => void
 }
 
 const SECTION_LINKS = [
@@ -35,6 +36,7 @@ export function HeaderBar({
   onToggleTheme,
   onStartEmbed,
   onNavigateSection,
+  onScrollTop,
 }: HeaderBarProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -64,7 +66,11 @@ export function HeaderBar({
             onClick={(e) => {
               e.preventDefault()
               setMobileOpen(false)
-              window.scrollTo({ top: 0, behavior: "smooth" })
+              if (onScrollTop) {
+                onScrollTop()
+              } else {
+                window.scrollTo({ top: 0, behavior: "smooth" })
+              }
             }}
             className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
           >
@@ -129,7 +135,7 @@ export function HeaderBar({
               </DialogTrigger>
               <DialogContent className="max-w-xl rounded-2xl border-[#DDE4EE] bg-white text-[#0A1520] shadow-xl dark:border-slate-800 dark:bg-[#0D1826] dark:text-slate-100">
                 <DialogHeader>
-                  <DialogTitle className="text-base font-bold text-[#0A1520] dark:text-white">
+                  <DialogTitle className="font-display text-lg font-bold text-[#0A1520] dark:text-white">
                     Arsitektur MedCrypt-Vault
                   </DialogTitle>
                   <DialogDescription className="text-xs text-[#5B6D82] dark:text-slate-400">

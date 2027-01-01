@@ -26,12 +26,12 @@ import { ExtractRestoreTab } from "@/components/medical/ExtractRestoreTab"
 import { HeaderBar } from "@/components/medical/HeaderBar"
 import { HeroSection } from "@/components/medical/HeroSection"
 import { McvtHeaderInspector } from "@/components/medical/McvtHeaderInspector"
-import {
-  PatientFormCard,
-  type PatientEhrForm,
-} from "@/components/medical/PatientFormCard"
+import { PatientFormCard, type PatientEhrForm } from "@/components/medical/PatientFormCard"
+import { MotionCard } from "@/components/motion/MotionCard"
+import { SplitWordHeading } from "@/components/motion/SplitWordHeading"
 import { ProcessFaqFooter } from "@/components/medical/ProcessFaqFooter"
 import { SecurityConfigCard } from "@/components/medical/SecurityConfigCard"
+import { useSmoothScroll } from "@/hooks/useSmoothScroll"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -118,6 +118,8 @@ export default function App() {
       return false
     }
   })
+
+  const { scrollTo, refreshScrollTriggers } = useSmoothScroll()
 
   // Real Cover & Stego files + preview blob URLs (revoked on change/unmount)
   const [cover, setCover] = useState<CoverImageMeta>(DEFAULT_COVER)
@@ -432,15 +434,12 @@ export default function App() {
 
   const scrollToWorkspace = (tab: string) => {
     setActiveTab(tab)
-    document
-      .getElementById("workspace")
-      ?.scrollIntoView({ behavior: "smooth" })
+    refreshScrollTriggers()
+    scrollTo("#workspace")
   }
 
   const scrollToSection = (sectionId: string) => {
-    document
-      .getElementById(sectionId)
-      ?.scrollIntoView({ behavior: "smooth" })
+    scrollTo(`#${sectionId}`)
   }
 
   return (
@@ -453,6 +452,7 @@ export default function App() {
         onToggleTheme={() => setIsDarkMode((prev) => !prev)}
         onStartEmbed={() => scrollToWorkspace("embed")}
         onNavigateSection={scrollToSection}
+        onScrollTop={() => scrollTo(0)}
       />
 
       {/* Dentora 02 & 03 — Full-Bleed Dark Photo Hero + White 4-Step Progress Bar */}
@@ -480,14 +480,25 @@ export default function App() {
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#066E6E] dark:text-[#0BB8B8]">
                 Live PACS Workstation
               </p>
-              <h2 className="mt-2.5 text-[clamp(1.6rem,2.8vw,2.4rem)] font-extrabold leading-[1.18] tracking-[-0.025em] text-[#0A1520] dark:text-white">
-                Enkripsi, Ekstrak &amp; Audit Forensik
-              </h2>
+              <SplitWordHeading
+                as="h2"
+                className="font-display mt-2.5 text-[clamp(1.75rem,3vw,2.55rem)] font-bold leading-[1.15] tracking-[-0.015em] text-[#0A1520] dark:text-white"
+                segments={[
+                  { text: "Enkripsi, Ekstrak &" },
+                  {
+                    text: "Audit Forensik",
+                    className: "italic text-[#088080] dark:text-[#0BB8B8]",
+                  },
+                ]}
+              />
             </div>
 
             <Button
               type="button"
-              onClick={() => setShowPipelineDiagram((prev) => !prev)}
+              onClick={() => {
+                setShowPipelineDiagram((prev) => !prev)
+                refreshScrollTriggers()
+              }}
               className="h-10 shrink-0 whitespace-nowrap rounded-full bg-[#0A1520] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#162738] dark:bg-white dark:text-[#060C14] dark:hover:bg-slate-200"
             >
               <GitBranch className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -518,7 +529,10 @@ export default function App() {
 
           <Tabs
             value={activeTab}
-            onValueChange={setActiveTab}
+            onValueChange={(nextTab) => {
+              setActiveTab(nextTab)
+              refreshScrollTriggers()
+            }}
             className="w-full space-y-6"
           >
             {/* Dentora Pill Tab Switcher */}
@@ -572,55 +586,65 @@ export default function App() {
             <TabsContent value="embed" className="mt-0 space-y-6">
               <div className="grid grid-cols-12 items-start gap-6">
                 <div className="col-span-12 space-y-6 lg:col-span-7">
-                  <CoverImageCard
-                    cover={cover}
-                    onSelectFile={handleSelectCoverFile}
-                    onResetDefault={handleResetCover}
-                    coverEntropy={coverEntropy}
-                  />
+                  <MotionCard delay={0} hoverLift={false}>
+                    <CoverImageCard
+                      cover={cover}
+                      onSelectFile={handleSelectCoverFile}
+                      onResetDefault={handleResetCover}
+                      coverEntropy={coverEntropy}
+                    />
+                  </MotionCard>
 
-                  <PatientFormCard
-                    form={patientForm}
-                    onChange={setPatientForm}
-                    onResetSample={() => {
-                      setPatientForm(DEFAULT_PATIENT)
-                      toast.info("Formulir direset ke data sampel pasien.")
-                    }}
-                    rawByteSize={rawByteSize}
-                    capacityBytes={capacityBytes > 0 ? capacityBytes : Infinity}
-                  />
+                  <MotionCard delay={0.06} hoverLift={false}>
+                    <PatientFormCard
+                      form={patientForm}
+                      onChange={setPatientForm}
+                      onResetSample={() => {
+                        setPatientForm(DEFAULT_PATIENT)
+                        toast.info("Formulir direset ke data sampel pasien.")
+                      }}
+                      rawByteSize={rawByteSize}
+                      capacityBytes={capacityBytes > 0 ? capacityBytes : Infinity}
+                    />
+                  </MotionCard>
 
-                  <CompressionMeter stats={stats} isProcessing={isProcessing} />
+                  <MotionCard delay={0.08} hoverLift>
+                    <CompressionMeter stats={stats} isProcessing={isProcessing} />
+                  </MotionCard>
 
-                  <McvtHeaderInspector
-                    compressedBytes={stats?.compressedBytes ?? 0}
-                    originalBytes={stats?.rawBytes ?? rawByteSize}
-                    sha256Hash={
-                      encodeResult?.security_metadata.sha256_hash ?? null
-                    }
-                  />
+                  <MotionCard delay={0.1} hoverLift>
+                    <McvtHeaderInspector
+                      compressedBytes={stats?.compressedBytes ?? 0}
+                      originalBytes={stats?.rawBytes ?? rawByteSize}
+                      sha256Hash={
+                        encodeResult?.security_metadata.sha256_hash ?? null
+                      }
+                    />
+                  </MotionCard>
                 </div>
 
                 {/* Right Sticky Column */}
                 <div className="col-span-12 space-y-6 lg:col-span-5 lg:sticky lg:top-24">
-                  <SecurityConfigCard
-                    passphrase={passphrase}
-                    onPassphraseChange={(val) => {
-                      setPassphrase(val)
-                      if (encodeError) setEncodeError(null)
-                    }}
-                    deltaStep={deltaStep}
-                    onDeltaStepChange={setDeltaStep}
-                    isProcessing={isProcessing}
-                    progressVal={progressVal}
-                    progressStepName={progressStepName}
-                    onExecute={() => {
-                      void handleExecutePipeline()
-                    }}
-                    capacityExceeded={capacityExceeded && Boolean(stats)}
-                    coverWidth={cover.width}
-                    payloadBytes={rawByteSize}
-                  />
+                  <MotionCard delay={0.04} hoverLift={false}>
+                    <SecurityConfigCard
+                      passphrase={passphrase}
+                      onPassphraseChange={(val) => {
+                        setPassphrase(val)
+                        if (encodeError) setEncodeError(null)
+                      }}
+                      deltaStep={deltaStep}
+                      onDeltaStepChange={setDeltaStep}
+                      isProcessing={isProcessing}
+                      progressVal={progressVal}
+                      progressStepName={progressStepName}
+                      onExecute={() => {
+                        void handleExecutePipeline()
+                      }}
+                      capacityExceeded={capacityExceeded && Boolean(stats)}
+                      coverWidth={cover.width}
+                      payloadBytes={rawByteSize}
+                    />
+                  </MotionCard>
 
                   {encodeError && (
                     <Card
@@ -665,7 +689,8 @@ export default function App() {
                     </Card>
                   )}
 
-                  <Card className="clinical-card">
+                  <MotionCard delay={0.1} hoverLift>
+                    <Card className="clinical-card">
                     <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
                       <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-[#0A1520] sm:text-base dark:text-slate-100">
                         <span className="font-mono text-xs font-semibold text-[#066E6E] dark:text-[#0BB8B8]">
@@ -820,6 +845,7 @@ export default function App() {
                       </Button>
                     </CardContent>
                   </Card>
+                  </MotionCard>
                 </div>
               </div>
             </TabsContent>

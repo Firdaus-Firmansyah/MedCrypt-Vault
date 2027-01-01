@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react"
+import { motion } from "motion/react"
 
+import { SplitWordHeading } from "@/components/motion/SplitWordHeading"
 import { Button } from "@/components/ui/button"
 
 interface HeroSectionProps {
@@ -53,7 +55,12 @@ export function HeroSection({
 
         <div className="dentora-container relative z-10 pb-14 pt-32 sm:pb-16">
           {/* Badge Pill */}
-          <div className="animate-dentora-up mb-7 inline-flex items-center gap-2 rounded-full border border-[#0BB8B8]/35 bg-[#0BB8B8]/15 px-4 py-1.5">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#0BB8B8]/35 bg-[#0BB8B8]/15 px-4 py-1.5"
+          >
             <span
               className="h-1.5 w-1.5 rounded-full bg-[#0BB8B8]"
               aria-hidden="true"
@@ -61,67 +68,76 @@ export function HeroSection({
             <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[#0BB8B8]">
               Medical PACS Security · FTII UHAMKA
             </span>
-          </div>
+          </motion.div>
 
-          {/* Massive Editorial Display Headline */}
-          <h1
-            className="animate-dentora-up mb-6 max-w-[640px] text-[clamp(2.65rem,5.4vw,4.9rem)] font-extrabold leading-[1.01] tracking-[-0.03em] text-white"
-            style={{ animationDelay: "80ms" }}
-          >
-            Proteksi
-            <br />
-            Rekam Medis
-            <br />
-            <span className="text-[#0BB8B8]">Tanpa Jejak.</span>
-          </h1>
+          {/* Editorial PT Serif Display Headline with GSAP word-by-word reveal */}
+          <SplitWordHeading
+            as="h1"
+            triggerOnMount
+            delay={0.08}
+            className="font-display mb-6 max-w-[680px] text-[clamp(2.75rem,5.4vw,4.95rem)] font-bold leading-[1.04] tracking-[-0.02em] text-white"
+            segments={[
+              { text: "Proteksi", lineBreakAfter: true },
+              { text: "Rekam Medis", lineBreakAfter: true },
+              { text: "Tanpa Jejak.", className: "italic text-[#0BB8B8]" },
+            ]}
+          />
 
-          {/* Light-Weight Subline */}
-          <p
-            className="animate-dentora-up mb-9 max-w-[440px] text-[0.94rem] font-light leading-[1.75] text-white/70"
-            style={{ animationDelay: "160ms" }}
+          {/* Cabin Body Subline */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-9 max-w-[460px] text-[0.98rem] font-normal leading-[1.7] text-white/75"
           >
             Kompresi lossless LZ77 + Huffman, enkripsi AES-256-GCM, dan
             steganografi 2D Haar DWT langsung di dalam foto rontgen — menjaga
             kualitas diagnostik sub-band LL 100% utuh.
-          </p>
+          </motion.p>
 
           {/* Pill CTA Row */}
-          <div
-            className="animate-dentora-up mb-11 flex flex-wrap items-center gap-5"
-            style={{ animationDelay: "240ms" }}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-11 flex flex-wrap items-center gap-5"
           >
-            <Button
-              type="button"
-              onClick={onStartEmbed}
-              className="h-12 shrink-0 whitespace-nowrap rounded-full bg-[#0BB8B8] px-8 text-[0.84rem] font-bold text-[#060C14] transition-colors hover:bg-[#19CCCC]"
-            >
-              Mulai Enkripsi
-              <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
-            </Button>
+            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                type="button"
+                onClick={onStartEmbed}
+                className="h-12 shrink-0 whitespace-nowrap rounded-full bg-[#0BB8B8] px-8 text-[0.86rem] font-bold text-[#060C14] transition-colors hover:bg-[#19CCCC]"
+              >
+                Mulai Enkripsi
+                <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+              </Button>
+            </motion.div>
 
             <button
               type="button"
               onClick={onOpenForensics}
-              className="text-[0.84rem] font-normal text-white/75 underline-offset-4 transition-colors hover:text-[#0BB8B8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
+              className="text-[0.86rem] font-medium text-white/75 underline-offset-4 transition-colors hover:text-[#0BB8B8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
             >
               Atau Buka Lab Forensik
             </button>
-          </div>
+          </motion.div>
 
           {/* Signature Dentora Translucent Tag Pills */}
-          <div
-            className="animate-dentora-up flex flex-wrap gap-2.5"
-            style={{ animationDelay: "320ms" }}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.56, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap gap-2.5"
           >
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-white/15 bg-white/[0.08] px-4 py-1.5 font-mono text-[0.7rem] font-medium text-white/80"
+                className="rounded-full border border-white/15 bg-white/[0.08] px-4 py-1.5 font-mono text-[0.7rem] font-medium text-white/80 transition-colors hover:border-[#0BB8B8]/40 hover:bg-white/[0.12]"
               >
                 {tag}
               </span>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -162,7 +178,7 @@ export function HeroSection({
                   {step.num}
                 </span>
                 <span
-                  className={`truncate text-[0.74rem] tracking-[0.02em] ${
+                  className={`truncate text-[0.76rem] tracking-[0.015em] ${
                     active ? "font-bold" : "font-medium"
                   }`}
                 >
