@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import os
 from pathlib import Path
+import re
 from typing import Tuple
 
 DEFAULT_DB_PATH: Path = (
@@ -113,6 +114,41 @@ def parse_cors_origins(raw_origins: str | None) -> Tuple[str, ...]:
     return tuple(origins)
 
 
+_DISALLOWED_CORS_REGEX_PATTERNS: frozenset[str] = frozenset(
+    {
+        "*",
+        ".*",
+        "^.*$",
+        ".+",
+        "^.+$",
+        "https?://.*",
+        "^https?://.*$",
+    }
+)
+
+
+def parse_cors_origin_regex(raw_regex: str | None) -> str | None:
+    """Parses and validates an optional CORS origin regex pattern.
+
+    Rejects catch-all wildcard-equivalent patterns and invalid regular
+    expressions so explicit-origin security guarantees in ``docs/SECURITY.md``
+    remain enforced.
+    """
+    if raw_regex is None or not raw_regex.strip():
+        return None
+    cleaned = raw_regex.strip()
+    if cleaned in _DISALLOWED_CORS_REGEX_PATTERNS:
+        raise ValueError(
+            "Overly permissive CORS origin regex is not permitted. "
+            "Scope the pattern to a specific deployment domain."
+        )
+    try:
+        re.compile(cleaned)
+    except re.error as exc:
+        raise ValueError(f"Invalid CORS origin regex: {exc}") from exc
+    return cleaned
+
+
 @dataclass(frozen=True)
 class APISettings:
     """Immutable configuration settings for the MedCrypt-Vault FastAPI service."""
@@ -128,6 +164,7 @@ class APISettings:
     openapi_url: str = "/openapi.json"
     problem_type_base_uri: str = DEFAULT_PROBLEM_TYPE_BASE_URI
     cors_allowed_origins: Tuple[str, ...] = DEFAULT_CORS_ORIGINS
+    cors_allow_origin_regex: str | None = None
     cors_allow_credentials: bool = True
     cors_allowed_methods: Tuple[str, ...] = DEFAULT_CORS_METHODS
     cors_allowed_headers: Tuple[str, ...] = DEFAULT_CORS_HEADERS
@@ -145,6 +182,8 @@ class APISettings:
             )
         if not self.cors_allowed_origins:
             raise ValueError("cors_allowed_origins must not be empty.")
+        if self.cors_allow_origin_regex is not None:
+            parse_cors_origin_regex(self.cors_allow_origin_regex)
         if isinstance(self.db_busy_timeout_ms, bool) or self.db_busy_timeout_ms <= 0:
             raise ValueError("db_busy_timeout_ms must be a positive integer.")
         if isinstance(self.artifact_ttl_seconds, bool) or self.artifact_ttl_seconds <= 0:
@@ -165,6 +204,10 @@ def get_settings() -> APISettings:
     raw_origins = os.getenv("MEDCRYPT_CORS_ORIGINS")
     if raw_origins is None:
         raw_origins = os.getenv("CORS_ORIGINS")
+
+    raw_origin_regex = os.getenv("MEDCRYPT_CORS_ORIGIN_REGEX")
+    if raw_origin_regex is None:
+        raw_origin_regex = os.getenv("CORS_ORIGIN_REGEX")
 
     allow_credentials = _parse_bool_env(
         os.getenv("MEDCRYPT_CORS_ALLOW_CREDENTIALS"),
@@ -200,6 +243,7 @@ def get_settings() -> APISettings:
     return APISettings(
         problem_type_base_uri=problem_base or DEFAULT_PROBLEM_TYPE_BASE_URI,
         cors_allowed_origins=parse_cors_origins(raw_origins),
+        cors_allow_origin_regex=parse_cors_origin_regex(raw_origin_regex),
         cors_allow_credentials=allow_credentials,
         db_path=db_path,
         db_busy_timeout_ms=busy_timeout_ms,

@@ -8,7 +8,7 @@ export const API_BASE_URL = (
 // Axios/the browser automatically attach multipart/form-data with boundary.
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 60000,
 })
 
 export function resolveApiUrl(path: string): string {
@@ -96,7 +96,7 @@ export function parseApiError(error: unknown): ParsedApiError {
         title: "Koneksi Backend Gagal",
         detail:
           axiosErr.code === "ECONNABORTED"
-            ? "Permintaan melebihi batas waktu (30 detik). Pastikan backend FastAPI responsif."
+            ? "Permintaan melebihi batas waktu (60 detik). Pastikan backend FastAPI responsif."
             : `Tidak dapat terhubung ke server backend (${API_BASE_URL}). Pastikan FastAPI sedang berjalan.`,
         isNetworkError: true,
       }
