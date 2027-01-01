@@ -2,32 +2,9 @@ import { useState } from "react"
 import { ArrowRight, Check, ChevronDown, FlaskConical, ShieldCheck } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
-import { MotionCard } from "@/components/motion/MotionCard"
+import { InteractiveProcessSection } from "@/components/medical/InteractiveProcessSection"
 import { SplitWordHeading } from "@/components/motion/SplitWordHeading"
 import { Button } from "@/components/ui/button"
-
-const PROCESS_CARDS = [
-  {
-    num: "01",
-    title: "Kompresi Lossless",
-    desc: "LZ77 (window 32 KB) dan Canonical Huffman memangkas ukuran JSON pasien tanpa kehilangan satu bit pun.",
-  },
-  {
-    num: "02",
-    title: "Enkripsi AES-256-GCM",
-    desc: "Kunci diturunkan via PBKDF2-HMAC-SHA256 600.000 iterasi, dikemas dengan header biner MCVT 90-byte dan AAD 74-byte.",
-  },
-  {
-    num: "03",
-    title: "Sisipkan 2D Haar DWT",
-    desc: "Bit terenkripsi dimodulasi ke sub-band frekuensi LH dan HL via QIM; anatomi utama pada LL 100% terlindungi.",
-  },
-  {
-    num: "04",
-    title: "Forensik & Audit WAL",
-    desc: "Kualitas diuji dengan PSNR ≥ 40 dB, SSIM ≥ 0.990, Chi-Square, dan dicatat tanpa plaintext di SQLite WAL.",
-  },
-]
 
 const FAQ_ITEMS = [
   {
@@ -67,56 +44,8 @@ export function ProcessFaqFooter({
 
   return (
     <>
-      {/* Dentora Section 07 — Dark Navy 4-Step Process */}
-      <section id="cara-kerja" className="scroll-mt-20 bg-[#0A1520] py-20 text-white">
-        <div className="dentora-container">
-          <div className="mx-auto mb-14 max-w-[600px] text-center">
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#0BB8B8]">
-              Cara Kerja
-            </p>
-            <SplitWordHeading
-              as="h2"
-              className="font-display mt-3 text-[clamp(1.9rem,3.2vw,2.8rem)] font-bold leading-[1.15] tracking-[-0.015em] text-white"
-              segments={[
-                { text: "Empat tahap" },
-                {
-                  text: "perlindungan data medis.",
-                  className: "italic text-[#0BB8B8]",
-                },
-              ]}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS_CARDS.map((step, idx) => (
-              <MotionCard
-                key={step.num}
-                delay={idx * 0.08}
-                hoverLift
-                className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-6 transition-colors hover:border-[#0BB8B8]/50 hover:shadow-[0_20px_48px_rgba(0,0,0,0.35)]"
-              >
-                <p
-                  className="font-display tabular-nums mb-6 text-[3.1rem] font-bold leading-none tracking-[-0.03em] text-white/[0.09]"
-                  aria-hidden="true"
-                >
-                  {step.num}
-                </p>
-                <div className="mb-3 flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0BB8B8] font-mono text-[0.68rem] font-bold text-[#060C14]">
-                    {step.num}
-                  </span>
-                  <h3 className="text-[0.94rem] font-bold text-white">
-                    {step.title}
-                  </h3>
-                </div>
-                <p className="text-[0.83rem] leading-relaxed text-white/70">
-                  {step.desc}
-                </p>
-              </MotionCard>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Interactive 01 > 02 > 03 > 04 Process Showcase */}
+      <InteractiveProcessSection onSelectTab={onSelectTab} />
 
       {/* Dentora Section 10 — FAQ Accordion on Surface Light (#EEF2F7) */}
       <section
