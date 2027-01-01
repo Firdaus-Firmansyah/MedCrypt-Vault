@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, Check, ChevronDown, FlaskConical, ShieldCheck } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, FlaskConical } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
 import { InteractiveProcessSection } from "@/components/medical/InteractiveProcessSection"
@@ -231,12 +231,25 @@ export function ProcessFaqFooter({
           <div className="mb-14 grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
             <div>
               <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-[7px] border border-white/25 bg-white/15">
-                  <ShieldCheck className="h-4 w-4 text-white" aria-hidden="true" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 ring-1 ring-white/30">
+                  <img
+                    src="/images/logo-uhamka.png"
+                    alt="Logo UHAMKA"
+                    width={36}
+                    height={36}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
-                <span className="text-[1.05rem] font-bold tracking-[-0.01em] text-white">
-                  MEDCRYPT-<span className="text-[#0BB8B8]">VAULT</span>
-                </span>
+                <div className="leading-tight">
+                  <span className="block text-[1.05rem] font-bold tracking-[-0.01em] text-white">
+                    Besok <span className="text-[#0BB8B8]">Wisuda</span>
+                  </span>
+                  <span className="block text-[11px] font-medium text-white/60">
+                    MedCrypt-Vault · UHAMKA
+                  </span>
+                </div>
               </div>
               <p className="mt-2 text-[0.76rem] tracking-[0.04em] text-white/55">
                 Medical PACS Security Workstation
