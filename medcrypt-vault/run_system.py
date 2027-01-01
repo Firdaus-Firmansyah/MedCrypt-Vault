@@ -44,7 +44,7 @@ def run_services():
     frontend_proc = None
     if (FRONTEND_DIR / "package.json").exists():
         print("Starting React Vite Frontend on http://localhost:5173 ...")
-        frontend_proc = subprocess.Popen(["npm", "run", "dev"], cwd=str(FRONTEND_DIR), shell=True)
+        frontend_proc = subprocess.Popen(["npm", "run", "dev"], cwd=str(FRONTEND_DIR), shell=sys.platform == "win32")
 
     print("\n[SUCCESS] MedCrypt-Vault services running.")
     print("  - Backend API & Docs: http://127.0.0.1:8000/docs")

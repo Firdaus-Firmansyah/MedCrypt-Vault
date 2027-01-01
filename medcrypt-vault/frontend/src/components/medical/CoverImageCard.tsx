@@ -40,10 +40,12 @@ interface CoverImageCardProps {
   cover: CoverImageMeta
   onSelectFile: (file: File) => void
   onResetDefault: () => void
+  coverEntropy?: number | null
 }
 
-const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/bmp"]
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024 // 15 MB per skills/security.md
+const ACCEPTED_TYPES = ["image/png", "image/tiff", "image/bmp", "image/x-ms-bmp"]
+const ACCEPTED_EXT_REGEX = /\.(png|tiff?|bmp)$/i
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024 // 15 MB per backend upload_validation.py
 
 function DwtQuadrantOverlay() {
   return (
@@ -79,6 +81,7 @@ export function CoverImageCard({
   cover,
   onSelectFile,
   onResetDefault,
+  coverEntropy = null,
 }: CoverImageCardProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -91,8 +94,12 @@ export function CoverImageCard({
 
   const validateAndEmit = (file: File | undefined) => {
     if (!file) return
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-      toast.error("Format citra tidak didukung. Gunakan PNG, JPG, atau BMP.")
+    const typeOk = file.type ? ACCEPTED_TYPES.includes(file.type) : false
+    const extOk = ACCEPTED_EXT_REGEX.test(file.name)
+    if (!typeOk && !extOk) {
+      toast.error(
+        "Format citra tidak didukung backend. Gunakan PNG lossless, TIFF, atau BMP."
+      )
       return
     }
     if (file.size > MAX_UPLOAD_BYTES) {
@@ -160,6 +167,12 @@ export function CoverImageCard({
               <img
                 src={cover.url}
                 alt={`Pratinjau citra medis ${cover.name}`}
+                onError={(e) => {
+                  e.currentTarget.style.visibility = "hidden"
+                }}
+                onLoad={(e) => {
+                  e.currentTarget.style.visibility = "visible"
+                }}
                 className={cn(
                   "h-full w-full object-contain transition-all duration-300 ease-out",
                   highContrast && "brightness-110 contrast-150"
@@ -227,7 +240,7 @@ export function CoverImageCard({
           <input
             ref={inputRef}
             type="file"
-            accept=".png,.jpg,.jpeg,.bmp,image/png,image/jpeg,image/bmp"
+            accept=".png,.tif,.tiff,.bmp,image/png,image/tiff,image/bmp"
             className="hidden"
             onChange={(e) => {
               validateAndEmit(e.target.files?.[0])
@@ -243,15 +256,19 @@ export function CoverImageCard({
                   Dimensi &amp; Resolusi
                 </span>
                 <span className="tabular-nums mt-1 text-lg font-bold tracking-tight text-[#0F172A]">
-                  {cover.width} × {cover.height} px
+                  {cover.width > 0 && cover.height > 0
+                    ? `${cover.width} × ${cover.height} px`
+                    : "Dibaca backend"}
                 </span>
               </div>
               <div className="flex flex-col justify-center rounded-xl border border-sky-200 bg-sky-50/80 p-3.5 dark:border-sky-500/30 dark:bg-sky-500/10">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
-                  Entropi Citra Referensi
+                  Entropi Citra (Cover)
                 </span>
                 <span className="tabular-nums mt-1 text-lg font-bold tracking-tight text-[#0284C7] dark:text-sky-300">
-                  {cover.isDefault ? "7.41 bit/px" : "Backend Live"}
+                  {coverEntropy !== null
+                    ? `${coverEntropy.toFixed(4)} bit/px`
+                    : "Belum diaudit"}
                 </span>
               </div>
               <div className="flex flex-col justify-center rounded-xl border border-indigo-200 bg-indigo-50/80 p-3.5 dark:border-indigo-500/30 dark:bg-indigo-500/10">
@@ -259,10 +276,14 @@ export function CoverImageCard({
                   Kapasitas Sub-band LH+HL
                 </span>
                 <span className="tabular-nums mt-1 text-lg font-bold tracking-tight text-[#0F172A]">
-                  {formatBytes(capacityBytes)}
+                  {cover.width > 0 && cover.height > 0
+                    ? formatBytes(capacityBytes)
+                    : "Dihitung backend"}
                 </span>
                 <span className="tabular-nums mt-0.5 text-[10px] font-medium text-indigo-700/80 dark:text-indigo-300/80">
-                  {capacityBits.toLocaleString("id-ID")} bit (header 90 B)
+                  {cover.width > 0 && cover.height > 0
+                    ? `${capacityBits.toLocaleString("id-ID")} bit (header 90 B)`
+                    : "Preview browser tidak tersedia untuk TIFF"}
                 </span>
               </div>
               <div className="flex flex-col justify-center rounded-xl border border-emerald-300 bg-[#ECFDF5] p-3.5 dark:border-emerald-500/30 dark:bg-emerald-500/10">
@@ -309,7 +330,7 @@ export function CoverImageCard({
                     Pilih File atau seret citra medis
                   </p>
                   <p className="text-[11px] text-[#475569]">
-                    PNG lossless, JPG, atau BMP (maks. 15 MB)
+                    PNG lossless, TIFF, atau BMP (maks. 15 MB)
                   </p>
                 </div>
               </div>

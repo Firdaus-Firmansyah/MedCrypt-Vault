@@ -150,11 +150,12 @@ export function HeaderBar({
                 </div>
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-500/30 dark:bg-emerald-950/30">
                   <h4 className="mb-1 font-bold text-emerald-800 dark:text-emerald-300">
-                    3. Steganografi &amp; Forensik — Fase 4–6
+                    3. Steganografi, Forensik &amp; REST API — Fase 4–6 (Selesai)
                   </h4>
                   <p className="text-[#334155]">
                     <strong>2D Haar DWT</strong> dengan QIM (Δ=4) pada sub-band
-                    LH/HL sementara sub-band LL terlindungi 100%. Target:{" "}
+                    LH/HL sementara sub-band LL terlindungi 100%, disertai REST
+                    API FastAPI + SQLite WAL audit ledger. Target:{" "}
                     <strong>PSNR ≥ 40 dB</strong>,{" "}
                     <strong>SSIM ≥ 0.990</strong>,{" "}
                     <strong>BER = 0.00%</strong>.

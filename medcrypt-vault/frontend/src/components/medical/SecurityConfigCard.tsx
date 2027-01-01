@@ -94,7 +94,7 @@ export function SecurityConfigCard({
               type={showPass ? "text" : "password"}
               value={passphrase}
               onChange={(e) => onPassphraseChange(e.target.value)}
-              placeholder="Minimal 12 karakter campuran..."
+              placeholder="Minimal 8 karakter (disarankan 12+ campuran)..."
               autoComplete="new-password"
               className="h-11 rounded-xl border-[#CBD5E1] bg-[#F8FAFC] pr-11 font-mono text-xs text-[#0F172A] placeholder:text-slate-400 transition-shadow duration-200 focus-visible:border-[#4F46E5] focus-visible:ring-4 focus-visible:ring-[#4F46E5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
@@ -199,13 +199,13 @@ export function SecurityConfigCard({
           <Button
             type="button"
             onClick={onExecute}
-            disabled={isProcessing || !passphrase.trim() || capacityExceeded}
+            disabled={isProcessing || passphrase.length < 8 || capacityExceeded}
             className="h-12 w-full rounded-xl bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0284C7] text-sm font-bold text-white shadow-lg shadow-teal-600/30 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl hover:shadow-teal-600/35 active:translate-y-0 disabled:translate-y-0 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-500 disabled:shadow-none"
           >
             {isProcessing ? (
               <span className="flex items-center gap-2">
                 <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memproses Pipeline Terpadu...
+                Memproses Pipeline di Backend...
               </span>
             ) : (
               <span className="flex items-center gap-2">
@@ -214,6 +214,11 @@ export function SecurityConfigCard({
               </span>
             )}
           </Button>
+          {passphrase.length > 0 && passphrase.length < 8 && (
+            <p className="mt-2 text-center text-[11px] font-medium text-amber-600">
+              Passphrase minimal 8 karakter (validasi backend).
+            </p>
+          )}
           {capacityExceeded && (
             <p className="mt-2 text-center text-[11px] font-medium text-rose-600">
               Ukuran payload terbingkai melebihi kapasitas sub-band LH+HL.

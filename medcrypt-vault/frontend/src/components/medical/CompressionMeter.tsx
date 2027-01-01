@@ -23,27 +23,49 @@ export interface CompressionStats {
   compressedBytes: number
   compressionRatio: number
   spaceSavingPercent: number
-  rawEntropy: number
+  rawEntropy: number | null
   compressedEntropy: number
   algorithm: string
-  hexPreview?: string
 }
 
 interface Props {
-  stats?: CompressionStats
+  stats: CompressionStats | null
+  isProcessing?: boolean
 }
 
-export function CompressionMeter({
-  stats = {
-    rawBytes: 8465,
-    compressedBytes: 1536,
-    compressionRatio: 5.51,
-    spaceSavingPercent: 81.85,
-    rawEntropy: 4.8987,
-    compressedEntropy: 7.684,
-    algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
-  },
-}: Props) {
+export function CompressionMeter({ stats, isProcessing = false }: Props) {
+  if (!stats) {
+    return (
+      <Card className="clinical-card">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
+                <Cpu className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span>
+                Metrik Compression <span className="text-[#12A89D]">Engine</span>
+              </span>
+            </CardTitle>
+            <Badge variant="outline" className="px-3 py-1 text-[11px]">
+              Menunggu Eksekusi
+            </Badge>
+          </div>
+          <CardDescription className="text-xs text-[#64748B]">
+            Pure LZ77 (32KB Window) + Canonical Huffman (Adaptive Hybrid)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5 text-center text-xs text-[#64748B]">
+            {isProcessing
+              ? "Sedang menjalankan kompresi dan enkripsi pada server backend..."
+              : "Jalankan Pipeline MedCrypt-Vault untuk melihat ukuran asli, hasil kompresi, rasio, dan entropi Shannon aktual dari backend."}
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   const clampedSaving = Math.max(0, Math.min(100, stats.spaceSavingPercent))
 
   return (
@@ -55,13 +77,12 @@ export function CompressionMeter({
               <Cpu className="h-4 w-4" aria-hidden="true" />
             </span>
             <span>
-              Metrik Compression <span className="text-[#12A89D]">Engine</span>{" "}
-              (Modul 1, 2, 4, 6)
+              Metrik Compression <span className="text-[#12A89D]">Engine</span>
             </span>
           </CardTitle>
           <Badge variant="success" className="px-3 py-1 text-[11px] font-semibold">
             <CheckCircle2 className="mr-1 h-3 w-3" aria-hidden="true" />
-            Lossless (BER = 0.00%)
+            Backend Live
           </Badge>
         </div>
         <CardDescription className="text-xs text-[#64748B]">
@@ -126,7 +147,9 @@ export function CompressionMeter({
                   Shannon Entropy
                 </TableCell>
                 <TableCell className="tabular-nums font-mono text-[#64748B]">
-                  {stats.rawEntropy.toFixed(4)} bit/B
+                  {stats.rawEntropy !== null
+                    ? `${stats.rawEntropy.toFixed(4)} bit/B`
+                    : "-"}
                 </TableCell>
                 <TableCell className="tabular-nums font-mono font-semibold text-[#0E7A72]">
                   {stats.compressedEntropy.toFixed(4)} bit/B
@@ -152,17 +175,6 @@ export function CompressionMeter({
             </TableBody>
           </Table>
         </div>
-
-        {stats.hexPreview && (
-          <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] px-3.5 py-2.5 text-[11px]">
-            <span className="mb-1 block font-medium text-[#64748B]">
-              Preview Hex Bitstream Terkompresi (32 Byte pertama):
-            </span>
-            <code className="block break-all font-mono font-semibold text-[#0E7A72]">
-              {stats.hexPreview}
-            </code>
-          </div>
-        )}
 
         <div className="flex items-start gap-2.5 rounded-xl border border-[#CBEBE9] bg-[#E0F5F4]/60 p-3 text-xs text-[#0E7A72]">
           <Zap

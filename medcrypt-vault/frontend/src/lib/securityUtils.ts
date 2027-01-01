@@ -112,6 +112,37 @@ export function downloadJsonFile(filename: string, payload: unknown): void {
 }
 
 /**
+ * Triggers a browser download for a Blob without relying on alert().
+ */
+export function downloadBlobFile(filename: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+/**
+ * Formats PSNR (dB) per backend contract where null means identical images (MSE = 0).
+ */
+export function formatPsnr(psnrDb: number | null | undefined): string {
+  if (psnrDb === null) return "∞ (Identik)"
+  if (psnrDb === undefined) return "-"
+  return `${psnrDb.toFixed(2)} dB`
+}
+
+/**
+ * Formats BER (%) per backend contract where null means BER was not measured.
+ */
+export function formatBer(berPercent: number | null | undefined): string {
+  if (berPercent === null || berPercent === undefined) return "-"
+  return `${berPercent.toFixed(2)}%`
+}
+
+/**
  * Triggers a browser download for an image URL (e.g. default sample or blob URL).
  */
 export function downloadImageUrl(filename: string, imageUrl: string): void {

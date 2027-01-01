@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   Activity,
+  AlertTriangle,
   CheckCircle2,
   Download,
   Lock,
+  RefreshCw,
+  ShieldAlert,
   Unlock,
   Zap,
 } from "lucide-react"
@@ -27,6 +30,7 @@ import {
   type PatientEhrForm,
 } from "@/components/medical/PatientFormCard"
 import { SecurityConfigCard } from "@/components/medical/SecurityConfigCard"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -38,13 +42,19 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   checkSystemHealth,
-  compressTextPayload,
+  downloadArtifactBlob,
+  encodePipeline,
+  parseApiError,
+  parseApiErrorAsync,
+  type EncodeData,
+  type ParsedApiError,
   type SystemHealth,
 } from "@/lib/api"
 import {
   calculateDwtCapacityBytes,
-  downloadImageUrl,
+  downloadBlobFile,
   formatBytes,
+  formatPsnr,
 } from "@/lib/securityUtils"
 
 const DEFAULT_COVER: CoverImageMeta = {
@@ -76,39 +86,28 @@ export default function App() {
     }
   })
 
-  // Cover & Stego preview states (revoke blob URLs on change/unmount)
+  // Real Cover & Stego files + preview blob URLs (revoked on change/unmount)
   const [cover, setCover] = useState<CoverImageMeta>(DEFAULT_COVER)
-  const [stegoName, setStegoName] = useState("stego_radiograph_chest_512.png")
-  const [stegoUrl, setStegoUrl] = useState("/chest_xray_512.png")
+  const [coverFile, setCoverFile] = useState<File | null>(null)
+  const [coverEntropy, setCoverEntropy] = useState<number | null>(null)
+
+  const [stegoFile, setStegoFile] = useState<File | null>(null)
+  const [stegoUrl, setStegoUrl] = useState<string | null>(null)
+  const [isStegoFromEncode, setIsStegoFromEncode] = useState(false)
 
   // Patient EHR & security config
   const [patientForm, setPatientForm] = useState<PatientEhrForm>(DEFAULT_PATIENT)
-  const [passphrase, setPassphrase] = useState("MedCrypt2026!DoctorPass")
+  const [passphrase, setPassphrase] = useState("")
   const [deltaStep, setDeltaStep] = useState<number[]>([4])
 
-  // Pipeline execution progress
+  // Real Encode pipeline state
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isDownloadingStego, setIsDownloadingStego] = useState(false)
   const [progressVal, setProgressVal] = useState(0)
   const [progressStepName, setProgressStepName] = useState("")
-  const timersRef = useRef<number[]>([])
-
-  // Compression metrics
-  const [stats, setStats] = useState<CompressionStats>({
-    rawBytes: 8465,
-    compressedBytes: 1536,
-    compressionRatio: 5.51,
-    spaceSavingPercent: 81.85,
-    rawEntropy: 4.8987,
-    compressedEntropy: 7.684,
-    algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
-  })
-
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach((id) => window.clearTimeout(id))
-      timersRef.current = []
-    }
-  }, [])
+  const [encodeResult, setEncodeResult] = useState<EncodeData | null>(null)
+  const [encodeError, setEncodeError] = useState<ParsedApiError | null>(null)
+  const [stats, setStats] = useState<CompressionStats | null>(null)
 
   useEffect(() => {
     return () => {
@@ -120,7 +119,7 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (stegoUrl.startsWith("blob:")) {
+      if (stegoUrl && stegoUrl.startsWith("blob:")) {
         URL.revokeObjectURL(stegoUrl)
       }
     }
@@ -168,10 +167,19 @@ export default function App() {
   )
 
   const capacityBytes = calculateDwtCapacityBytes(cover.width, cover.height)
-  const totalFrameBytes = stats.compressedBytes + 90
+  const headerBytes = encodeResult?.security_metadata.header_size_bytes ?? 90
+  const frameBytesForDisplay = stats
+    ? stats.compressedBytes + headerBytes
+    : rawByteSize + headerBytes
   const capacityUsagePct =
-    capacityBytes > 0 ? (totalFrameBytes / capacityBytes) * 100 : 0
-  const capacityExceeded = totalFrameBytes > capacityBytes
+    encodeResult?.capacity_utilization_percent !== null &&
+    encodeResult?.capacity_utilization_percent !== undefined
+      ? encodeResult.capacity_utilization_percent
+      : capacityBytes > 0
+        ? (frameBytesForDisplay / capacityBytes) * 100
+        : 0
+  const capacityExceeded =
+    capacityBytes > 0 && frameBytesForDisplay > capacityBytes
   const capacityBarColor =
     capacityUsagePct > 100
       ? "bg-rose-500"
@@ -179,15 +187,33 @@ export default function App() {
         ? "bg-amber-500"
         : "bg-gradient-to-r from-[#0D9488] to-[#14B8A6]"
 
-  const handleSelectCoverFile = (file: File) => {
+  const resolveCoverFile = useCallback(async (): Promise<File> => {
+    if (coverFile) return coverFile
+    const response = await fetch(DEFAULT_COVER.url)
+    if (!response.ok) {
+      throw new Error("Gagal memuat sampel bawaan chest_xray_512.png.")
+    }
+    const blob = await response.blob()
+    return new File([blob], DEFAULT_COVER.name, { type: "image/png" })
+  }, [coverFile])
+
+  const handleSelectCoverFile = useCallback((file: File) => {
     const objectUrl = URL.createObjectURL(file)
+    setCoverFile(file)
+    setCoverEntropy(null)
+    setEncodeResult(null)
+    setEncodeError(null)
+    setStats(null)
+    setProgressVal(0)
+    setProgressStepName("")
+
     const img = new Image()
     img.onload = () => {
       setCover({
         name: file.name,
         url: objectUrl,
-        width: img.naturalWidth || 512,
-        height: img.naturalHeight || 512,
+        width: img.naturalWidth || 0,
+        height: img.naturalHeight || 0,
         isDefault: false,
       })
       toast.success(
@@ -195,30 +221,54 @@ export default function App() {
       )
     }
     img.onerror = () => {
-      URL.revokeObjectURL(objectUrl)
-      toast.error("Gagal membaca dimensi berkas citra.")
+      // Valid TIFF files may not decode in browser <img>; still allow backend upload
+      setCover({
+        name: file.name,
+        url: objectUrl,
+        width: 0,
+        height: 0,
+        isDefault: false,
+      })
+      toast.info(
+        `Citra ${file.name} dimuat (preview browser tidak tersedia; dimensi akan divalidasi backend).`
+      )
     }
     img.src = objectUrl
-  }
+  }, [])
 
-  const handleSelectStegoFile = (file: File) => {
+  const handleResetCover = useCallback(() => {
+    setCover(DEFAULT_COVER)
+    setCoverFile(null)
+    setCoverEntropy(null)
+    setEncodeResult(null)
+    setEncodeError(null)
+    setStats(null)
+    setProgressVal(0)
+    setProgressStepName("")
+    toast.info("Kembali ke sampel bawaan chest_xray_512.png.")
+  }, [])
+
+  const handleSelectStegoFile = useCallback((file: File) => {
     const objectUrl = URL.createObjectURL(file)
-    setStegoName(file.name)
+    setStegoFile(file)
     setStegoUrl(objectUrl)
-  }
-
-  const scheduleStep = (delayMs: number, fn: () => void) => {
-    const id = window.setTimeout(fn, delayMs)
-    timersRef.current.push(id)
-  }
+    setIsStegoFromEncode(false)
+  }, [])
 
   const handleExecutePipeline = async () => {
-    timersRef.current.forEach((id) => window.clearTimeout(id))
-    timersRef.current = []
+    if (passphrase.length < 8) {
+      toast.error("Passphrase minimal 8 karakter.")
+      return
+    }
 
     setIsProcessing(true)
-    setProgressVal(15)
-    setProgressStepName("1/5: Menghitung Shannon Entropy & Tokenisasi LZ77...")
+    setEncodeError(null)
+    setEncodeResult(null)
+    setStats(null)
+    setProgressVal(25)
+    setProgressStepName(
+      `Mengirim citra & EHR ke /api/v1/pipeline/encode (Δ=${deltaStep[0]})...`
+    )
 
     const payloadToSend = JSON.stringify({
       ...patientForm,
@@ -227,52 +277,87 @@ export default function App() {
         "UU PDP No. 27/2022 & Permenkes No. 24/2022 Protected Medical Record",
     })
 
-    scheduleStep(380, () => {
-      setProgressVal(40)
-      setProgressStepName("2/5: Pengkodean Canonical Huffman (Prefix-Free)...")
-    })
-    scheduleStep(760, () => {
-      setProgressVal(65)
-      setProgressStepName(
-        "3/5: PBKDF2 (600k iterasi) + AES-256-GCM + Header MCVT 90 B..."
-      )
-    })
-    scheduleStep(1140, () => {
-      setProgressVal(85)
-      setProgressStepName(
-        `4/5: Dekomposisi 2D Haar DWT & QIM Sub-band LH/HL (Δ=${deltaStep[0]})...`
-      )
-    })
-
     try {
-      const res = await compressTextPayload(payloadToSend)
-      scheduleStep(1450, () => {
-        setProgressVal(100)
-        setProgressStepName(
-          "5/5: Selesai! Kompresi backend live terverifikasi."
-        )
-        setStats({
-          rawBytes: res.original_size_bytes,
-          compressedBytes: res.compressed_size_bytes,
-          compressionRatio: res.compression_ratio,
-          spaceSavingPercent: res.space_saving_percent,
-          rawEntropy: res.original_entropy,
-          compressedEntropy: res.compressed_entropy,
-          algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
-          hexPreview: res.hex_preview,
-        })
-        setIsProcessing(false)
-        toast.success(
-          `Kompresi berhasil: ${formatBytes(res.original_size_bytes)} → ${formatBytes(res.compressed_size_bytes)} (${res.space_saving_percent.toFixed(1)}% hemat)`
-        )
+      const fileToSend = await resolveCoverFile()
+      const res = await encodePipeline({
+        coverImage: fileToSend,
+        ehrPayload: payloadToSend,
+        passphrase,
+        quantizationStep: deltaStep[0],
       })
-    } catch {
-      scheduleStep(1450, () => {
-        setProgressVal(100)
-        setProgressStepName("5/5: Selesai! (Mode Simulasi UI Lokal)")
-        setIsProcessing(false)
-        toast.info("Backend offline — menampilkan simulasi metrik lokal.")
+
+      const data = res.data
+      setEncodeResult(data)
+      setStats({
+        rawBytes: data.compression_metrics.raw_size_bytes,
+        compressedBytes: data.compression_metrics.compressed_size_bytes,
+        compressionRatio: data.compression_metrics.compression_ratio,
+        spaceSavingPercent: data.compression_metrics.reduction_percentage,
+        rawEntropy: data.compression_metrics.original_shannon_entropy,
+        compressedEntropy: data.compression_metrics.payload_shannon_entropy,
+        algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
       })
+
+      // Update cover metadata with exact backend-validated dimensions
+      const [h, w] = data.image_quality_metrics.image_dimensions
+      if (w > 0 && h > 0 && (cover.width !== w || cover.height !== h)) {
+        setCover((prev) => ({ ...prev, width: w, height: h }))
+      }
+
+      // Fetch real lossless PNG stego artifact so Tab 2 & Tab 3 can reuse it seamlessly
+      try {
+        const { blob, filename } = await downloadArtifactBlob(
+          data.stego_image_url
+        )
+        const generatedFile = new File([blob], filename, { type: "image/png" })
+        const previewUrl = URL.createObjectURL(blob)
+        setStegoFile(generatedFile)
+        setStegoUrl(previewUrl)
+        setIsStegoFromEncode(true)
+      } catch {
+        // Non-fatal: Download button will retry fetching the artifact directly
+      }
+
+      setProgressVal(100)
+      setProgressStepName(
+        `Selesai! Stego PNG siap diunduh (${data.execution_time_ms.toFixed(1)} ms).`
+      )
+      toast.success(
+        `Encode berhasil! PSNR: ${formatPsnr(data.image_quality_metrics.psnr_db)} • SSIM: ${data.image_quality_metrics.ssim.toFixed(4)}`
+      )
+    } catch (err) {
+      const parsed = parseApiError(err)
+      setEncodeError(parsed)
+      setProgressVal(0)
+      setProgressStepName("")
+      toast.error(`${parsed.title}: ${parsed.detail}`)
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
+  const handleDownloadStego = async () => {
+    if (!encodeResult) return
+    setIsDownloadingStego(true)
+    try {
+      const { blob, filename } = await downloadArtifactBlob(
+        encodeResult.stego_image_url
+      )
+      downloadBlobFile(filename, blob)
+      // Cache stego file for Tab 2 & Tab 3 only if not already loaded
+      if (!stegoFile || stegoFile.name !== filename) {
+        const downloadedFile = new File([blob], filename, { type: "image/png" })
+        const previewUrl = URL.createObjectURL(blob)
+        setStegoFile(downloadedFile)
+        setStegoUrl(previewUrl)
+        setIsStegoFromEncode(true)
+      }
+      toast.success(`Mengunduh ${filename}`)
+    } catch (err) {
+      const parsed = await parseApiErrorAsync(err)
+      toast.error(`${parsed.title}: ${parsed.detail}`)
+    } finally {
+      setIsDownloadingStego(false)
     }
   }
 
@@ -286,7 +371,9 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={(tab) => {
           setActiveTab(tab)
-          document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" })
+          document
+            .getElementById("workspace")
+            ?.scrollIntoView({ behavior: "smooth" })
         }}
       />
 
@@ -294,13 +381,19 @@ export default function App() {
         <HeroSection
           onStartEmbed={() => {
             setActiveTab("embed")
-            document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" })
+            document
+              .getElementById("workspace")
+              ?.scrollIntoView({ behavior: "smooth" })
           }}
           onOpenForensics={() => {
             setActiveTab("forensics")
-            document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" })
+            document
+              .getElementById("workspace")
+              ?.scrollIntoView({ behavior: "smooth" })
           }}
-          capacityText={formatBytes(capacityBytes)}
+          capacityText={
+            capacityBytes > 0 ? formatBytes(capacityBytes) : "Auto"
+          }
           delta={deltaStep[0]}
         />
 
@@ -355,10 +448,8 @@ export default function App() {
                 <CoverImageCard
                   cover={cover}
                   onSelectFile={handleSelectCoverFile}
-                  onResetDefault={() => {
-                    setCover(DEFAULT_COVER)
-                    toast.info("Kembali ke sampel bawaan chest_xray_512.png.")
-                  }}
+                  onResetDefault={handleResetCover}
+                  coverEntropy={coverEntropy}
                 />
 
                 <PatientFormCard
@@ -369,14 +460,14 @@ export default function App() {
                     toast.info("Formulir direset ke data sampel pasien.")
                   }}
                   rawByteSize={rawByteSize}
-                  capacityBytes={capacityBytes}
+                  capacityBytes={capacityBytes > 0 ? capacityBytes : Infinity}
                 />
 
-                <CompressionMeter stats={stats} />
+                <CompressionMeter stats={stats} isProcessing={isProcessing} />
 
                 <McvtHeaderInspector
-                  compressedBytes={stats.compressedBytes}
-                  originalBytes={stats.rawBytes}
+                  compressedBytes={stats?.compressedBytes ?? 0}
+                  originalBytes={stats?.rawBytes ?? rawByteSize}
                 />
               </div>
 
@@ -384,7 +475,10 @@ export default function App() {
               <div className="col-span-12 space-y-6 lg:col-span-5 lg:sticky lg:top-24">
                 <SecurityConfigCard
                   passphrase={passphrase}
-                  onPassphraseChange={setPassphrase}
+                  onPassphraseChange={(val) => {
+                    setPassphrase(val)
+                    if (encodeError) setEncodeError(null)
+                  }}
                   deltaStep={deltaStep}
                   onDeltaStepChange={setDeltaStep}
                   isProcessing={isProcessing}
@@ -393,10 +487,53 @@ export default function App() {
                   onExecute={() => {
                     void handleExecutePipeline()
                   }}
-                  capacityExceeded={capacityExceeded}
+                  capacityExceeded={capacityExceeded && Boolean(stats)}
                   coverWidth={cover.width}
                   payloadBytes={rawByteSize}
                 />
+
+                {encodeError && (
+                  <Card
+                    role="alert"
+                    className="border-rose-200 bg-rose-50 text-rose-800 shadow-sm"
+                  >
+                    <CardContent className="space-y-1.5 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 font-bold text-rose-700">
+                          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                          {encodeError.title}
+                        </span>
+                        {encodeError.status !== null && (
+                          <Badge
+                            variant="destructive"
+                            className="font-mono text-[10px]"
+                          >
+                            HTTP {encodeError.status}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95">
+                        <AlertTriangle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{encodeError.detail}</span>
+                      </p>
+                      {encodeError.errors && encodeError.errors.length > 0 && (
+                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2 text-[11px] text-rose-700">
+                          {encodeError.errors.map((issue, idx) => (
+                            <li key={`${issue.loc.join(".")}-${idx}`}>
+                              <span className="font-mono font-semibold">
+                                {issue.loc.join(".")}
+                              </span>
+                              : {issue.msg}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
 
                 <Card className="clinical-card border-t-[3px] border-t-[#059669]">
                   <CardHeader className="p-6 pb-4">
@@ -407,64 +544,129 @@ export default function App() {
                       <span>4. Unduh Stego-Medical Image</span>
                     </CardTitle>
                     <CardDescription className="text-xs text-[#475569]">
-                      Citra rontgen PNG lossless dengan payload terenkripsi
-                      (preview lokal sampai API Fase 4–6 aktif).
+                      Citra rontgen PNG lossless hasil penyisipan asli dari{" "}
+                      <code className="font-mono">/api/v1/pipeline/encode</code>.
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4 p-6 pt-0 text-xs">
-                    <div className="space-y-2.5 rounded-xl border border-[#6EE7B7] bg-[#ECFDF5] p-4 text-[#065F46] dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200">
-                      <div className="flex items-center gap-1.5 font-bold text-[#065F46] dark:text-emerald-300">
-                        <CheckCircle2
-                          className="h-4 w-4 text-[#059669] dark:text-emerald-400"
-                          aria-hidden="true"
-                        />
-                        Frame MCVT Siap Disisipkan
-                      </div>
-
-                      {/* Live Capacity Usage Bar */}
-                      <div className="space-y-1.5 pt-0.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="tabular-nums font-bold text-[#065F46] dark:text-slate-100">
-                            Total Frame: {formatBytes(totalFrameBytes)} /{" "}
-                            {formatBytes(capacityBytes)}
+                    {encodeResult ? (
+                      <div className="space-y-3 rounded-xl border border-[#6EE7B7] bg-[#ECFDF5] p-4 text-[#065F46] dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 font-bold text-[#065F46] dark:text-emerald-300">
+                            <CheckCircle2
+                              className="h-4 w-4 text-[#059669] dark:text-emerald-400"
+                              aria-hidden="true"
+                            />
+                            Stego PNG Siap Diunduh
                           </span>
-                          <span
-                            className={
-                              capacityUsagePct > 100
-                                ? "tabular-nums font-mono font-bold text-rose-600 dark:text-rose-400"
-                                : capacityUsagePct > 80
-                                  ? "tabular-nums font-mono font-bold text-amber-600 dark:text-amber-400"
-                                  : "tabular-nums font-mono font-bold text-[#059669] dark:text-emerald-300"
-                            }
-                          >
-                            {capacityUsagePct.toFixed(1)}% used
+                          <Badge variant="success" className="font-mono text-[10px]">
+                            {encodeResult.execution_time_ms.toFixed(1)} ms
+                          </Badge>
+                        </div>
+
+                        {/* Real Capacity Usage Bar */}
+                        <div className="space-y-1.5 pt-0.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="tabular-nums font-bold text-[#065F46] dark:text-slate-100">
+                              Frame: {formatBytes(frameBytesForDisplay)} /{" "}
+                              {capacityBytes > 0
+                                ? formatBytes(capacityBytes)
+                                : "-"}
+                            </span>
+                            <span className="tabular-nums font-mono font-bold text-[#059669] dark:text-emerald-300">
+                              {capacityUsagePct.toFixed(2)}% used
+                            </span>
+                          </div>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ease-out ${capacityBarColor}`}
+                              style={{
+                                width: `${Math.min(100, Math.max(0, capacityUsagePct))}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          <div className="rounded-lg bg-white/80 p-2 dark:bg-slate-900/60">
+                            <span className="block text-[10px] text-[#065F46]/80 dark:text-emerald-300/80">
+                              PSNR / SSIM
+                            </span>
+                            <span className="tabular-nums font-mono font-bold">
+                              {formatPsnr(
+                                encodeResult.image_quality_metrics.psnr_db
+                              )}{" "}
+                              •{" "}
+                              {encodeResult.image_quality_metrics.ssim.toFixed(
+                                4
+                              )}
+                            </span>
+                          </div>
+                          <div className="rounded-lg bg-white/80 p-2 dark:bg-slate-900/60">
+                            <span className="block text-[10px] text-[#065F46]/80 dark:text-emerald-300/80">
+                              Sub-band LL / MSE
+                            </span>
+                            <span className="tabular-nums font-mono font-bold">
+                              {encodeResult.ll_subband_unchanged === true
+                                ? "Utuh"
+                                : encodeResult.ll_subband_unchanged === false
+                                  ? "Berubah"
+                                  : "-"}{" "}
+                              •{" "}
+                              {encodeResult.image_quality_metrics.mse.toFixed(4)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-[10px]">
+                          <span className="font-semibold">
+                            Chi-Square ({encodeResult.forensic_metrics.passed ? "LOLOS" : "PERINGATAN"}):{" "}
+                          </span>
+                          <span className="tabular-nums font-mono">
+                            χ²={encodeResult.forensic_metrics.chi_square_statistic.toFixed(2)}, skor={encodeResult.forensic_metrics.p_value.toFixed(4)}
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
-                          <div
-                            className={`h-full rounded-full transition-all duration-300 ease-out ${capacityBarColor}`}
-                            style={{
-                              width: `${Math.min(100, Math.max(0, capacityUsagePct))}%`,
-                            }}
-                          />
+                        <div className="text-[10px]">
+                          <span className="font-semibold">SHA-256: </span>
+                          <code className="break-all font-mono">
+                            {encodeResult.security_metadata.sha256_hash}
+                          </code>
                         </div>
                       </div>
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-[11px] text-[#64748B]">
+                        Belum ada citra stego yang dihasilkan. Isi passphrase
+                        (min. 8 karakter) dan klik{" "}
+                        <strong className="text-[#0F172A]">
+                          Jalankan Pipeline MedCrypt-Vault
+                        </strong>{" "}
+                        untuk membuat PNG stego asli dari backend.
+                      </div>
+                    )}
 
-                      <p className="tabular-nums text-[11px] font-semibold text-[#065F46]/90 dark:text-emerald-200/80">
-                        Target PSNR ≥ 40 dB • SSIM ≥ 0.990 • BER 0.00%
-                      </p>
-                    </div>
                     <Button
                       type="button"
                       variant="outline"
+                      disabled={!encodeResult || isDownloadingStego}
                       onClick={() => {
-                        downloadImageUrl(stegoName, cover.url)
-                        toast.success(`Mengunduh ${stegoName}`)
+                        void handleDownloadStego()
                       }}
-                      className="h-10 w-full rounded-xl border-[#059669] bg-white text-xs font-bold text-[#059669] transition-all duration-200 hover:bg-[#059669] hover:text-white dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-[#059669] dark:hover:text-white"
+                      className="h-10 w-full rounded-xl border-[#059669] bg-white text-xs font-bold text-[#059669] transition-all duration-200 hover:bg-[#059669] hover:text-white disabled:border-slate-300 disabled:text-slate-400 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-[#059669] dark:hover:text-white"
                     >
-                      <Download className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
-                      Unduh Stego Image (.png)
+                      {isDownloadingStego ? (
+                        <RefreshCw
+                          className="mr-2 h-3.5 w-3.5 animate-spin"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Download
+                          className="mr-2 h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {isDownloadingStego
+                        ? "Mengunduh PNG..."
+                        : "Unduh Stego Image (.png)"}
                     </Button>
                   </CardContent>
                 </Card>
@@ -475,20 +677,27 @@ export default function App() {
           {/* TAB 2: EXTRACT & RESTORE */}
           <TabsContent value="extract" className="mt-0">
             <ExtractRestoreTab
-              expectedPassphrase={passphrase}
-              patientForm={patientForm}
-              stegoFileName={stegoName}
+              stegoFile={stegoFile}
               stegoPreviewUrl={stegoUrl}
               onSelectStegoFile={handleSelectStegoFile}
+              initialDelta={deltaStep[0]}
+              isStegoFromEncode={isStegoFromEncode}
             />
           </TabsContent>
 
           {/* TAB 3: FORENSIC & QUALITY LAB */}
           <TabsContent value="forensics" className="mt-0">
             <ForensicLabTab
+              coverFile={coverFile}
+              coverName={cover.name}
               coverUrl={cover.url}
+              stegoFile={stegoFile}
               stegoUrl={stegoUrl}
               delta={deltaStep[0]}
+              onSelectCoverFile={handleSelectCoverFile}
+              onSelectStegoFile={handleSelectStegoFile}
+              onResolveCoverFile={resolveCoverFile}
+              onCoverEntropyUpdate={setCoverEntropy}
             />
           </TabsContent>
         </Tabs>
@@ -497,7 +706,10 @@ export default function App() {
       <footer className="mt-8 border-t border-[#CBD5E1] bg-white/90">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-[#475569] sm:flex-row sm:px-6 sm:text-left">
           <span className="font-semibold text-[#0F172A]">
-            MedCrypt-Vault <span className="font-normal text-[#475569]">• Medical PACS Workstation</span>
+            MedCrypt-Vault{" "}
+            <span className="font-normal text-[#475569]">
+              • Medical PACS Workstation
+            </span>
           </span>
           <span className="text-[#475569]">
             LZ77 + Canonical Huffman • AES-256-GCM • 2D-DWT Haar
