@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Database,
   Download,
+  GitBranch,
   Lock,
   RefreshCw,
   ShieldAlert,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { AboutStatsSection } from "@/components/medical/AboutStatsSection"
 import {
   CompressionMeter,
   type CompressionStats,
@@ -28,6 +30,7 @@ import {
   PatientFormCard,
   type PatientEhrForm,
 } from "@/components/medical/PatientFormCard"
+import { ProcessFaqFooter } from "@/components/medical/ProcessFaqFooter"
 import { SecurityConfigCard } from "@/components/medical/SecurityConfigCard"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -75,9 +78,9 @@ const PipelineFlowVisualizer = lazy(() =>
 function LazySectionFallback({ label }: { label: string }) {
   return (
     <Card className="clinical-card">
-      <CardContent className="flex items-center justify-center gap-2 p-8 text-xs text-slate-600 dark:text-slate-400">
+      <CardContent className="flex items-center justify-center gap-2 p-8 text-xs text-[#5B6D82] dark:text-slate-400">
         <RefreshCw
-          className="h-4 w-4 animate-spin text-[#0D9488] dark:text-[#2DD4BF]"
+          className="h-4 w-4 animate-spin text-[#066E6E] dark:text-[#0BB8B8]"
           aria-hidden="true"
         />
         Memuat {label}...
@@ -107,6 +110,7 @@ export default function App() {
   const [health, setHealth] = useState<SystemHealth | null>(null)
   const [loadingHealth, setLoadingHealth] = useState(true)
   const [activeTab, setActiveTab] = useState("embed")
+  const [showPipelineDiagram, setShowPipelineDiagram] = useState(true)
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem("medcrypt-theme") === "dark"
@@ -231,7 +235,7 @@ export default function App() {
       ? "bg-rose-500"
       : capacityUsagePct > 80
         ? "bg-amber-500"
-        : "bg-[#0D9488] dark:bg-[#14B8A6]"
+        : "bg-[#088080] dark:bg-[#0BB8B8]"
 
   const resolveCoverFile = useCallback(async (): Promise<File> => {
     if (coverFile) return coverFile
@@ -284,7 +288,6 @@ export default function App() {
         return
       }
       pendingCoverUrlRef.current = null
-      // Valid TIFF files may not decode in browser <img>; still allow backend upload
       setCover({
         name: file.name,
         url: objectUrl,
@@ -434,398 +437,443 @@ export default function App() {
       ?.scrollIntoView({ behavior: "smooth" })
   }
 
+  const scrollToSection = (sectionId: string) => {
+    document
+      .getElementById(sectionId)
+      ?.scrollIntoView({ behavior: "smooth" })
+  }
+
   return (
-    <div className="relative flex min-h-screen flex-col font-sans text-slate-900 selection:bg-[#0D9488] selection:text-white dark:text-slate-100">
+    <div className="relative flex min-h-screen flex-col font-sans text-[#0A1520] selection:bg-[#0BB8B8] selection:text-[#060C14] dark:text-slate-100">
+      {/* Dentora 01 — Floating Transparent Navbar */}
       <HeaderBar
         health={health}
         loadingHealth={loadingHealth}
         isDarkMode={isDarkMode}
         onToggleTheme={() => setIsDarkMode((prev) => !prev)}
-        activeTab={activeTab}
-        onTabChange={scrollToWorkspace}
+        onStartEmbed={() => scrollToWorkspace("embed")}
+        onNavigateSection={scrollToSection}
       />
 
-      {/* Full-Bleed Dark Atmospheric Clinical Hero + Flat 4-Step Strip */}
+      {/* Dentora 02 & 03 — Full-Bleed Dark Photo Hero + White 4-Step Progress Bar */}
       <HeroSection
+        activeTab={activeTab}
+        onSelectTab={scrollToWorkspace}
         onStartEmbed={() => scrollToWorkspace("embed")}
         onOpenForensics={() => scrollToWorkspace("forensics")}
         capacityText={capacityBytes > 0 ? formatBytes(capacityBytes) : "Auto"}
         delta={deltaStep[0]}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10">
-        <Suspense
-          fallback={
-            <LazySectionFallback label="diagram pipeline @xyflow/react" />
-          }
-        >
-          <PipelineFlowVisualizer
-            rawByteSize={rawByteSize}
-            stats={stats}
-            delta={deltaStep[0]}
-            capacityBytes={capacityBytes}
-            encodeResult={encodeResult}
-            isProcessing={isProcessing}
-            passphraseReady={passphrase.length >= 8}
-            isDarkMode={isDarkMode}
-          />
-        </Suspense>
+      {/* Dentora 04 — White About / Animated Stats Section */}
+      <AboutStatsSection />
 
-        <Tabs
-          id="workspace"
-          value={activeTab}
-          onValueChange={setActiveTab}
-          className="w-full scroll-mt-24 space-y-6"
-        >
-          {/* Architectural Segmented Tab Switcher (mobile-safe 2x2 → inline row) */}
-          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-[#0D1524]">
-              <TabsTrigger
-                value="embed"
-                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
-              >
-                <Lock className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">1. Enkripsi &amp; Sisipkan</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="extract"
-                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
-              >
-                <Unlock
-                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="truncate">2. Ekstrak &amp; Pulihkan</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="forensics"
-                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
-              >
-                <Activity
-                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="truncate">3. Lab Forensik</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="audit"
-                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
-              >
-                <Database
-                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="truncate">4. Audit Ledger</span>
-              </TabsTrigger>
-            </TabsList>
-
-            <div className="tabular-nums font-mono text-[11px] text-slate-500 dark:text-slate-400">
-              LZ77 + Huffman · AES-256-GCM (90 B) · 2D-DWT (Δ={deltaStep[0]})
+      {/* Dentora 05 — Main Live PACS Workstation on Cool Off-White (#EEF2F7) */}
+      <main
+        id="workspace"
+        className="w-full flex-1 scroll-mt-20 bg-[#EEF2F7] py-16 sm:py-20 dark:bg-[#0A1520]"
+      >
+        <div className="dentora-container space-y-8">
+          {/* Dentora Section Header Row */}
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-[#066E6E] dark:text-[#0BB8B8]">
+                Live PACS Workstation
+              </p>
+              <h2 className="mt-2.5 text-[clamp(1.6rem,2.8vw,2.4rem)] font-extrabold leading-[1.18] tracking-[-0.025em] text-[#0A1520] dark:text-white">
+                Enkripsi, Ekstrak &amp; Audit Forensik
+              </h2>
             </div>
+
+            <Button
+              type="button"
+              onClick={() => setShowPipelineDiagram((prev) => !prev)}
+              className="h-10 shrink-0 whitespace-nowrap rounded-full bg-[#0A1520] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#162738] dark:bg-white dark:text-[#060C14] dark:hover:bg-slate-200"
+            >
+              <GitBranch className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              {showPipelineDiagram
+                ? "Sembunyikan Diagram"
+                : "Tampilkan Diagram"}
+            </Button>
           </div>
 
-          {/* TAB 1: SECURE & EMBED — 12-Column Grid (7 Left / 5 Right) */}
-          <TabsContent value="embed" className="mt-0 space-y-6">
-            <div className="grid grid-cols-12 items-start gap-6">
-              <div className="col-span-12 space-y-6 lg:col-span-7">
-                <CoverImageCard
-                  cover={cover}
-                  onSelectFile={handleSelectCoverFile}
-                  onResetDefault={handleResetCover}
-                  coverEntropy={coverEntropy}
-                />
-
-                <PatientFormCard
-                  form={patientForm}
-                  onChange={setPatientForm}
-                  onResetSample={() => {
-                    setPatientForm(DEFAULT_PATIENT)
-                    toast.info("Formulir direset ke data sampel pasien.")
-                  }}
-                  rawByteSize={rawByteSize}
-                  capacityBytes={capacityBytes > 0 ? capacityBytes : Infinity}
-                />
-
-                <CompressionMeter stats={stats} isProcessing={isProcessing} />
-
-                <McvtHeaderInspector
-                  compressedBytes={stats?.compressedBytes ?? 0}
-                  originalBytes={stats?.rawBytes ?? rawByteSize}
-                  sha256Hash={encodeResult?.security_metadata.sha256_hash ?? null}
-                />
-              </div>
-
-              {/* Right Column (5 cols): Sticky Security & Download Panel */}
-              <div className="col-span-12 space-y-6 lg:col-span-5 lg:sticky lg:top-24">
-                <SecurityConfigCard
-                  passphrase={passphrase}
-                  onPassphraseChange={(val) => {
-                    setPassphrase(val)
-                    if (encodeError) setEncodeError(null)
-                  }}
-                  deltaStep={deltaStep}
-                  onDeltaStepChange={setDeltaStep}
-                  isProcessing={isProcessing}
-                  progressVal={progressVal}
-                  progressStepName={progressStepName}
-                  onExecute={() => {
-                    void handleExecutePipeline()
-                  }}
-                  capacityExceeded={capacityExceeded && Boolean(stats)}
-                  coverWidth={cover.width}
-                  payloadBytes={rawByteSize}
-                />
-
-                {encodeError && (
-                  <Card
-                    role="alert"
-                    className="rounded-xl border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/35 dark:text-rose-200"
-                  >
-                    <CardContent className="space-y-1.5 p-4 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
-                          <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                          {encodeError.title}
-                        </span>
-                        {encodeError.status !== null && (
-                          <Badge
-                            variant="destructive"
-                            className="font-mono text-[10px]"
-                          >
-                            HTTP {encodeError.status}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="flex items-start gap-1.5 text-[11px] text-rose-800/95 dark:text-rose-200/90">
-                        <AlertTriangle
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{encodeError.detail}</span>
-                      </p>
-                      {encodeError.errors && encodeError.errors.length > 0 && (
-                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/80 p-2 text-[11px] text-rose-800 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
-                          {encodeError.errors.map((issue, idx) => (
-                            <li key={`${issue.loc.join(".")}-${idx}`}>
-                              <span className="font-mono font-semibold">
-                                {issue.loc.join(".")}
-                              </span>
-                              : {issue.msg}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </CardContent>
-                  </Card>
-                )}
-
-                <Card className="clinical-card">
-                  <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
-                    <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-slate-900 sm:text-base dark:text-slate-100">
-                      <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                        04
-                      </span>
-                      <Download
-                        className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
-                        aria-hidden="true"
-                      />
-                      <span>Unduh Stego-Medical Image</span>
-                    </CardTitle>
-                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
-                      Berkas PNG lossless hasil penyisipan dari{" "}
-                      <code className="font-mono">/api/v1/pipeline/encode</code>.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4 p-5 pt-0 text-xs sm:p-6 sm:pt-0">
-                    {encodeResult ? (
-                      <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/80 p-4 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-950/30 dark:text-emerald-100">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 font-semibold text-emerald-900 dark:text-emerald-200">
-                            <CheckCircle2
-                              className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
-                              aria-hidden="true"
-                            />
-                            Stego PNG Siap Diunduh
-                          </span>
-                          <Badge variant="success" className="font-mono text-[10px]">
-                            {encodeResult.execution_time_ms.toFixed(1)} ms
-                          </Badge>
-                        </div>
-
-                        <div className="space-y-1.5 pt-0.5">
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="tabular-nums font-semibold text-emerald-900 dark:text-slate-100">
-                              Frame: {formatBytes(frameBytesForDisplay)} /{" "}
-                              {capacityBytes > 0
-                                ? formatBytes(capacityBytes)
-                                : "-"}
-                            </span>
-                            <span className="tabular-nums font-mono font-semibold text-emerald-700 dark:text-emerald-300">
-                              {capacityUsagePct.toFixed(2)}% terpakai
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ease-out ${capacityBarColor}`}
-                              style={{
-                                width: `${Math.min(100, Math.max(0, capacityUsagePct))}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 text-[11px]">
-                          <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1524]">
-                            <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
-                              PSNR / SSIM
-                            </span>
-                            <span className="tabular-nums font-mono font-semibold">
-                              {formatPsnr(
-                                encodeResult.image_quality_metrics.psnr_db
-                              )}{" "}
-                              ·{" "}
-                              {encodeResult.image_quality_metrics.ssim.toFixed(
-                                4
-                              )}
-                            </span>
-                          </div>
-                          <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1524]">
-                            <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
-                              Sub-band LL / MSE
-                            </span>
-                            <span className="tabular-nums font-mono font-semibold">
-                              {encodeResult.ll_subband_unchanged === true
-                                ? "Utuh"
-                                : encodeResult.ll_subband_unchanged === false
-                                  ? "Berubah"
-                                  : "-"}{" "}
-                              ·{" "}
-                              {encodeResult.image_quality_metrics.mse.toFixed(4)}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="text-[10px]">
-                          <span className="font-semibold">
-                            Chi-Square (
-                            {encodeResult.forensic_metrics.passed
-                              ? "LOLOS"
-                              : "PERINGATAN"}
-                            ):{" "}
-                          </span>
-                          <span className="tabular-nums font-mono">
-                            χ²=
-                            {encodeResult.forensic_metrics.chi_square_statistic.toFixed(
-                              2
-                            )}
-                            , skor=
-                            {encodeResult.forensic_metrics.p_value.toFixed(4)}
-                          </span>
-                        </div>
-                        <div className="text-[10px]">
-                          <span className="font-semibold">SHA-256: </span>
-                          <code className="break-all font-mono">
-                            {encodeResult.security_metadata.sha256_hash}
-                          </code>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-[11px] text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-400">
-                        Belum ada citra stego yang dibuat. Isi passphrase (min.
-                        8 karakter) lalu klik{" "}
-                        <strong className="text-slate-900 dark:text-slate-200">
-                          Jalankan Pipeline MedCrypt-Vault
-                        </strong>
-                        .
-                      </div>
-                    )}
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={!encodeResult || isDownloadingStego}
-                      onClick={() => {
-                        void handleDownloadStego()
-                      }}
-                      className="h-10 w-full rounded-lg border-emerald-600 bg-white text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:border-slate-200 disabled:text-slate-400 dark:border-emerald-500/60 dark:bg-[#0D1524] dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:disabled:border-slate-800 dark:disabled:text-slate-600"
-                    >
-                      {isDownloadingStego ? (
-                        <RefreshCw
-                          className="mr-2 h-3.5 w-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Download
-                          className="mr-2 h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {isDownloadingStego
-                        ? "Mengunduh PNG..."
-                        : "Unduh Stego Image (.png)"}
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          </TabsContent>
-
-          {/* TAB 2: EXTRACT & RESTORE */}
-          <TabsContent value="extract" className="mt-0">
-            <ExtractRestoreTab
-              stegoFile={stegoFile}
-              stegoPreviewUrl={stegoUrl}
-              onSelectStegoFile={handleSelectStegoFile}
-              initialDelta={deltaStep[0]}
-              isStegoFromEncode={isStegoFromEncode}
-              onExtractComplete={() => setAuditRefreshKey((k) => k + 1)}
-            />
-          </TabsContent>
-
-          {/* TAB 3: FORENSIC & QUALITY LAB */}
-          <TabsContent value="forensics" className="mt-0">
+          {showPipelineDiagram && (
             <Suspense
-              fallback={<LazySectionFallback label="Lab Forensik" />}
+              fallback={
+                <LazySectionFallback label="diagram pipeline @xyflow/react" />
+              }
             >
-              <ForensicLabTab
-                coverFile={coverFile}
-                coverName={cover.name}
-                coverUrl={cover.url}
-                stegoFile={stegoFile}
-                stegoUrl={stegoUrl}
+              <PipelineFlowVisualizer
+                rawByteSize={rawByteSize}
+                stats={stats}
                 delta={deltaStep[0]}
-                onSelectCoverFile={handleSelectCoverFile}
-                onSelectStegoFile={handleSelectStegoFile}
-                onResolveCoverFile={resolveCoverFile}
-                onCoverEntropyUpdate={setCoverEntropy}
+                capacityBytes={capacityBytes}
+                encodeResult={encodeResult}
+                isProcessing={isProcessing}
+                passphraseReady={passphrase.length >= 8}
                 isDarkMode={isDarkMode}
-                onForensicsComplete={() => setAuditRefreshKey((k) => k + 1)}
               />
             </Suspense>
-          </TabsContent>
+          )}
 
-          {/* TAB 4: FORENSIC AUDIT LEDGER */}
-          <TabsContent value="audit" className="mt-0">
-            <Suspense fallback={<LazySectionFallback label="Audit Ledger" />}>
-              <AuditLedgerTab refreshKey={auditRefreshKey} />
-            </Suspense>
-          </TabsContent>
-        </Tabs>
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full space-y-6"
+          >
+            {/* Dentora Pill Tab Switcher */}
+            <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+              <TabsList className="grid h-auto w-full grid-cols-2 gap-1.5 rounded-full border border-[#DDE4EE] bg-white p-1.5 sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-[#0D1826]">
+                <TabsTrigger
+                  value="embed"
+                  className="min-h-[38px] justify-center rounded-full px-4 py-2 text-xs font-semibold text-[#5B6D82] transition-colors hover:text-[#0A1520] data-[state=active]:bg-[#088080] data-[state=active]:text-white dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:bg-[#0BB8B8] dark:data-[state=active]:text-[#060C14]"
+                >
+                  <Lock className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">1. Enkripsi &amp; Sisipkan</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="extract"
+                  className="min-h-[38px] justify-center rounded-full px-4 py-2 text-xs font-semibold text-[#5B6D82] transition-colors hover:text-[#0A1520] data-[state=active]:bg-[#088080] data-[state=active]:text-white dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:bg-[#0BB8B8] dark:data-[state=active]:text-[#060C14]"
+                >
+                  <Unlock
+                    className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">2. Ekstrak &amp; Pulihkan</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="forensics"
+                  className="min-h-[38px] justify-center rounded-full px-4 py-2 text-xs font-semibold text-[#5B6D82] transition-colors hover:text-[#0A1520] data-[state=active]:bg-[#088080] data-[state=active]:text-white dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:bg-[#0BB8B8] dark:data-[state=active]:text-[#060C14]"
+                >
+                  <Activity
+                    className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">3. Lab Forensik</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="audit"
+                  className="min-h-[38px] justify-center rounded-full px-4 py-2 text-xs font-semibold text-[#5B6D82] transition-colors hover:text-[#0A1520] data-[state=active]:bg-[#088080] data-[state=active]:text-white dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:bg-[#0BB8B8] dark:data-[state=active]:text-[#060C14]"
+                >
+                  <Database
+                    className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">4. Audit Ledger</span>
+                </TabsTrigger>
+              </TabsList>
+
+              <span className="tabular-nums font-mono text-[11px] text-[#5B6D82] dark:text-slate-400">
+                LZ77 + Huffman · AES-256-GCM · 2D-DWT (Δ={deltaStep[0]})
+              </span>
+            </div>
+
+            {/* TAB 1: SECURE & EMBED */}
+            <TabsContent value="embed" className="mt-0 space-y-6">
+              <div className="grid grid-cols-12 items-start gap-6">
+                <div className="col-span-12 space-y-6 lg:col-span-7">
+                  <CoverImageCard
+                    cover={cover}
+                    onSelectFile={handleSelectCoverFile}
+                    onResetDefault={handleResetCover}
+                    coverEntropy={coverEntropy}
+                  />
+
+                  <PatientFormCard
+                    form={patientForm}
+                    onChange={setPatientForm}
+                    onResetSample={() => {
+                      setPatientForm(DEFAULT_PATIENT)
+                      toast.info("Formulir direset ke data sampel pasien.")
+                    }}
+                    rawByteSize={rawByteSize}
+                    capacityBytes={capacityBytes > 0 ? capacityBytes : Infinity}
+                  />
+
+                  <CompressionMeter stats={stats} isProcessing={isProcessing} />
+
+                  <McvtHeaderInspector
+                    compressedBytes={stats?.compressedBytes ?? 0}
+                    originalBytes={stats?.rawBytes ?? rawByteSize}
+                    sha256Hash={
+                      encodeResult?.security_metadata.sha256_hash ?? null
+                    }
+                  />
+                </div>
+
+                {/* Right Sticky Column */}
+                <div className="col-span-12 space-y-6 lg:col-span-5 lg:sticky lg:top-24">
+                  <SecurityConfigCard
+                    passphrase={passphrase}
+                    onPassphraseChange={(val) => {
+                      setPassphrase(val)
+                      if (encodeError) setEncodeError(null)
+                    }}
+                    deltaStep={deltaStep}
+                    onDeltaStepChange={setDeltaStep}
+                    isProcessing={isProcessing}
+                    progressVal={progressVal}
+                    progressStepName={progressStepName}
+                    onExecute={() => {
+                      void handleExecutePipeline()
+                    }}
+                    capacityExceeded={capacityExceeded && Boolean(stats)}
+                    coverWidth={cover.width}
+                    payloadBytes={rawByteSize}
+                  />
+
+                  {encodeError && (
+                    <Card
+                      role="alert"
+                      className="rounded-2xl border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/35 dark:text-rose-200"
+                    >
+                      <CardContent className="space-y-1.5 p-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
+                            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                            {encodeError.title}
+                          </span>
+                          {encodeError.status !== null && (
+                            <Badge
+                              variant="destructive"
+                              className="font-mono text-[10px]"
+                            >
+                              HTTP {encodeError.status}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="flex items-start gap-1.5 text-[11px] text-rose-800/95 dark:text-rose-200/90">
+                          <AlertTriangle
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{encodeError.detail}</span>
+                        </p>
+                        {encodeError.errors && encodeError.errors.length > 0 && (
+                          <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/80 p-2 text-[11px] text-rose-800 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
+                            {encodeError.errors.map((issue, idx) => (
+                              <li key={`${issue.loc.join(".")}-${idx}`}>
+                                <span className="font-mono font-semibold">
+                                  {issue.loc.join(".")}
+                                </span>
+                                : {issue.msg}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <Card className="clinical-card">
+                    <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
+                      <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-[#0A1520] sm:text-base dark:text-slate-100">
+                        <span className="font-mono text-xs font-semibold text-[#066E6E] dark:text-[#0BB8B8]">
+                          04
+                        </span>
+                        <Download
+                          className="h-4 w-4 shrink-0 text-[#5B6D82] dark:text-slate-400"
+                          aria-hidden="true"
+                        />
+                        <span>Unduh Stego-Medical Image</span>
+                      </CardTitle>
+                      <CardDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
+                        Berkas PNG lossless hasil penyisipan dari{" "}
+                        <code className="font-mono">
+                          /api/v1/pipeline/encode
+                        </code>
+                        .
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 p-5 pt-0 text-xs sm:p-6 sm:pt-0">
+                      {encodeResult ? (
+                        <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-950/30 dark:text-emerald-100">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5 font-semibold text-emerald-900 dark:text-emerald-200">
+                              <CheckCircle2
+                                className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                aria-hidden="true"
+                              />
+                              Stego PNG Siap Diunduh
+                            </span>
+                            <Badge
+                              variant="success"
+                              className="font-mono text-[10px]"
+                            >
+                              {encodeResult.execution_time_ms.toFixed(1)} ms
+                            </Badge>
+                          </div>
+
+                          <div className="space-y-1.5 pt-0.5">
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="tabular-nums font-semibold text-emerald-900 dark:text-slate-100">
+                                Frame: {formatBytes(frameBytesForDisplay)} /{" "}
+                                {capacityBytes > 0
+                                  ? formatBytes(capacityBytes)
+                                  : "-"}
+                              </span>
+                              <span className="tabular-nums font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                                {capacityUsagePct.toFixed(2)}% terpakai
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ease-out ${capacityBarColor}`}
+                                style={{
+                                  width: `${Math.min(100, Math.max(0, capacityUsagePct))}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-[11px]">
+                            <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1826]">
+                              <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
+                                PSNR / SSIM
+                              </span>
+                              <span className="tabular-nums font-mono font-semibold">
+                                {formatPsnr(
+                                  encodeResult.image_quality_metrics.psnr_db
+                                )}{" "}
+                                ·{" "}
+                                {encodeResult.image_quality_metrics.ssim.toFixed(
+                                  4
+                                )}
+                              </span>
+                            </div>
+                            <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1826]">
+                              <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
+                                Sub-band LL / MSE
+                              </span>
+                              <span className="tabular-nums font-mono font-semibold">
+                                {encodeResult.ll_subband_unchanged === true
+                                  ? "Utuh"
+                                  : encodeResult.ll_subband_unchanged === false
+                                    ? "Berubah"
+                                    : "-"}{" "}
+                                ·{" "}
+                                {encodeResult.image_quality_metrics.mse.toFixed(
+                                  4
+                                )}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="text-[10px]">
+                            <span className="font-semibold">
+                              Chi-Square (
+                              {encodeResult.forensic_metrics.passed
+                                ? "LOLOS"
+                                : "PERINGATAN"}
+                              ):{" "}
+                            </span>
+                            <span className="tabular-nums font-mono">
+                              χ²=
+                              {encodeResult.forensic_metrics.chi_square_statistic.toFixed(
+                                2
+                              )}
+                              , skor=
+                              {encodeResult.forensic_metrics.p_value.toFixed(4)}
+                            </span>
+                          </div>
+                          <div className="text-[10px]">
+                            <span className="font-semibold">SHA-256: </span>
+                            <code className="break-all font-mono">
+                              {encodeResult.security_metadata.sha256_hash}
+                            </code>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="rounded-xl border border-dashed border-[#DDE4EE] bg-[#EEF2F7]/60 p-4 text-[11px] text-[#5B6D82] dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-400">
+                          Belum ada citra stego yang dibuat. Isi passphrase
+                          (min. 8 karakter) lalu klik{" "}
+                          <strong className="text-[#0A1520] dark:text-slate-200">
+                            Jalankan Pipeline MedCrypt-Vault
+                          </strong>
+                          .
+                        </div>
+                      )}
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!encodeResult || isDownloadingStego}
+                        onClick={() => {
+                          void handleDownloadStego()
+                        }}
+                        className="h-10 w-full rounded-full border-emerald-600 bg-white text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:border-[#DDE4EE] disabled:text-slate-400 dark:border-emerald-500/60 dark:bg-[#0D1826] dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:disabled:border-slate-800 dark:disabled:text-slate-600"
+                      >
+                        {isDownloadingStego ? (
+                          <RefreshCw
+                            className="mr-2 h-3.5 w-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Download
+                            className="mr-2 h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {isDownloadingStego
+                          ? "Mengunduh PNG..."
+                          : "Unduh Stego Image (.png)"}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </TabsContent>
+
+            {/* TAB 2: EXTRACT & RESTORE */}
+            <TabsContent value="extract" className="mt-0">
+              <ExtractRestoreTab
+                stegoFile={stegoFile}
+                stegoPreviewUrl={stegoUrl}
+                onSelectStegoFile={handleSelectStegoFile}
+                initialDelta={deltaStep[0]}
+                isStegoFromEncode={isStegoFromEncode}
+                onExtractComplete={() => setAuditRefreshKey((k) => k + 1)}
+              />
+            </TabsContent>
+
+            {/* TAB 3: FORENSIC & QUALITY LAB */}
+            <TabsContent value="forensics" className="mt-0">
+              <Suspense
+                fallback={<LazySectionFallback label="Lab Forensik" />}
+              >
+                <ForensicLabTab
+                  coverFile={coverFile}
+                  coverName={cover.name}
+                  coverUrl={cover.url}
+                  stegoFile={stegoFile}
+                  stegoUrl={stegoUrl}
+                  delta={deltaStep[0]}
+                  onSelectCoverFile={handleSelectCoverFile}
+                  onSelectStegoFile={handleSelectStegoFile}
+                  onResolveCoverFile={resolveCoverFile}
+                  onCoverEntropyUpdate={setCoverEntropy}
+                  isDarkMode={isDarkMode}
+                  onForensicsComplete={() => setAuditRefreshKey((k) => k + 1)}
+                />
+              </Suspense>
+            </TabsContent>
+
+            {/* TAB 4: AUDIT LEDGER */}
+            <TabsContent value="audit" className="mt-0">
+              <Suspense fallback={<LazySectionFallback label="Audit Ledger" />}>
+                <AuditLedgerTab refreshKey={auditRefreshKey} />
+              </Suspense>
+            </TabsContent>
+          </Tabs>
+        </div>
       </main>
 
-      <footer className="mt-8 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#080E1A]">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-slate-600 sm:flex-row sm:px-6 sm:text-left dark:text-slate-400">
-          <span className="font-semibold text-slate-900 dark:text-slate-100">
-            MedCrypt-Vault{" "}
-            <span className="font-normal text-slate-500 dark:text-slate-400">
-              · Teknik Kompresi &amp; Penyamaran Data (UHAMKA)
-            </span>
-          </span>
-          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-            LZ77 + Huffman · AES-256-GCM · 2D Haar DWT
-          </span>
-        </div>
-      </footer>
+      {/* Dentora Sections 07, 10, 11, 12 — Dark Process, FAQ, Teal CTA, 4-Col Footer */}
+      <ProcessFaqFooter
+        onStartEmbed={() => scrollToWorkspace("embed")}
+        onOpenForensics={() => scrollToWorkspace("forensics")}
+        onSelectTab={scrollToWorkspace}
+      />
     </div>
   )
 }

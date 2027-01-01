@@ -113,24 +113,24 @@ export function McvtHeaderInspector({
     <Card className="clinical-card">
       <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+          <CardTitle className="flex items-center gap-2 text-sm font-bold text-[#0A1520] sm:text-base dark:text-slate-100">
             <Binary
-              className="h-4 w-4 text-slate-500 dark:text-slate-400"
+              className="h-4 w-4 text-[#5B6D82] dark:text-slate-400"
               aria-hidden="true"
             />
             <span>Struktur Header Biner MCVT (90 Byte)</span>
           </CardTitle>
           <Badge
             variant="outline"
-            className="border-teal-200 bg-teal-50 font-mono text-[10px] font-semibold text-[#0F766E] dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-[#2DD4BF]"
+            className="border-[#B8EAEA] bg-[#EBF9F9] font-mono text-[10px] font-semibold text-[#066E6E] dark:border-teal-500/35 dark:bg-[#EBF9F9]0/10 dark:text-[#0BB8B8]"
           >
             <ShieldCheck className="mr-1 h-3 w-3" aria-hidden="true" />
             AAD 74 B
           </Badge>
         </div>
-        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+        <CardDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
           Klik segmen untuk inspeksi offset byte. Total frame:{" "}
-          <span className="tabular-nums font-mono font-semibold text-slate-900 dark:text-slate-100">
+          <span className="tabular-nums font-mono font-semibold text-[#0A1520] dark:text-slate-100">
             {totalFramedBytes.toLocaleString("id-ID")} B
           </span>{" "}
           (data asli{" "}
@@ -153,14 +153,14 @@ export function McvtHeaderInspector({
                 aria-pressed={active}
                 onClick={() => setSelected(field)}
                 className={cn(
-                  "flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]",
+                  "flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]",
                   field.isTag
                     ? active
                       ? "border-rose-500 bg-rose-50 text-rose-900 dark:border-rose-400 dark:bg-rose-950/45 dark:text-rose-100"
                       : "border-rose-200 bg-rose-50/60 text-rose-800 hover:border-rose-300 dark:border-rose-500/35 dark:bg-rose-950/25 dark:text-rose-200"
                     : active
-                      ? "border-[#0D9488] bg-teal-50 text-[#0F766E] dark:border-[#14B8A6] dark:bg-teal-500/15 dark:text-[#2DD4BF]"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-[#111C2F] dark:text-slate-300 dark:hover:border-slate-700"
+                      ? "border-[#0BB8B8] bg-[#EBF9F9] text-[#066E6E] dark:border-[#0BB8B8] dark:bg-[#EBF9F9]0/15 dark:text-[#0BB8B8]"
+                      : "border-[#DDE4EE] bg-[#EEF2F7]/65 text-slate-700 hover:border-slate-300 hover:bg-[#EEF2F7] dark:border-slate-800 dark:bg-[#0A1520] dark:text-slate-300 dark:hover:border-slate-700"
                 )}
               >
                 <span className="tabular-nums font-mono text-[10px] opacity-70">
@@ -177,15 +177,15 @@ export function McvtHeaderInspector({
           })}
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-[#111C2F]">
+        <div className="rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 p-3.5 text-xs dark:border-slate-800 dark:bg-[#0A1520]">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
+              <span className="font-mono font-bold text-[#0A1520] dark:text-white">
                 {selected.label}
               </span>
               <Badge
                 variant="outline"
-                className="border-slate-300 bg-white tabular-nums font-mono text-[10px] text-slate-700 dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-200"
+                className="border-slate-300 bg-white tabular-nums font-mono text-[10px] text-slate-700 dark:border-slate-700 dark:bg-[#0D1826] dark:text-slate-200"
               >
                 Offset {selected.offset} · {selected.bytes} B
               </Badge>
@@ -193,14 +193,14 @@ export function McvtHeaderInspector({
                 variant="outline"
                 className={
                   selected.aadProtected
-                    ? "border-teal-200 bg-teal-50 text-[10px] font-semibold text-[#0F766E] dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-[#2DD4BF]"
+                    ? "border-[#B8EAEA] bg-[#EBF9F9] text-[10px] font-semibold text-[#066E6E] dark:border-teal-500/35 dark:bg-[#EBF9F9]0/10 dark:text-[#0BB8B8]"
                     : "border-rose-200 bg-rose-50 text-[10px] font-semibold text-rose-700 dark:border-rose-500/35 dark:bg-rose-950/40 dark:text-rose-300"
                 }
               >
                 {selected.aadProtected ? "Terikat GCM AAD" : "Output GCM Tag"}
               </Badge>
             </div>
-            <p className="text-slate-600 dark:text-slate-300">
+            <p className="text-[#5B6D82] dark:text-slate-300">
               {selected.description}
             </p>
             {sha256Hash && (

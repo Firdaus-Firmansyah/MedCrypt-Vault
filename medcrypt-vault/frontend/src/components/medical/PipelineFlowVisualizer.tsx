@@ -67,8 +67,8 @@ function StageIcon({
     status === "done"
       ? "text-emerald-600 dark:text-emerald-400"
       : status === "active"
-        ? "text-[#0F766E] dark:text-[#2DD4BF]"
-        : "text-slate-500 dark:text-slate-400"
+        ? "text-[#066E6E] dark:text-[#0BB8B8]"
+        : "text-[#5B6D82] dark:text-slate-400"
   )
   switch (iconKey) {
     case "ehr":
@@ -91,28 +91,28 @@ function PipelineStageNode({ data, selected }: NodeProps<PipelineNode>) {
   return (
     <div
       className={cn(
-        "w-[214px] rounded-xl border bg-white p-3.5 text-left transition-colors dark:bg-[#0D1524]",
+        "w-[214px] rounded-xl border bg-white p-3.5 text-left transition-colors dark:bg-[#0D1826]",
         isDone
           ? "border-emerald-500/60 dark:border-emerald-500/50"
           : isActive
-            ? "border-[#0D9488] dark:border-[#14B8A6]"
-            : "border-slate-200 dark:border-slate-800",
+            ? "border-[#0BB8B8] dark:border-[#0BB8B8]"
+            : "border-[#DDE4EE] dark:border-slate-800",
         selected &&
-          "shadow-md ring-2 ring-[#0D9488] ring-offset-2 dark:ring-[#14B8A6] dark:ring-offset-[#070C16]"
+          "shadow-md ring-2 ring-[#0BB8B8] ring-offset-2 dark:ring-[#0BB8B8] dark:ring-offset-[#060C14]"
       )}
     >
       {data.step !== "01" && (
         <Handle
           type="target"
           position={Position.Left}
-          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0D9488] dark:!border-[#0D1524] dark:!bg-[#14B8A6]"
+          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0BB8B8] dark:!border-[#0D1826] dark:!bg-[#0BB8B8]"
         />
       )}
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <StageIcon iconKey={data.iconKey} status={data.status} />
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5B6D82] dark:text-slate-400">
             {data.step}
           </span>
         </div>
@@ -122,15 +122,15 @@ function PipelineStageNode({ data, selected }: NodeProps<PipelineNode>) {
             isDone
               ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300"
               : isActive
-                ? "border-teal-200 bg-teal-50 text-[#0F766E] dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-[#2DD4BF]"
-                : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-300"
+                ? "border-[#B8EAEA] bg-[#EBF9F9] text-[#066E6E] dark:border-teal-500/35 dark:bg-[#EBF9F9]0/10 dark:text-[#0BB8B8]"
+                : "border-[#DDE4EE] bg-[#EEF2F7]/65 text-[#5B6D82] dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-300"
           )}
         >
           {(isActive || isDone) && (
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                isDone ? "bg-emerald-500" : "bg-[#0D9488] dark:bg-[#14B8A6]"
+                isDone ? "bg-emerald-500" : "bg-[#0BB8B8] dark:bg-[#0BB8B8]"
               )}
               aria-hidden="true"
             />
@@ -140,19 +140,19 @@ function PipelineStageNode({ data, selected }: NodeProps<PipelineNode>) {
       </div>
 
       <div className="mt-2.5 space-y-0.5">
-        <h4 className="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100">
+        <h4 className="text-xs font-bold leading-snug text-[#0A1520] dark:text-slate-100">
           {data.title}
         </h4>
-        <p className="text-[10px] leading-tight text-slate-500 dark:text-slate-400">
+        <p className="text-[10px] leading-tight text-[#5B6D82] dark:text-slate-400">
           {data.subtitle}
         </p>
       </div>
 
-      <div className="mt-2.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 dark:border-slate-800 dark:bg-[#111C2F]">
-        <p className="tabular-nums font-mono text-[11px] font-semibold text-slate-900 dark:text-slate-100">
+      <div className="mt-2.5 rounded-lg border border-[#DDE4EE]/80 bg-[#EEF2F7]/65 px-2.5 py-1.5 dark:border-slate-800 dark:bg-[#0A1520]">
+        <p className="tabular-nums font-mono text-[11px] font-semibold text-[#0A1520] dark:text-slate-100">
           {data.metric}
         </p>
-        <p className="truncate font-mono text-[10px] text-slate-500 dark:text-slate-400">
+        <p className="truncate font-mono text-[10px] text-[#5B6D82] dark:text-slate-400">
           {data.detail}
         </p>
       </div>
@@ -161,7 +161,7 @@ function PipelineStageNode({ data, selected }: NodeProps<PipelineNode>) {
         <Handle
           type="source"
           position={Position.Right}
-          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0D9488] dark:!border-[#0D1524] dark:!bg-[#14B8A6]"
+          className="!h-2.5 !w-2.5 !border-2 !border-white !bg-[#0BB8B8] dark:!border-[#0D1826] dark:!bg-[#0BB8B8]"
         />
       )}
     </div>
@@ -333,8 +333,8 @@ export function PipelineFlowVisualizer({
       ? "#059669"
       : isProcessing
         ? isDarkMode
-          ? "#14B8A6"
-          : "#0D9488"
+          ? "#0BB8B8"
+          : "#0BB8B8"
         : isDarkMode
           ? "#475569"
           : "#94A3B8"
@@ -364,9 +364,9 @@ export function PipelineFlowVisualizer({
       <CardHeader className="p-4 pb-3 sm:p-5 sm:pb-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0A1520] sm:text-base dark:text-slate-100">
               <GitBranch
-                className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                className="h-4 w-4 text-[#066E6E] dark:text-[#0BB8B8]"
                 aria-hidden="true"
               />
               <span>Diagram Alur Pipeline</span>
@@ -381,9 +381,9 @@ export function PipelineFlowVisualizer({
                     : "Standby"}
               </Badge>
             </CardTitle>
-            <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+            <CardDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
               Peta interaktif{" "}
-              <code className="font-mono text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <code className="font-mono text-[11px] font-semibold text-[#066E6E] dark:text-[#0BB8B8]">
                 @xyflow/react
               </code>{" "}
               yang terhubung ke ukuran byte, parameter Δ, dan hasil eksekusi Tab
@@ -397,7 +397,7 @@ export function PipelineFlowVisualizer({
             size="sm"
             aria-expanded={isOpen}
             onClick={() => setIsOpen((prev) => !prev)}
-            className="h-8 rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-200 dark:hover:bg-slate-800"
+            className="h-8 rounded-lg border-[#DDE4EE] bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-[#EEF2F7]/65 dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {isOpen ? (
               <>
@@ -416,7 +416,7 @@ export function PipelineFlowVisualizer({
 
       {isOpen && (
         <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0">
-          <div className="h-[340px] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:h-[360px] dark:border-slate-800 dark:bg-[#070C16]">
+          <div className="h-[340px] w-full overflow-hidden rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 sm:h-[360px] dark:border-slate-800 dark:bg-[#060C14]">
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -444,7 +444,7 @@ export function PipelineFlowVisualizer({
                   const status =
                     (node.data as PipelineNodeData)?.status ?? "idle"
                   if (status === "done") return "#059669"
-                  if (status === "active") return "#0D9488"
+                  if (status === "active") return "#0BB8B8"
                   return isDarkMode ? "#475569" : "#94A3B8"
                 }}
                 maskColor={
@@ -455,10 +455,10 @@ export function PipelineFlowVisualizer({
               />
               <Panel
                 position="top-left"
-                className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-medium text-slate-600 dark:border-slate-800 dark:bg-[#0D1524] dark:text-slate-300"
+                className="flex items-center gap-1.5 rounded-lg border border-[#DDE4EE] bg-white px-2.5 py-1 text-[10px] font-medium text-[#5B6D82] dark:border-slate-800 dark:bg-[#0D1826] dark:text-slate-300"
               >
                 <Activity
-                  className="h-3 w-3 text-[#0F766E] dark:text-[#2DD4BF]"
+                  className="h-3 w-3 text-[#066E6E] dark:text-[#0BB8B8]"
                   aria-hidden="true"
                 />
                 Scroll untuk zoom · Drag untuk geser · Klik node untuk inspeksi

@@ -58,17 +58,17 @@ function DwtQuadrantOverlay() {
           LL (Untouched)
         </span>
       </div>
-      <div className="flex items-start justify-end border-b border-teal-400/75 bg-teal-500/10 p-1.5">
+      <div className="flex items-start justify-end border-b border-teal-400/75 bg-[#EBF9F9]0/10 p-1.5">
         <span className="rounded bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-teal-300 ring-1 ring-teal-400/40">
           HL
         </span>
       </div>
-      <div className="flex items-end justify-start border-r border-teal-400/75 bg-teal-500/10 p-1.5">
+      <div className="flex items-end justify-start border-r border-teal-400/75 bg-[#EBF9F9]0/10 p-1.5">
         <span className="rounded bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-teal-300 ring-1 ring-teal-400/40">
           LH
         </span>
       </div>
-      <div className="flex items-end justify-end bg-slate-500/15 p-1.5">
+      <div className="flex items-end justify-end bg-[#EEF2F7]/650/15 p-1.5">
         <span className="rounded bg-slate-950/90 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-slate-200 ring-1 ring-slate-400/40">
           HH
         </span>
@@ -113,18 +113,18 @@ export function CoverImageCard({
     <Card className="clinical-card">
       <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-slate-900 sm:text-base dark:text-slate-100">
-            <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+          <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-[#0A1520] sm:text-base dark:text-slate-100">
+            <span className="font-mono text-xs font-semibold text-[#066E6E] dark:text-[#0BB8B8]">
               01
             </span>
             <Layers
-              className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
+              className="h-4 w-4 shrink-0 text-[#5B6D82] dark:text-slate-400"
               aria-hidden="true"
             />
             <span>Citra Radiologi Pembawa (Cover Image)</span>
           </CardTitle>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-300">
+            <span className="inline-flex items-center rounded-md border border-[#DDE4EE] bg-[#EEF2F7]/65 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#5B6D82] dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-300">
               {cover.isDefault ? "Sampel Bawaan" : "Citra Kustom"}
             </span>
             {!cover.isDefault && (
@@ -133,7 +133,7 @@ export function CoverImageCard({
                 variant="ghost"
                 size="sm"
                 onClick={onResetDefault}
-                className="h-7 rounded-lg px-2 text-[11px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                className="h-7 rounded-lg px-2 text-[11px] text-[#5B6D82] hover:bg-[#EEF2F7] hover:text-[#0A1520] dark:text-slate-300 dark:hover:bg-slate-800"
               >
                 <RotateCcw className="mr-1 h-3 w-3" aria-hidden="true" />
                 Reset
@@ -141,7 +141,7 @@ export function CoverImageCard({
             )}
           </div>
         </div>
-        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+        <CardDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
           Seret atau pilih citra rontgen dada / MRI (maks. 15 MB) sebagai media
           steganografi 2D-DWT.
         </CardDescription>
@@ -163,7 +163,7 @@ export function CoverImageCard({
             }}
             className={cn(
               "group relative min-h-[240px] w-full overflow-hidden rounded-lg bg-[#020617] p-2 ring-1 ring-slate-900/10 transition-all duration-200 md:col-span-5 md:h-full",
-              isDragging && "ring-2 ring-[#0D9488]"
+              isDragging && "ring-2 ring-[#0BB8B8]"
             )}
           >
             <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-md bg-[#020617]">
@@ -197,9 +197,9 @@ export function CoverImageCard({
                   aria-pressed={highContrast}
                   title="Kontras Tinggi"
                   className={cn(
-                    "rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]",
+                    "rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]",
                     highContrast
-                      ? "bg-[#0D9488] text-white"
+                      ? "bg-[#0BB8B8] text-white"
                       : "text-slate-200 hover:bg-white/15 hover:text-white"
                   )}
                 >
@@ -212,9 +212,9 @@ export function CoverImageCard({
                   aria-pressed={showDwtGrid}
                   title="Overlay 2D-DWT (LL/LH/HL/HH)"
                   className={cn(
-                    "rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]",
+                    "rounded-md p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]",
                     showDwtGrid
-                      ? "bg-[#0D9488] text-white"
+                      ? "bg-[#0BB8B8] text-white"
                       : "text-slate-200 hover:bg-white/15 hover:text-white"
                   )}
                 >
@@ -225,7 +225,7 @@ export function CoverImageCard({
                   onClick={() => setZoomOpen(true)}
                   aria-label="Perbesar pratinjau citra"
                   title="Perbesar Citra (Zoom)"
-                  className="rounded-md p-1.5 text-slate-200 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]"
+                  className="rounded-md p-1.5 text-slate-200 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
                 >
                   <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -253,36 +253,36 @@ export function CoverImageCard({
           {/* Disciplined Monochrome Slate Metric Tiles + Upload Dropzone */}
           <div className="flex flex-col justify-between gap-3 md:col-span-7">
             <div className="grid flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#111C2F]">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col justify-center rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 p-3.5 dark:border-slate-800 dark:bg-[#0A1520]">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5B6D82] dark:text-slate-400">
                   Dimensi &amp; Resolusi
                 </span>
-                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-[#0A1520] dark:text-slate-100">
                   {cover.width > 0 && cover.height > 0
                     ? `${cover.width} × ${cover.height} px`
                     : "Dibaca backend"}
                 </span>
               </div>
-              <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#111C2F]">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col justify-center rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 p-3.5 dark:border-slate-800 dark:bg-[#0A1520]">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5B6D82] dark:text-slate-400">
                   Entropi Citra (Cover)
                 </span>
-                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-[#0A1520] dark:text-slate-100">
                   {coverEntropy !== null
                     ? `${coverEntropy.toFixed(4)} bit/px`
                     : "Belum diaudit"}
                 </span>
               </div>
-              <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#111C2F]">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col justify-center rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 p-3.5 dark:border-slate-800 dark:bg-[#0A1520]">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#5B6D82] dark:text-slate-400">
                   Kapasitas Sub-band LH+HL
                 </span>
-                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                <span className="tabular-nums mt-1 font-mono text-base font-semibold tracking-tight text-[#0A1520] dark:text-slate-100">
                   {cover.width > 0 && cover.height > 0
                     ? formatBytes(capacityBytes)
                     : "Dihitung backend"}
                 </span>
-                <span className="tabular-nums mt-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums mt-0.5 font-mono text-[10px] text-[#5B6D82] dark:text-slate-400">
                   {cover.width > 0 && cover.height > 0
                     ? `${capacityBits.toLocaleString("id-ID")} bit (header 90 B)`
                     : "TIFF divalidasi backend"}
@@ -316,27 +316,27 @@ export function CoverImageCard({
                 validateAndEmit(e.dataTransfer.files[0])
               }}
               className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]",
+                "flex w-full items-center justify-between gap-3 rounded-lg border border-dashed px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]",
                 isDragging
-                  ? "border-[#0D9488] bg-teal-50 dark:bg-teal-950/30"
-                  : "border-slate-300 bg-slate-50 hover:border-[#0D9488] hover:bg-teal-50/40 dark:border-slate-700 dark:bg-[#111C2F] dark:hover:border-[#14B8A6] dark:hover:bg-teal-950/20"
+                  ? "border-[#0BB8B8] bg-[#EBF9F9] dark:bg-teal-950/30"
+                  : "border-slate-300 bg-[#EEF2F7]/65 hover:border-[#0BB8B8] hover:bg-[#EBF9F9]/70 dark:border-slate-700 dark:bg-[#0A1520] dark:hover:border-[#0BB8B8] dark:hover:bg-teal-950/20"
               )}
             >
               <div className="flex items-center gap-3">
                 <Upload
-                  className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]"
+                  className="h-4 w-4 shrink-0 text-[#066E6E] dark:text-[#0BB8B8]"
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-semibold text-[#0A1520] dark:text-slate-100">
                     Pilih atau seret citra medis
                   </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-[#5B6D82] dark:text-slate-400">
                     PNG lossless, TIFF, atau BMP (maks. 15 MB)
                   </p>
                 </div>
               </div>
-              <span className="hidden shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-200">
+              <span className="hidden shrink-0 rounded-md border border-[#DDE4EE] bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 sm:inline-flex dark:border-slate-700 dark:bg-[#0D1826] dark:text-slate-200">
                 Browse
               </span>
             </button>
@@ -349,9 +349,9 @@ export function CoverImageCard({
         <DialogContent className="max-w-xl rounded-xl border-slate-800 bg-[#020617] text-slate-100 shadow-xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-white">
-              <Maximize2 className="h-4 w-4 text-[#2DD4BF]" aria-hidden="true" />
+              <Maximize2 className="h-4 w-4 text-[#0BB8B8]" aria-hidden="true" />
               Inspeksi Radiologi —{" "}
-              <span className="font-mono text-[#2DD4BF]">{cover.name}</span>
+              <span className="font-mono text-[#0BB8B8]">{cover.name}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-300">
               Resolusi {cover.width} × {cover.height} px · Kapasitas LH+HL:{" "}
@@ -380,7 +380,7 @@ export function CoverImageCard({
               className={cn(
                 "rounded-lg border-white/15 text-xs",
                 highContrast
-                  ? "bg-[#0D9488] text-white hover:bg-[#0F766E]"
+                  ? "bg-[#0BB8B8] text-white hover:bg-[#066E6E]"
                   : "bg-slate-900 text-slate-200 hover:bg-slate-800"
               )}
             >
@@ -395,7 +395,7 @@ export function CoverImageCard({
               className={cn(
                 "rounded-lg border-white/15 text-xs",
                 showDwtGrid
-                  ? "bg-[#0D9488] text-white hover:bg-[#0F766E]"
+                  ? "bg-[#0BB8B8] text-white hover:bg-[#066E6E]"
                   : "bg-slate-900 text-slate-200 hover:bg-slate-800"
               )}
             >

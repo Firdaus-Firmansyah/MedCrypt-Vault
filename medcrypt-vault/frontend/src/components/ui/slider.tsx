@@ -33,14 +33,14 @@ const Slider = React.forwardRef<
       >
         <SliderPrimitive.Range
           className={cn(
-            "absolute h-full rounded-full bg-[#0D9488] dark:bg-[#14B8A6]",
+            "absolute h-full rounded-full bg-[#0BB8B8] dark:bg-[#0BB8B8]",
             rangeClassName
           )}
         />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         className={cn(
-          "flex h-5 w-5 items-center justify-center rounded-full border-[2.5px] border-[#0D9488] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.22)] transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0D9488]/25 disabled:pointer-events-none disabled:opacity-50",
+          "flex h-5 w-5 items-center justify-center rounded-full border-[2.5px] border-[#0BB8B8] bg-white shadow-[0_2px_8px_rgba(15,23,42,0.22)] transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0BB8B8]/25 disabled:pointer-events-none disabled:opacity-50",
           thumbClassName
         )}
       />

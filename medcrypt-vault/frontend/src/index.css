@@ -7,69 +7,65 @@
     --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    --accent-teal: #0f766e;
-    --accent-teal-focus: #0d9488;
-    --surface-hero: #080e1a;
-    --surface-canvas: #f8fafc;
-    --surface-card: #ffffff;
-    --surface-well: #f1f5f9;
-    --border-subtle: #e2e8f0;
+    /* Exact Dentora Design System Tokens */
+    --background-dark: #060c14;
+    --surface-dark: #0a1520;
+    --surface-light: #eef2f7;
+    --dentora-teal: #0bb8b8;
+    --dentora-teal-aa: #088080;
+    --dentora-teal-text: #077e7e;
+    --dentora-teal-pale: #ebf9f9;
+    --dentora-border: #dde4ee;
+    --dentora-muted: #5b6d82;
 
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 213 25% 96%;
+    --foreground: 210 52% 8%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 210 52% 8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 175 77% 26%;
+    --popover-foreground: 210 52% 8%;
+    --primary: 180 88% 27%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 215 25% 27%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 36%;
-    --accent: 174 52% 94%;
-    --accent-foreground: 175 77% 22%;
+    --secondary: 213 25% 96%;
+    --secondary-foreground: 210 38% 15%;
+    --muted: 213 25% 96%;
+    --muted-foreground: 212 18% 43%;
+    --accent: 180 70% 95%;
+    --accent-foreground: 180 89% 26%;
     --destructive: 347 77% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 89%;
-    --input: 214 27% 84%;
-    --ring: 175 84% 32%;
-    --radius: 0.75rem;
+    --border: 214 31% 90%;
+    --input: 214 31% 86%;
+    --ring: 180 91% 39%;
+    --radius: 1rem;
   }
 
   .dark {
-    --accent-teal: #14b8a6;
-    --accent-teal-focus: #2dd4bf;
-    --surface-hero: #080e1a;
-    --surface-canvas: #070c16;
-    --surface-card: #0d1524;
-    --surface-well: #111c2f;
-    --border-subtle: #1e293b;
-
-    --background: 220 53% 6%;
-    --foreground: 210 40% 96%;
-    --card: 219 47% 10%;
-    --card-foreground: 210 40% 96%;
-    --popover: 219 47% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 173 80% 40%;
-    --primary-foreground: 222 47% 6%;
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 94%;
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 66%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 171 77% 64%;
+    --background: 214 54% 5%;
+    --foreground: 0 0% 98%;
+    --card: 212 49% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 212 49% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 180 91% 39%;
+    --primary-foreground: 214 54% 5%;
+    --secondary: 210 38% 12%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 210 38% 12%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 210 38% 14%;
+    --accent-foreground: 180 91% 45%;
     --destructive: 349 89% 60%;
-    --destructive-foreground: 222 47% 6%;
-    --border: 217 33% 18%;
-    --input: 217 33% 21%;
-    --ring: 173 80% 40%;
+    --destructive-foreground: 214 54% 5%;
+    --border: 212 30% 18%;
+    --input: 212 30% 21%;
+    --ring: 180 91% 39%;
   }
 }
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 html.dark {
@@ -79,15 +75,15 @@ html.dark {
 body {
   @apply text-foreground antialiased;
   font-family: var(--font-sans);
-  background-color: var(--surface-canvas);
-  color: #0f172a;
+  background-color: #ffffff;
+  color: #0a1520;
   transition: background-color 200ms ease-out, color 200ms ease-out;
   overflow-x: hidden;
 }
 
 html.dark body {
-  background-color: var(--surface-canvas);
-  color: #f1f5f9;
+  background-color: #060c14;
+  color: #f8fafc;
 }
 
 .font-mono {
@@ -98,38 +94,78 @@ html.dark body {
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes dentoraFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dentora-up {
+  animation: dentoraFadeUp 0.55s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dentora-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 @layer utilities {
   .clinical-card {
     background-color: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
+    border: 1px solid #dde4ee;
+    border-radius: 1rem;
     box-shadow: none;
-    transition: background-color 200ms ease-out, border-color 200ms ease-out;
+    transition: background-color 200ms ease-out, border-color 200ms ease-out, box-shadow 220ms ease-out;
   }
 
   html.dark .clinical-card {
-    background-color: #0d1524;
+    background-color: #0d1826;
     border: 1px solid #1e293b;
     box-shadow: none;
   }
 
-  /* Restrained dark atmospheric radiology canvas (zero purple/indigo glow) */
-  .hero-radiology-surface {
-    background-color: #080e1a;
-    background-image:
-      radial-gradient(ellipse 68% 60% at 76% 42%, rgba(20, 184, 166, 0.11), transparent 68%),
-      linear-gradient(180deg, #080e1a 0%, #0c1524 100%);
+  /* Exact Dentora 2-layer directional fade overlay over hero photography */
+  .dentora-hero-overlay {
+    background:
+      linear-gradient(to top, #060c14 0%, transparent 22%),
+      linear-gradient(
+        to right,
+        rgba(6, 12, 20, 0.95) 0%,
+        rgba(6, 12, 20, 0.84) 40%,
+        rgba(6, 12, 20, 0.48) 68%,
+        rgba(6, 12, 20, 0.16) 100%
+      );
+  }
+
+  .dentora-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .dentora-container {
+      padding-left: 60px;
+      padding-right: 60px;
+    }
   }
 }
 
-/* Fallback surface harmonization for Radiology Dark Mode */
+/* Dark mode harmonization fallback */
 html.dark .bg-white:not([role="switch"]) {
-  background-color: #0d1524;
-}
-
-html.dark .border-slate-200,
-html.dark .border-slate-300 {
-  border-color: #1e293b;
+  background-color: #0d1826;
 }
 
 /* Clean custom scrollbars */
@@ -138,10 +174,10 @@ html.dark .border-slate-300 {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #eef2f7;
 }
 html.dark ::-webkit-scrollbar-track {
-  background: #070c16;
+  background: #060c14;
 }
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
@@ -151,5 +187,5 @@ html.dark ::-webkit-scrollbar-thumb {
   background: #1e293b;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0d9488;
+  background: #0bb8b8;
 }

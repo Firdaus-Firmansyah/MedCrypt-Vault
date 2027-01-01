@@ -70,11 +70,11 @@ interface FetchState {
 function getOperationBadgeClass(op: AuditOperationType): string {
   switch (op) {
     case "ENCODE":
-      return "border-teal-200 bg-teal-50 text-[#0F766E] dark:border-teal-500/35 dark:bg-teal-500/10 dark:text-[#2DD4BF]"
+      return "border-[#B8EAEA] bg-[#EBF9F9] text-[#066E6E] dark:border-teal-500/35 dark:bg-[#EBF9F9]0/10 dark:text-[#0BB8B8]"
     case "DECODE":
-      return "border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+      return "border-slate-300 bg-[#EEF2F7] text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
     case "FORENSICS":
-      return "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-300"
+      return "border-[#DDE4EE] bg-white text-slate-700 dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-300"
   }
 }
 
@@ -140,9 +140,9 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
       <CardHeader className="p-5 pb-4 sm:p-6 sm:pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0A1520] sm:text-base dark:text-slate-100">
               <Database
-                className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                className="h-4 w-4 text-[#066E6E] dark:text-[#0BB8B8]"
                 aria-hidden="true"
               />
               <span>Audit Ledger (Zero-Plaintext)</span>
@@ -151,9 +151,9 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                 Verified
               </Badge>
             </CardTitle>
-            <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+            <CardDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
               Riwayat metadata forensik SQLite WAL dari{" "}
-              <code className="font-mono font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <code className="font-mono font-semibold text-[#066E6E] dark:text-[#0BB8B8]">
                 GET /api/v1/audit/logs
               </code>
               . Tanpa plaintext rekam medis pasien maupun passphrase dokter.
@@ -166,7 +166,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
             size="sm"
             disabled={isLoading}
             onClick={() => setManualTick((t) => t + 1)}
-            className="h-9 rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-200"
+            className="h-9 rounded-lg border-[#DDE4EE] bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-[#EEF2F7]/65 dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-200"
           >
             <RefreshCw
               className={cn("mr-1.5 h-3.5 w-3.5", isLoading && "animate-spin")}
@@ -176,8 +176,8 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
           </Button>
         </div>
 
-        <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-[#111C2F] dark:text-slate-300">
-          <strong className="text-slate-900 dark:text-slate-100">
+        <div className="mt-2 rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#5B6D82] dark:border-slate-800 dark:bg-[#0A1520] dark:text-slate-300">
+          <strong className="text-[#0A1520] dark:text-slate-100">
             Catatan Integritas:
           </strong>{" "}
           Kolom <code className="font-mono font-semibold">payload_sha256</code>{" "}
@@ -193,9 +193,9 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
         </div>
 
         {/* Unified Slate + Clinical Teal Filters */}
-        <div className="mt-3 flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-[#111C2F]">
+        <div className="mt-3 flex flex-col gap-3 rounded-lg border border-[#DDE4EE] bg-[#EEF2F7]/65 p-3 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800 dark:bg-[#0A1520]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            <span className="mr-1 text-[11px] font-semibold text-[#5B6D82] dark:text-slate-300">
               Operasi:
             </span>
             {OPERATION_OPTIONS.map((opt) => {
@@ -212,8 +212,8 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                   className={cn(
                     "rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                     active
-                      ? "border-[#0F766E] bg-[#0F766E] text-white dark:border-[#14B8A6] dark:bg-[#14B8A6] dark:text-slate-950"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-[#0D9488] dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-300"
+                      ? "border-[#088080] bg-[#088080] text-white dark:border-[#0BB8B8] dark:bg-[#0BB8B8] dark:text-[#060C14]"
+                      : "border-[#DDE4EE] bg-white text-slate-700 hover:border-[#0BB8B8] dark:border-slate-700 dark:bg-[#0D1826] dark:text-slate-300"
                   )}
                 >
                   {opt.label}
@@ -223,7 +223,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            <span className="mr-1 text-[11px] font-semibold text-[#5B6D82] dark:text-slate-300">
               Status:
             </span>
             {STATUS_OPTIONS.map((opt) => {
@@ -240,8 +240,8 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                   className={cn(
                     "rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                     active
-                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-950"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-300"
+                      ? "border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-[#EEF2F7] dark:text-slate-950"
+                      : "border-[#DDE4EE] bg-white text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-[#0D1826] dark:text-slate-300"
                   )}
                 >
                   {opt.label}
@@ -280,9 +280,9 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
         )}
 
         {isLoading && !data && (
-          <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-10 text-xs text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-400">
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-[#EEF2F7]/65 p-10 text-xs text-[#5B6D82] dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-400">
             <RefreshCw
-              className="h-4 w-4 animate-spin text-[#0D9488] dark:text-[#2DD4BF]"
+              className="h-4 w-4 animate-spin text-[#0BB8B8] dark:text-[#0BB8B8]"
               aria-hidden="true"
             />
             Memuat riwayat audit dari SQLite WAL...
@@ -290,17 +290,17 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
         )}
 
         {!isLoading && !error && items.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-400">
+          <div className="rounded-lg border border-dashed border-slate-300 bg-[#EEF2F7]/65 p-10 text-center text-xs text-[#5B6D82] dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-400">
             Belum ada catatan audit yang cocok dengan filter aktif. Jalankan{" "}
-            <strong className="text-slate-900 dark:text-slate-200">
+            <strong className="text-[#0A1520] dark:text-slate-200">
               Encode
             </strong>
             ,{" "}
-            <strong className="text-slate-900 dark:text-slate-200">
+            <strong className="text-[#0A1520] dark:text-slate-200">
               Extract
             </strong>
             , atau{" "}
-            <strong className="text-slate-900 dark:text-slate-200">
+            <strong className="text-[#0A1520] dark:text-slate-200">
               Audit Forensik
             </strong>{" "}
             agar transaksi tercatat otomatis.
@@ -308,38 +308,38 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
         )}
 
         {items.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+          <div className="overflow-x-auto rounded-lg border border-[#DDE4EE] dark:border-slate-800">
             <Table>
-              <TableHeader className="bg-slate-50 dark:bg-[#111C2F]">
-                <TableRow className="border-slate-200 hover:bg-transparent dark:border-slate-800">
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <TableHeader className="bg-[#EEF2F7]/65 dark:bg-[#0A1520]">
+                <TableRow className="border-[#DDE4EE] hover:bg-transparent dark:border-slate-800">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     #ID
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Waktu (UTC)
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Operasi
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Status
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Citra &amp; Dimensi
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Kompresi
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     PSNR / SSIM
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     χ² (p)
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     SHA-256
                   </TableHead>
-                  <TableHead className="whitespace-nowrap text-right text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <TableHead className="whitespace-nowrap text-right text-xs font-semibold text-[#5B6D82] dark:text-slate-300">
                     Durasi
                   </TableHead>
                 </TableRow>
@@ -348,12 +348,12 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                 {items.map((row) => (
                   <TableRow
                     key={row.id}
-                    className="border-slate-200 hover:bg-slate-50/70 dark:border-slate-800 dark:hover:bg-slate-800/40"
+                    className="border-[#DDE4EE] hover:bg-[#EEF2F7]/65/70 dark:border-slate-800 dark:hover:bg-slate-800/40"
                   >
-                    <TableCell className="tabular-nums font-mono font-semibold text-slate-900 dark:text-slate-100">
+                    <TableCell className="tabular-nums font-mono font-semibold text-[#0A1520] dark:text-slate-100">
                       #{row.id}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-[#5B6D82] dark:text-slate-300">
                       {row.timestamp}
                     </TableCell>
                     <TableCell>
@@ -379,16 +379,16 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       <span
-                        className="block max-w-[160px] truncate font-mono text-[11px] font-medium text-slate-900 dark:text-slate-100"
+                        className="block max-w-[160px] truncate font-mono text-[11px] font-medium text-[#0A1520] dark:text-slate-100"
                         title={row.image_filename}
                       >
                         {row.image_filename}
                       </span>
-                      <span className="tabular-nums font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                      <span className="tabular-nums font-mono text-[10px] text-[#5B6D82] dark:text-slate-400">
                         {row.image_width}×{row.image_height} px
                       </span>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-[#5B6D82] dark:text-slate-300">
                       {row.raw_payload_bytes !== null &&
                       row.compressed_payload_bytes !== null ? (
                         <>
@@ -397,7 +397,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                             {row.compressed_payload_bytes}B
                           </span>
                           {row.compression_ratio !== null && (
-                            <span className="block text-[10px] text-[#0F766E] dark:text-[#2DD4BF]">
+                            <span className="block text-[10px] text-[#066E6E] dark:text-[#0BB8B8]">
                               {row.compression_ratio.toFixed(2)}:1
                             </span>
                           )}
@@ -406,7 +406,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                         "-"
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <TableCell className="whitespace-nowrap tabular-nums font-mono text-[11px] text-[#5B6D82] dark:text-slate-300">
                       {row.psnr_db !== null || row.ssim_score !== null ? (
                         <>
                           <span className="font-semibold text-emerald-700 dark:text-emerald-300">
@@ -422,14 +422,14 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
                         "-"
                       )}
                     </TableCell>
-                    <TableCell className="tabular-nums font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                    <TableCell className="tabular-nums font-mono text-[11px] text-[#5B6D82] dark:text-slate-300">
                       {row.chi_square_p_val !== null
                         ? row.chi_square_p_val.toFixed(4)
                         : "-"}
                     </TableCell>
                     <TableCell>
                       <code
-                        className="font-mono text-[10px] text-[#0F766E] dark:text-[#2DD4BF]"
+                        className="font-mono text-[10px] text-[#066E6E] dark:text-[#0BB8B8]"
                         title={row.payload_sha256}
                       >
                         {row.payload_sha256.slice(0, 12)}…
@@ -447,7 +447,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
 
         {/* Pagination Bar */}
         <div className="flex flex-col items-center justify-between gap-3 pt-1 text-xs sm:flex-row">
-          <span className="tabular-nums text-slate-600 dark:text-slate-400">
+          <span className="tabular-nums text-[#5B6D82] dark:text-slate-400">
             Menampilkan <strong>{rangeStart}</strong>–<strong>{rangeEnd}</strong>{" "}
             dari <strong>{total}</strong> entri audit
           </span>
@@ -458,7 +458,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
               size="sm"
               disabled={!hasPrev || isLoading}
               onClick={() => setOffset((prev) => Math.max(0, prev - PAGE_SIZE))}
-              className="h-8 rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-200"
+              className="h-8 rounded-lg border-[#DDE4EE] bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-200"
             >
               <ChevronLeft className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
               Sebelumnya
@@ -469,7 +469,7 @@ export function AuditLedgerTab({ refreshKey }: AuditLedgerTabProps) {
               size="sm"
               disabled={!hasNext || isLoading}
               onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
-              className="h-8 rounded-lg border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-200"
+              className="h-8 rounded-lg border-[#DDE4EE] bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-[#0A1520] dark:text-slate-200"
             >
               Berikutnya
               <ChevronRight className="ml-1 h-3.5 w-3.5" aria-hidden="true" />

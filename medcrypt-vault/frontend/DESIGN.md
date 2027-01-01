@@ -1,79 +1,49 @@
 # MedCrypt-Vault Frontend Design Direction (`DESIGN.md`)
 
-> **Status:** Active design direction (`antislop active: during`)  
-> **Reference Inspiration:** Modern Clinical Trust & Radiology Precision (inspired by `https://websiteprompts.ai/prompts/dentist#preview`)  
-> **Scope:** `medcrypt-vault/frontend/` (Tabs 1–4, Header, Hero, Pipeline Visualizer, Dialogs)
+> **Reference:** Exact visual system adapted from `https://websiteprompts.ai/prompts/dentist#preview` (**DENTORA**)  
+> **Scope:** `medcrypt-vault/frontend/` (full-bleed alternating section rhythm + live PACS Workstation Tabs 1–4)
 
 ---
 
-## 1. Brand & Aesthetic Direction
+## 1. Alternating Section Cadence (Dentora Rhythm)
 
-MedCrypt-Vault is a **medical PACS security workstation** — calm, precise, high-trust, and legible under both daylight review and radiology dark-room viewing.
+1. **Navbar (`HeaderBar`):** Fixed transparent over hero → transitions to frosted dark navy (`#060C14/90`) on scroll.
+2. **Hero (`HeroSection`):** Full-bleed dark radiology photograph (`hero-radiology.jpg`) with directional dark navy fade + bottom fade, teal accent last headline line, pill CTAs, translucent tag pills.
+3. **Interactive 4-Step Progress Bar (`HeroSection`):** Pure white (`#FFFFFF`) bar directly below hero with `border-b-2 border-[#0BB8B8]` active step linked to Tabs 1–4.
+4. **About / Animated Stats (`AboutStatsSection`):** Pure white (`#FFFFFF`) editorial statement with teal highlight, `IntersectionObserver` animated counters (`62.2 dB`, `0.999`, `0.00%`), and rounded clinic PACS photo (`clinic-pacs.jpg`).
+5. **Live PACS Workstation (`#workspace`):** Cool off-white (`#EEF2F7`), collapsible `@xyflow/react` pipeline diagram, pill tab switcher, and all 4 live tabs (`Enkripsi & Sisipkan`, `Ekstrak & Pulihkan`, `Lab Forensik`, `Audit Ledger`).
+6. **How It Works / 4-Step Process (`#cara-kerja`):** Deep dark navy (`#0A1520`) 4-column translucent cards with oversized watermark numerals (`01`–`04`) and teal circle badges.
+7. **FAQ (`#faq`):** Cool off-white (`#EEF2F7`) centered `max-w-3xl` accordion with smooth chevron rotation.
+8. **Final CTA:** Solid accessible teal band (`#088080`) with white pill primary button and ghost secondary button.
+9. **Footer:** Deep dark navy (`#0A1520`) 4-column layout with bottom divider.
 
-- **Hero Mood:** Full-bleed **Dark Atmospheric Clinical Hero** (`#080E1A` → `#0C1524`) with clean typography, a crisp framed Chest X-Ray showcase, restrained telemetry badges, and a pill primary CTA. Zero purple/indigo glow, zero buzzword eyebrows.
-- **Workstation Surfaces:** Calm, border-first architectural cards with generous breathing room and sharp typographic hierarchy (`01`–`04` monospace step numerals instead of repetitive tinted icon boxes or colored top-border stripes).
-- **Theme Support:** Full **Light Mode** (default clinical review) and **Radiology Dark Mode** toggle — every token below has a WCAG AA paired variant.
-
----
-
-## 2. Color Tokens (Strictly 1 Primary Accent + Neutrals + Semantic States)
-
-| Role | Light Mode | Dark Mode | Contrast Note |
-| :--- | :--- | :--- | :--- |
-| **Primary Accent (Clinical Teal)** | `#0F766E` (CTA fill & text) / `#0D9488` (focus & bar) | `#14B8A6` (CTA fill, `#020617` ink) / `#2DD4BF` (text) | `#0F766E` on `#FFFFFF` ≥ 5.4:1; `#2DD4BF` on `#0D1524` ≥ 8.8:1 |
-| **Primary Hover** | `#115E59` | `#0D9488` | Crisp hover shift without gradient |
-| **Hero Surface (Fixed Dark)** | `#080E1A` → `#0C1524` | `#080E1A` → `#0C1524` | Subtle monochrome radiology vignette only |
-| **Workstation Canvas** | `#F8FAFC` | `#070C16` | Quiet neutral backdrop |
-| **Card Surface** | `#FFFFFF` | `#0D1524` | Flat architectural plane |
-| **Recessed Surface / Wells** | `#F1F5F9` | `#111C2F` | Metric tiles, code blocks, table headers |
-| **Hairline Border** | `#E2E8F0` (default) / `#CBD5E1` (strong) | `#1E293B` (default) / `#334155` (strong) | Structure comes from borders, not heavy shadows |
-| **Primary Ink** | `#0F172A` | `#F1F5F9` | Headings & primary values |
-| **Secondary Ink** | `#475569` | `#94A3B8` | Descriptions, metadata, labels |
-| **Semantic Verified / Pass** | Emerald `#059669` / `#ECFDF5` | `#34D399` / `rgba(16,185,129,0.12)` | Reserved strictly for `LL Untouched`, `VERIFIED`, `LOLOS`, `SUCCESS` |
-| **Semantic Warning** | Amber `#D97706` / `#FFFBEB` | `#FBBF24` / `rgba(245,158,11,0.12)` | Capacity warning / offline preview |
-| **Semantic Error / Tamper** | Rose `#E11D48` / `#FFF1F2` | `#FB7185` / `rgba(244,63,94,0.12)` | `AUTH_FAILED`, `INVALID_TAG`, GCM Tag field |
-
-**Explicitly Forbidden (`R-01`, `R-29`):**
-- No indigo (`#4F46E5`), purple, violet, or competing bright blue (`#2563EB`) primary accents.
-- No multi-stop CTA gradients (`teal → sky`, `indigo → teal`).
-- No rainbow pastel metric grids or 8-color header field boxes.
-- No decorative `border-t-[3px]` colored stripes on cards.
+*(Radiology Dark Mode cleanly adapts White & Cool Off-White workstation sections to `#060C14` / `#0A1520` / `#0D1826`.)*
 
 ---
 
-## 3. Typography
+## 2. Exact Color Tokens
 
-- **UI & Display:** `Plus Jakarta Sans` (400, 500, 600, 700, 800)
-- **Technical / Data / Telemetry:** `JetBrains Mono` (400, 500, 600) with `tabular-nums` for all byte sizes, dimensions, PSNR, SSIM, BER, Chi-Square values, SHA-256 hashes, timestamps, and step indices (`01`–`04`).
-- **Line Height & Measure:** Hero headline tight (`leading-[1.1] tracking-[-0.03em]`), body copy relaxed (`leading-relaxed`, max measure `~62ch`).
+| Role | Hex | Usage |
+| :--- | :--- | :--- |
+| Deep Dark Navy | `#060C14` | Hero background, Dark Mode page canvas |
+| Surface Dark | `#0A1520` | Process section, Footer, secondary dark pill |
+| Surface Light | `#EEF2F7` | Workstation & FAQ light canvas |
+| Pure White | `#FFFFFF` | Progress bar, About/Stats, Cards |
+| Dentora Teal (Dark) | `#0BB8B8` | Primary CTA on dark (`#060C14` text, 8.00:1), active underline, dark-mode accent |
+| Accessible Teal (Light text) | `#077E7E` | Overlines, links, small teal labels on white/`#EEF2F7` (WCAG AA) |
+| Accessible Teal (Light fill) | `#088080` | Solid teal Final CTA band & primary pill on light (`#FFFFFF` text) |
+| Pale Teal Tint | `#EBF9F9` | Chips, subtle active callouts |
+| Light Border | `#DDE4EE` | Hairline borders on white/`#EEF2F7` |
+| Muted Text | `#5B6D82` | Light-mode secondary ink (`#94A3B8` on dark) |
+| Semantic States | Emerald `#059669` · Amber `#D97706` · Rose `#E11D48` | Verified/pass, warning, fail-closed/GCM Auth Tag only |
 
----
-
-## 4. Radii, Elevation & Component Discipline (`R-10`, `R-11`, `R-12`)
-
-- **Border Radii:**
-  - Hero showcase container: `rounded-2xl`
-  - Cards & dialogs: `rounded-xl`
-  - Inputs, table wrappers, metric wells, secondary buttons: `rounded-lg`
-  - Primary pill CTAs & status indicator dots only: `rounded-full`
-- **Elevation (Shadow Cap):**
-  - Default cards, metric tiles, tables, pipeline strip: **flat** (`shadow-none`, `1px` border).
-  - Elevation shadow reserved strictly for: sticky header subtle backdrop, modal dialogs, primary hero/execute CTA button, and `@xyflow/react` selected node ring.
-- **Glassmorphism Cap (`R-10`):** Restricted strictly to the sticky top navigation bar (`backdrop-blur-md`). All cards, panels, and dialogs stay solid.
-- **Card Header Rhythm:** Use crisp monospace step numerals (`01`, `02`, `03`, `04`) and understated inline `lucide-react` icons — zero repetitive tinted square icon badges.
+**Forbidden:** indigo, violet, purple, bright blue (`#2563EB`), multi-stop CTA gradients, fake testimonials, fake doctors, or fake pricing.
 
 ---
 
-## 5. Copywriting & Voice (`R-16`)
+## 3. Typography & Layout Rules
 
-- Clear, grounded clinical Indonesian — explain *what* the tool does in plain words.
-- Avoid hype/AI clichés: `"semua di satu tempat"`, `"revolusioner"`, `"canggih"`, `"AI-powered"`, and `Sparkles` eyebrow icons.
-- Label metrics honestly with real units and backend thresholds (`PSNR ≥ 40 dB`, `SSIM ≥ 0.990`, `BER 0.00%`, `PBKDF2 600.000×`).
-
----
-
-## 6. Interactive Diagram (`@xyflow/react`) & Mobile Reflow (`R-03`)
-
-- `@xyflow/react` v13.1.0 MUST use `forceColorMode={isDarkMode ? "dark" : "light"}` (never `colorMode`), import `@xyflow/react/dist/style.css`, wrap in explicit height container, enable `fitView`, and preserve the default `xyflow` MIT attribution badge.
-- Nodes use neutral Slate surfaces with Clinical Teal active/focus borders and Emerald verified state (zero 5-color rainbow nodes).
-- Responsive from `360px` upward: hero stacks vertically cleanly, tab bar wraps into a neat 2×2 grid on narrow phones (`grid-cols-2 sm:inline-flex`), tables and SHA-256 hashes scroll/wrap inside their own containers with zero horizontal page overflow.
+- **Fonts:** `Plus Jakarta Sans` (`300;400;500;600;700;800`) + `JetBrains Mono` (`400;500;600`) with `tabular-nums`.
+- **Container:** `max-w-[1200px] mx-auto px-6 lg:px-[60px]` on every section wrapper; `max-w-3xl mx-auto` for FAQ/narrow blocks.
+- **Buttons:** Pill-shaped (`rounded-full`) for all primary, secondary, ghost, and tab switcher buttons.
+- **Cards:** `rounded-2xl border border-[#DDE4EE]` (no colored top stripes, no heavy shadows at rest).

@@ -1,4 +1,5 @@
-import { BookOpen, Moon, Server, ShieldCheck, Sun } from "lucide-react"
+import { useEffect, useState } from "react"
+import { BookOpen, Menu, Moon, ShieldCheck, Sun, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,15 +17,15 @@ interface HeaderBarProps {
   loadingHealth: boolean
   isDarkMode: boolean
   onToggleTheme: () => void
-  activeTab: string
-  onTabChange: (tab: string) => void
+  onStartEmbed: () => void
+  onNavigateSection: (sectionId: string) => void
 }
 
-const NAV_ITEMS = [
-  { id: "embed", label: "Enkripsi" },
-  { id: "extract", label: "Ekstrak" },
-  { id: "forensics", label: "Lab Forensik" },
-  { id: "audit", label: "Audit Ledger" },
+const SECTION_LINKS = [
+  { id: "workspace", label: "Workstation" },
+  { id: "cara-kerja", label: "Cara Kerja" },
+  { id: "tentang", label: "Arsitektur" },
+  { id: "faq", label: "FAQ" },
 ]
 
 export function HeaderBar({
@@ -32,175 +33,248 @@ export function HeaderBar({
   loadingHealth,
   isDarkMode,
   onToggleTheme,
-  activeTab,
-  onTabChange,
+  onStartEmbed,
+  onNavigateSection,
 }: HeaderBarProps) {
-  return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#080E1A]/95">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-        {/* Restrained Clinical Brand Mark */}
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault()
-            window.scrollTo({ top: 0, behavior: "smooth" })
-          }}
-          className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-        >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0F766E] text-white dark:bg-[#14B8A6] dark:text-slate-950">
-            <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />
-          </div>
-          <div className="leading-none">
-            <span className="block text-[15px] font-bold tracking-[-0.02em] text-slate-900 dark:text-slate-100">
-              MedCrypt-
-              <span className="text-[#0F766E] dark:text-[#2DD4BF]">Vault</span>
-            </span>
-            <span className="mt-0.5 hidden font-mono text-[10px] font-medium text-slate-500 sm:block dark:text-slate-400">
-              PACS Security Workstation
-            </span>
-          </div>
-        </a>
+  const [scrolled, setScrolled] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
-        {/* Clean Desktop Navigation */}
-        <nav
-          className="hidden items-center gap-1 md:flex"
-          aria-label="Navigasi utama"
-        >
-          {NAV_ITEMS.map((item) => {
-            const active = activeTab === item.id
-            return (
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40)
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+
+  return (
+    <>
+      <header
+        className={`fixed left-0 right-0 top-0 z-40 transition-colors duration-200 ${
+          scrolled
+            ? "border-b border-white/10 bg-[#060C14]/90 backdrop-blur-md"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="dentora-container flex h-[72px] items-center justify-between gap-4">
+          {/* Left: Dentora-style Compact Brand Emblem + Wordmark */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault()
+              setMobileOpen(false)
+              window.scrollTo({ top: 0, behavior: "smooth" })
+            }}
+            className="flex shrink-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
+          >
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-white/25 bg-white/15 text-white">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <span className="text-[0.95rem] font-bold tracking-[-0.01em] text-white">
+              MEDCRYPT-<span className="text-[#0BB8B8]">VAULT</span>
+            </span>
+          </a>
+
+          {/* Center: Clean Desktop Navigation Links */}
+          <nav
+            className="hidden items-center gap-7 md:flex"
+            aria-label="Navigasi utama"
+          >
+            {SECTION_LINKS.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onTabChange(item.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] ${
-                  active
-                    ? "bg-teal-50 text-[#0F766E] dark:bg-teal-500/15 dark:text-[#2DD4BF]"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
-                }`}
+                onClick={() => onNavigateSection(item.id)}
+                className="text-[0.76rem] font-medium text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
               >
                 {item.label}
               </button>
-            )
-          })}
-        </nav>
+            ))}
+          </nav>
 
-        {/* Right Controls: Live Engine Status, Architecture Dialog, Theme Toggle */}
-        <div className="flex items-center gap-2">
-          {loadingHealth ? (
-            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-              <Server
-                className="mr-1.5 h-3 w-3 animate-pulse"
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">Memeriksa API</span>
-            </span>
-          ) : health ? (
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300">
+          {/* Right: Live API Dot, Spec Dialog, Theme Toggle & Teal Pill CTA */}
+          <div className="flex items-center gap-2.5">
+            <span
+              className="hidden items-center gap-1.5 text-[0.72rem] font-medium text-white/75 lg:inline-flex"
+              aria-live="polite"
+            >
               <span
-                className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"
+                className={`h-2 w-2 rounded-full ${
+                  loadingHealth
+                    ? "animate-pulse bg-slate-400"
+                    : health
+                      ? "bg-[#10B981]"
+                      : "bg-amber-400"
+                }`}
                 aria-hidden="true"
               />
-              <span className="hidden sm:inline">API Online</span>
-              <span className="sm:hidden">Online</span>
+              {loadingHealth
+                ? "Menghubungkan…"
+                : health
+                  ? "API Online"
+                  : "Offline"}
             </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300">
-              <Server className="mr-1.5 h-3 w-3" aria-hidden="true" />
-              <span className="hidden sm:inline">Offline</span>
-            </span>
-          )}
 
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 rounded-lg border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                <BookOpen
-                  className="h-3.5 w-3.5 text-[#0F766E] sm:mr-1.5 dark:text-[#2DD4BF]"
-                  aria-hidden="true"
-                />
-                <span className="hidden sm:inline">Arsitektur</span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-xl rounded-xl border-slate-200 bg-white text-slate-900 shadow-xl dark:border-slate-800 dark:bg-[#0D1524] dark:text-slate-100">
-              <DialogHeader>
-                <DialogTitle className="text-base font-bold text-slate-900 dark:text-white">
-                  Arsitektur MedCrypt-Vault
-                </DialogTitle>
-                <DialogDescription className="text-xs text-slate-600 dark:text-slate-400">
-                  Tiga lapis perlindungan berurutan untuk rekam medis elektronik
-                  di dalam citra radiologi.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="mt-2 divide-y divide-slate-200 rounded-lg border border-slate-200 text-xs leading-relaxed dark:divide-slate-800 dark:border-slate-800">
-                <div className="p-3.5">
-                  <div className="mb-1 flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                    <span className="font-mono text-[11px] text-[#0F766E] dark:text-[#2DD4BF]">
-                      01
-                    </span>
-                    Kompresi Lossless (Fase 2)
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Ringkasan spesifikasi arsitektur"
+                  title="Spesifikasi Arsitektur"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-w-xl rounded-2xl border-[#DDE4EE] bg-white text-[#0A1520] shadow-xl dark:border-slate-800 dark:bg-[#0D1826] dark:text-slate-100">
+                <DialogHeader>
+                  <DialogTitle className="text-base font-bold text-[#0A1520] dark:text-white">
+                    Arsitektur MedCrypt-Vault
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-[#5B6D82] dark:text-slate-400">
+                    Tiga lapis perlindungan berurutan untuk rekam medis
+                    elektronik di dalam citra radiologi.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="mt-2 divide-y divide-[#DDE4EE] rounded-xl border border-[#DDE4EE] text-xs leading-relaxed dark:divide-slate-800 dark:border-slate-800">
+                  <div className="p-3.5">
+                    <div className="mb-1 flex items-center gap-2 font-semibold text-[#0A1520] dark:text-white">
+                      <span className="font-mono text-[11px] text-[#066E6E] dark:text-[#0BB8B8]">
+                        01
+                      </span>
+                      Kompresi Lossless (Fase 2)
+                    </div>
+                    <p className="text-[#5B6D82] dark:text-slate-300">
+                      <strong>LZ77 Sliding Window</strong> (32 KB,
+                      hash-chaining) diikuti <strong>Canonical Huffman</strong>{" "}
+                      (prefix-free) memperkecil JSON pasien sebelum dienkripsi.
+                    </p>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300">
-                    <strong>LZ77 Sliding Window</strong> (32 KB, hash-chaining)
-                    diikuti <strong>Canonical Huffman</strong> (prefix-free)
-                    memperkecil JSON pasien sebelum dienkripsi.
-                  </p>
-                </div>
-                <div className="p-3.5">
-                  <div className="mb-1 flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                    <span className="font-mono text-[11px] text-[#0F766E] dark:text-[#2DD4BF]">
-                      02
-                    </span>
-                    Kriptografi &amp; Framing (Fase 3)
+                  <div className="p-3.5">
+                    <div className="mb-1 flex items-center gap-2 font-semibold text-[#0A1520] dark:text-white">
+                      <span className="font-mono text-[11px] text-[#066E6E] dark:text-[#0BB8B8]">
+                        02
+                      </span>
+                      Kriptografi &amp; Framing (Fase 3)
+                    </div>
+                    <p className="text-[#5B6D82] dark:text-slate-300">
+                      <strong>AES-256-GCM AEAD</strong> dengan derivasi kunci{" "}
+                      <strong>PBKDF2-HMAC-SHA256</strong> (600.000 iterasi, salt
+                      16 B, nonce 12 B) dan header biner{" "}
+                      <code className="font-mono">MCVT</code> 90-byte.
+                    </p>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300">
-                    <strong>AES-256-GCM AEAD</strong> dengan derivasi kunci{" "}
-                    <strong>PBKDF2-HMAC-SHA256</strong> (600.000 iterasi, salt
-                    16 B, nonce 12 B) dan header biner{" "}
-                    <code className="font-mono">MCVT</code> 90-byte.
-                  </p>
-                </div>
-                <div className="p-3.5">
-                  <div className="mb-1 flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-                    <span className="font-mono text-[11px] text-[#0F766E] dark:text-[#2DD4BF]">
-                      03
-                    </span>
-                    Steganografi, Forensik &amp; API (Fase 4–6)
+                  <div className="p-3.5">
+                    <div className="mb-1 flex items-center gap-2 font-semibold text-[#0A1520] dark:text-white">
+                      <span className="font-mono text-[11px] text-[#066E6E] dark:text-[#0BB8B8]">
+                        03
+                      </span>
+                      Steganografi, Forensik &amp; API (Fase 4–6)
+                    </div>
+                    <p className="text-[#5B6D82] dark:text-slate-300">
+                      <strong>2D Haar DWT</strong> dengan QIM (Δ=2–6) pada
+                      sub-band LH dan HL; sub-band LL tidak disentuh. Diaudit
+                      via PSNR ≥ 40 dB, SSIM ≥ 0.990, Chi-Square, dan SQLite WAL
+                      Zero-Plaintext.
+                    </p>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300">
-                    <strong>2D Haar DWT</strong> dengan QIM (Δ=2–6) pada
-                    sub-band LH dan HL; sub-band LL tidak disentuh. Diaudit via
-                    PSNR ≥ 40 dB, SSIM ≥ 0.990, Chi-Square, dan SQLite WAL
-                    Zero-Plaintext.
-                  </p>
                 </div>
-              </div>
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={onToggleTheme}
-            aria-label={
-              isDarkMode
-                ? "Beralih ke mode terang"
-                : "Beralih ke mode gelap radiologi"
-            }
-            className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-600 hover:border-[#0D9488] hover:text-[#0F766E] dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-300 dark:hover:border-[#14B8A6] dark:hover:text-[#2DD4BF]"
-          >
-            {isDarkMode ? (
-              <Sun className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </Button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={
+                isDarkMode
+                  ? "Beralih ke mode terang"
+                  : "Beralih ke mode gelap radiologi"
+              }
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/85 transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0BB8B8]"
+            >
+              {isDarkMode ? (
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+
+            <Button
+              type="button"
+              onClick={onStartEmbed}
+              className="hidden h-9 shrink-0 whitespace-nowrap rounded-full bg-[#0BB8B8] px-5 text-[0.74rem] font-bold text-[#060C14] transition-colors hover:bg-[#19CCCC] sm:inline-flex"
+            >
+              Mulai Enkripsi
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Tutup menu" : "Buka menu navigasi"}
+              aria-expanded={mobileOpen}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white md:hidden"
+            >
+              {mobileOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Mobile Dark Overlay Menu */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-30 flex flex-col justify-between bg-[#060C14]/95 px-6 pb-10 pt-24 text-white backdrop-blur-md md:hidden">
+          <nav className="flex flex-col gap-5" aria-label="Navigasi mobile">
+            {SECTION_LINKS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false)
+                  onNavigateSection(item.id)
+                }}
+                className="border-b border-white/10 pb-4 text-left text-xl font-bold text-white transition-colors hover:text-[#0BB8B8]"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 text-xs text-white/70">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  loadingHealth
+                    ? "animate-pulse bg-slate-400"
+                    : health
+                      ? "bg-[#10B981]"
+                      : "bg-amber-400"
+                }`}
+                aria-hidden="true"
+              />
+              {loadingHealth
+                ? "Memeriksa status backend…"
+                : health
+                  ? "Backend API Online"
+                  : "Backend Offline Preview"}
+            </div>
+            <Button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                onStartEmbed()
+              }}
+              className="h-12 w-full rounded-full bg-[#0BB8B8] text-sm font-bold text-[#060C14] hover:bg-[#19CCCC]"
+            >
+              Mulai Enkripsi &amp; Sisipkan
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
