@@ -4,9 +4,9 @@ import {
   Eye,
   EyeOff,
   Lock,
+  Play,
   RefreshCw,
   Sliders,
-  Zap,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -68,24 +68,31 @@ export function SecurityConfigCard({
         : "Tangguh"
 
   return (
-    <Card className="clinical-card border-t-[3px] border-t-[#4F46E5]">
-      <CardHeader className="p-6 pb-4">
-        <CardTitle className="flex items-center gap-2.5 text-base font-bold tracking-[-0.02em] text-[#0F172A]">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-white shadow-sm shadow-indigo-600/25">
-            <Lock className="h-4 w-4" aria-hidden="true" />
+    <Card className="clinical-card">
+      <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
+        <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-slate-900 sm:text-base dark:text-slate-100">
+          <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+            03
           </span>
-          <span>3. Kunci Otorisasi &amp; Kuantisasi</span>
+          <Lock
+            className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
+            aria-hidden="true"
+          />
+          <span>Kunci Otorisasi &amp; Kuantisasi</span>
         </CardTitle>
-        <CardDescription className="text-xs text-[#475569]">
+        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
           Derivasi kunci PBKDF2-HMAC-SHA256 (600.000 iterasi) &amp; enkripsi
           AES-256-GCM.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4 p-6 pt-0 text-xs">
-        {/* Passphrase + Emerald Entropy Strength Bar */}
+      <CardContent className="space-y-4 p-5 pt-0 text-xs sm:p-6 sm:pt-0">
+        {/* Passphrase + Entropy Strength Bar */}
         <div className="space-y-1.5">
-          <Label htmlFor="pass" className="font-semibold text-[#334155]">
+          <Label
+            htmlFor="pass"
+            className="font-semibold text-slate-700 dark:text-slate-300"
+          >
             Passphrase Rahasia Dokter
           </Label>
           <div className="relative">
@@ -96,14 +103,16 @@ export function SecurityConfigCard({
               onChange={(e) => onPassphraseChange(e.target.value)}
               placeholder="Minimal 8 karakter (disarankan 12+ campuran)..."
               autoComplete="new-password"
-              className="h-11 rounded-xl border-[#CBD5E1] bg-[#F8FAFC] pr-11 font-mono text-xs text-[#0F172A] placeholder:text-slate-400 transition-shadow duration-200 focus-visible:border-[#4F46E5] focus-visible:ring-4 focus-visible:ring-[#4F46E5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+              className="h-11 rounded-lg border-slate-200 bg-slate-50 pr-11 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus-visible:border-[#0D9488] focus-visible:ring-2 focus-visible:ring-[#0D9488]/20 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus-visible:border-[#14B8A6]"
             />
             <button
               type="button"
               onClick={() => setShowPass((prev) => !prev)}
-              aria-label={showPass ? "Sembunyikan passphrase" : "Tampilkan passphrase"}
+              aria-label={
+                showPass ? "Sembunyikan passphrase" : "Tampilkan passphrase"
+              }
               aria-pressed={showPass}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#334155] transition-colors duration-200 hover:bg-indigo-50 hover:text-[#4F46E5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white"
             >
               {showPass ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -114,22 +123,26 @@ export function SecurityConfigCard({
           </div>
 
           <div className="space-y-1 pt-0.5">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
                 className={cn(
                   "h-full rounded-full transition-all duration-300 ease-out",
-                  strength.entropyBits >= 96 ? "bg-[#059669]" : strength.barClass
+                  strength.entropyBits >= 96
+                    ? "bg-emerald-600 dark:bg-emerald-400"
+                    : strength.barClass
                 )}
                 style={{ width: `${strength.score}%` }}
               />
             </div>
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-medium text-[#475569]">Estimasi Entropi:</span>
+              <span className="text-slate-500 dark:text-slate-400">
+                Estimasi Entropi:
+              </span>
               <span
                 className={cn(
-                  "tabular-nums font-bold",
+                  "tabular-nums font-mono font-semibold",
                   strength.entropyBits >= 96
-                    ? "text-[#059669]"
+                    ? "text-emerald-700 dark:text-emerald-400"
                     : strength.colorClass
                 )}
               >
@@ -139,17 +152,20 @@ export function SecurityConfigCard({
           </div>
         </div>
 
-        {/* Vivid Indigo DWT Quantization Step Slider */}
-        <div className="space-y-2 border-t border-[#E2E8F0] pt-3.5 dark:border-slate-800">
+        {/* Clinical Teal DWT Quantization Slider */}
+        <div className="space-y-2 border-t border-slate-200 pt-3.5 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <Label
               htmlFor="delta-slider"
-              className="flex items-center gap-1.5 font-semibold text-[#334155]"
+              className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300"
             >
-              <Sliders className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
+              <Sliders
+                className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]"
+                aria-hidden="true"
+              />
               Langkah Kuantisasi DWT (Δ)
             </Label>
-            <span className="tabular-nums rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-bold text-[#4F46E5] dark:border-indigo-500/30 dark:bg-indigo-500/20 dark:text-indigo-300">
+            <span className="tabular-nums rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E] dark:border-slate-700 dark:bg-[#111C2F] dark:text-[#2DD4BF]">
               Δ = {deltaStep[0]}
             </span>
           </div>
@@ -160,84 +176,89 @@ export function SecurityConfigCard({
             min={2}
             max={6}
             step={1}
-            trackClassName="bg-indigo-100 dark:bg-slate-800"
-            rangeClassName="bg-gradient-to-r from-[#4F46E5] to-[#6366F1]"
-            thumbClassName="border-[#4F46E5] focus-visible:ring-[#4F46E5]/25"
+            trackClassName="bg-slate-200 dark:bg-slate-800"
+            rangeClassName="bg-[#0D9488] dark:bg-[#14B8A6]"
+            thumbClassName="border-[#0F766E] focus-visible:ring-[#0D9488]/25 dark:border-[#14B8A6]"
             aria-label="Langkah kuantisasi DWT Delta"
           />
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#475569]">
+          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Δ=2 Halus</span>
-            <span className="font-bold text-[#4F46E5]">{deltaLabel}</span>
+            <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              {deltaLabel}
+            </span>
             <span>Δ=6 Tangguh</span>
           </div>
         </div>
 
-        {/* Compact Pre-flight Checklist Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-[11px] font-medium text-[#334155]">
+        {/* Pre-flight Summary Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-600 dark:border-slate-800 dark:bg-[#111C2F] dark:text-slate-300">
           <span className="tabular-nums">
-            Cover: <strong className="text-[#0F172A]">{coverWidth}px</strong>
+            Cover: <strong className="text-slate-900 dark:text-white">{coverWidth > 0 ? `${coverWidth}px` : "Auto"}</strong>
           </span>
-          <span className="text-slate-300" aria-hidden="true">
-            •
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+            ·
           </span>
           <span className="tabular-nums">
             Payload:{" "}
-            <strong className="text-[#0F172A]">
+            <strong className="text-slate-900 dark:text-white">
               {formatBytes(payloadBytes)}
             </strong>
           </span>
-          <span className="text-slate-300" aria-hidden="true">
-            •
+          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">
+            ·
           </span>
           <span className="tabular-nums">
-            Δ=<strong className="text-[#4F46E5]">{deltaStep[0]}</strong>
+            Δ=
+            <strong className="text-[#0F766E] dark:text-[#2DD4BF]">
+              {deltaStep[0]}
+            </strong>
           </span>
         </div>
 
-        {/* Vibrant Teal-to-Sky Gradient Primary CTA Button */}
+        {/* Decisive Solid Clinical Teal Primary CTA */}
         <div>
           <Button
             type="button"
             onClick={onExecute}
             disabled={isProcessing || passphrase.length < 8 || capacityExceeded}
-            className="h-12 w-full rounded-xl bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#0284C7] text-sm font-bold text-white shadow-lg shadow-teal-600/30 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl hover:shadow-teal-600/35 active:translate-y-0 disabled:translate-y-0 disabled:bg-slate-200 disabled:bg-none disabled:text-slate-500 disabled:shadow-none"
+            className="h-11 w-full rounded-full bg-[#0F766E] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#115E59] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none dark:bg-[#14B8A6] dark:text-slate-950 dark:hover:bg-[#0D9488] dark:hover:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
           >
             {isProcessing ? (
               <span className="flex items-center gap-2">
                 <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memproses Pipeline di Backend...
+                Memproses Pipeline...
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                <Zap className="h-4 w-4" aria-hidden="true" />
+                <Play className="h-4 w-4" aria-hidden="true" />
                 Jalankan Pipeline MedCrypt-Vault
               </span>
             )}
           </Button>
           {passphrase.length > 0 && passphrase.length < 8 && (
-            <p className="mt-2 text-center text-[11px] font-medium text-amber-600">
+            <p className="mt-2 text-center text-[11px] font-medium text-amber-700 dark:text-amber-300">
               Passphrase minimal 8 karakter (validasi backend).
             </p>
           )}
           {capacityExceeded && (
-            <p className="mt-2 text-center text-[11px] font-medium text-rose-600">
+            <p className="mt-2 text-center text-[11px] font-medium text-rose-700 dark:text-rose-300">
               Ukuran payload terbingkai melebihi kapasitas sub-band LH+HL.
             </p>
           )}
         </div>
 
-        {/* Animated 4-Step Pipeline Stepper */}
+        {/* 4-Step Execution Stepper */}
         {(isProcessing || progressVal > 0) && (
           <div
-            className="space-y-3 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 transition-all duration-200 ease-out"
+            className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-[#111C2F]"
             role="status"
             aria-live="polite"
           >
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="truncate font-semibold text-[#0F172A]">
+              <span className="truncate font-semibold text-slate-900 dark:text-slate-100">
                 {progressStepName}
               </span>
-              <span className="tabular-nums shrink-0 font-mono font-bold text-[#0F766E]">
+              <span className="tabular-nums shrink-0 font-mono font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 {progressVal}%
               </span>
             </div>
@@ -254,14 +275,14 @@ export function SecurityConfigCard({
                   >
                     <div
                       className={cn(
-                        "flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-bold transition-all duration-300 ease-out",
+                        "flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] font-semibold transition-colors",
                         isDone &&
-                          "bg-[#059669] text-white shadow-sm shadow-emerald-600/30",
+                          "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950",
                         isActive &&
-                          "bg-[#4F46E5] text-white ring-4 ring-indigo-500/20",
+                          "bg-[#0F766E] text-white ring-2 ring-[#0D9488]/30 dark:bg-[#14B8A6] dark:text-slate-950",
                         !isDone &&
                           !isActive &&
-                          "bg-white text-slate-500 ring-1 ring-slate-300 dark:bg-slate-800 dark:ring-slate-700"
+                          "border border-slate-300 bg-white text-slate-500 dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-400"
                       )}
                     >
                       {isDone ? (
@@ -272,10 +293,12 @@ export function SecurityConfigCard({
                     </div>
                     <span
                       className={cn(
-                        "text-[10px] font-semibold leading-tight transition-colors duration-200",
-                        isDone && "text-[#059669] dark:text-emerald-300",
-                        isActive && "text-[#4F46E5] dark:text-indigo-300",
-                        !isDone && !isActive && "text-[#475569]"
+                        "text-[10px] font-medium leading-tight",
+                        isDone && "text-emerald-700 dark:text-emerald-300",
+                        isActive && "text-[#0F766E] dark:text-[#2DD4BF]",
+                        !isDone &&
+                          !isActive &&
+                          "text-slate-500 dark:text-slate-400"
                       )}
                     >
                       {step.label}

@@ -75,24 +75,28 @@ export function PatientFormCard({
   }
 
   const inputClasses =
-    "border-[#CBD5E1] bg-[#F8FAFC] text-xs text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:ring-4 focus-visible:ring-[#2563EB]/15"
+    "rounded-lg border-slate-200 bg-slate-50 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:border-[#0D9488] focus-visible:ring-2 focus-visible:ring-[#0D9488]/20 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus-visible:border-[#14B8A6]"
 
   return (
-    <Card className="clinical-card border-t-[3px] border-t-[#2563EB]">
-      <CardHeader className="p-6 pb-4">
+    <Card className="clinical-card">
+      <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2.5 text-base font-bold tracking-[-0.02em] text-[#0F172A]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-sm shadow-blue-600/25">
-              <Database className="h-4 w-4" aria-hidden="true" />
+          <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-slate-900 sm:text-base dark:text-slate-100">
+            <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              02
             </span>
-            <span>2. Formulir Rekam Medis Elektronik (EHR Payload)</span>
+            <Database
+              className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
+              aria-hidden="true"
+            />
+            <span>Formulir Rekam Medis (EHR Payload)</span>
           </CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={
                 isOverRawNote
-                  ? "inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 tabular-nums text-[11px] font-semibold text-amber-700"
-                  : "inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 tabular-nums text-[11px] font-semibold text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300"
+                  ? "inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 tabular-nums font-mono text-[10px] font-semibold text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300"
+                  : "inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 tabular-nums font-mono text-[10px] font-medium text-slate-700 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-300"
               }
             >
               Payload: {formatBytes(rawByteSize)}
@@ -102,9 +106,12 @@ export function PatientFormCard({
               variant="outline"
               size="sm"
               onClick={() => fileRef.current?.click()}
-              className="h-8 rounded-lg border-blue-200 bg-white px-2.5 text-[11px] font-semibold text-[#0F172A] hover:border-[#2563EB] hover:bg-blue-50 hover:text-blue-700"
+              className="h-8 rounded-lg border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:border-[#0D9488] hover:text-[#0F766E] dark:border-slate-700 dark:bg-[#0D1524] dark:text-slate-200 dark:hover:border-[#14B8A6] dark:hover:text-[#2DD4BF]"
             >
-              <FileJson className="mr-1.5 h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+              <FileJson
+                className="mr-1.5 h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]"
+                aria-hidden="true"
+              />
               Impor JSON
             </Button>
             <Button
@@ -112,7 +119,7 @@ export function PatientFormCard({
               variant="ghost"
               size="sm"
               onClick={onResetSample}
-              className="h-8 w-8 rounded-lg p-0 text-[#334155] hover:bg-slate-100 hover:text-[#0F172A]"
+              className="h-8 w-8 rounded-lg p-0 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
               aria-label="Muat ulang data sampel pasien"
               title="Reset data sampel"
             >
@@ -120,13 +127,13 @@ export function PatientFormCard({
             </Button>
           </div>
         </div>
-        <CardDescription className="text-xs text-[#475569]">
-          Edit manual atau impor berkas JSON rekam medis yang akan dikompresi
-          (LZ77 + Huffman) dan dibingkai ke header MCVT 90-byte.
+        <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+          Edit manual atau impor JSON rekam medis yang akan dikompresi (LZ77 +
+          Huffman) dan dibingkai ke header MCVT 90-byte.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="p-6 pt-0">
+      <CardContent className="p-5 pt-0 sm:p-6 sm:pt-0">
         <input
           ref={fileRef}
           type="file"
@@ -139,7 +146,10 @@ export function PatientFormCard({
         />
         <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="nik" className="font-semibold text-[#334155]">
+            <Label
+              htmlFor="nik"
+              className="font-semibold text-slate-700 dark:text-slate-300"
+            >
               NIK Pasien (16 Digit)
             </Label>
             <Input
@@ -153,7 +163,10 @@ export function PatientFormCard({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="name" className="font-semibold text-[#334155]">
+            <Label
+              htmlFor="name"
+              className="font-semibold text-slate-700 dark:text-slate-300"
+            >
               Nama Lengkap Pasien
             </Label>
             <Input
@@ -165,7 +178,10 @@ export function PatientFormCard({
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="doctor" className="font-semibold text-[#334155]">
+            <Label
+              htmlFor="doctor"
+              className="font-semibold text-slate-700 dark:text-slate-300"
+            >
               Dokter Radiologis Penanggung Jawab
             </Label>
             <Input
@@ -177,7 +193,10 @@ export function PatientFormCard({
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="diag" className="font-semibold text-[#334155]">
+            <Label
+              htmlFor="diag"
+              className="font-semibold text-slate-700 dark:text-slate-300"
+            >
               Diagnosa Klinis (ICD-10)
             </Label>
             <Input
@@ -189,7 +208,10 @@ export function PatientFormCard({
             />
           </div>
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="presc" className="font-semibold text-[#334155]">
+            <Label
+              htmlFor="presc"
+              className="font-semibold text-slate-700 dark:text-slate-300"
+            >
               Tindakan Medis &amp; Resep Terapi
             </Label>
             <textarea
@@ -200,7 +222,7 @@ export function PatientFormCard({
                 onChange({ ...form, prescriptions: e.target.value })
               }
               placeholder="Daftar obat, dosis, dan instruksi klinis..."
-              className="w-full resize-y rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] placeholder:text-slate-400 focus-visible:border-[#2563EB] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2563EB]/15"
+              className="w-full resize-y rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:border-[#0D9488] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]/20 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus-visible:border-[#14B8A6]"
             />
           </div>
         </div>

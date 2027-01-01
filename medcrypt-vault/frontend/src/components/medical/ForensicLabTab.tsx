@@ -236,45 +236,39 @@ export function ForensicLabTab({
   const chartAxisColor = isDarkMode ? "#94A3B8" : "#64748B"
   const chartLegendColor = isDarkMode ? "#CBD5E1" : "#475569"
   const tooltipContentStyle = {
-    backgroundColor: isDarkMode ? "#0F172A" : "#FFFFFF",
-    borderColor: isDarkMode ? "#334155" : "#E2E8F0",
-    borderRadius: "10px",
+    backgroundColor: isDarkMode ? "#0D1524" : "#FFFFFF",
+    borderColor: isDarkMode ? "#334155" : "#CBD5E1",
+    borderRadius: "8px",
     fontSize: 12,
-    color: isDarkMode ? "#F1F5F9" : "#1E293B",
-    boxShadow: isDarkMode
-      ? "0 8px 24px rgba(0, 0, 0, 0.45)"
-      : "0 8px 20px rgba(18, 168, 157, 0.12)",
+    color: isDarkMode ? "#F1F5F9" : "#0F172A",
+    boxShadow: "none",
   }
 
   return (
     <div className="space-y-5">
-      {/* Control Card: Real Cover + Stego Inputs & Run Button */}
-      <Card className="clinical-card border-t-[3px] border-t-[#12A89D]">
-        <CardHeader className="pb-3">
+      {/* Control Card */}
+      <Card className="clinical-card">
+        <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
-                <Activity className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span>
-                Audit Forensik <span className="text-[#12A89D]">Cover vs Stego</span>
-              </span>
+            <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+              <Activity
+                className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                aria-hidden="true"
+              />
+              <span>Audit Forensik Cover vs Stego</span>
             </CardTitle>
-            <Badge
-              variant="secondary"
-              className="text-[10px] font-semibold"
-            >
-              Live API • POST /forensics/compare
+            <Badge variant="outline" className="font-mono text-[10px]">
+              POST /api/v1/forensics/compare
             </Badge>
           </div>
-          <CardDescription className="text-xs text-[#64748B]">
-            Bandingkan citra cover asli dengan citra stego PNG lossless untuk
+          <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+            Bandingkan citra cover asli dengan stego PNG lossless untuk
             menghitung MSE, PSNR, SSIM, entropi, kurva Chi-Square (χ²),
             histogram 256-bin, peta selisih piksel, dan sub-band DWT aktual.
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-4 text-xs">
+        <CardContent className="space-y-4 p-5 pt-0 text-xs sm:p-6 sm:pt-0">
           <input
             ref={coverInputRef}
             type="file"
@@ -297,14 +291,13 @@ export function ForensicLabTab({
           />
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {/* Cover picker */}
             <button
               type="button"
               onClick={() => coverInputRef.current?.click()}
-              className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-3 text-left transition-colors hover:border-[#12A89D] hover:bg-[#F6FBFB]"
+              className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-left transition-colors hover:border-[#0D9488] hover:bg-teal-50/40 dark:border-slate-700 dark:bg-[#111C2F] dark:hover:border-[#14B8A6]"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#020617]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#020617]">
                   <img
                     src={coverUrl}
                     alt="Cover"
@@ -315,31 +308,30 @@ export function ForensicLabTab({
                   />
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Cover Image (PNG/TIFF/BMP)
                   </span>
-                  <span className="block truncate font-mono text-xs font-bold text-[#1E293B]">
+                  <span className="block truncate font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {coverName}
                   </span>
-                  <span className="text-[10px] text-[#64748B]">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {coverFile ? formatBytes(coverFile.size) : "Sampel bawaan"}
                   </span>
                 </div>
               </div>
               <Upload
-                className="h-4 w-4 shrink-0 text-[#12A89D]"
+                className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]"
                 aria-hidden="true"
               />
             </button>
 
-            {/* Stego picker */}
             <button
               type="button"
               onClick={() => stegoInputRef.current?.click()}
-              className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-3 text-left transition-colors hover:border-[#12A89D] hover:bg-[#F6FBFB]"
+              className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-left transition-colors hover:border-[#0D9488] hover:bg-teal-50/40 dark:border-slate-700 dark:bg-[#111C2F] dark:hover:border-[#14B8A6]"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#020617]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#020617]">
                   {stegoUrl ? (
                     <img
                       src={stegoUrl}
@@ -354,13 +346,13 @@ export function ForensicLabTab({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Stego Image (PNG Lossless)
                   </span>
-                  <span className="block truncate font-mono text-xs font-bold text-[#1E293B]">
+                  <span className="block truncate font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
                     {stegoFile ? stegoFile.name : "Belum dipilih"}
                   </span>
-                  <span className="text-[10px] text-[#64748B]">
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                     {stegoFile
                       ? formatBytes(stegoFile.size)
                       : "Encode di Tab 1 atau unggah PNG"}
@@ -368,26 +360,26 @@ export function ForensicLabTab({
                 </div>
               </div>
               <Upload
-                className="h-4 w-4 shrink-0 text-[#12A89D]"
+                className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]"
                 aria-hidden="true"
               />
             </button>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-[#111C2F]">
             <div className="flex-1 space-y-1.5 sm:max-w-xs">
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="amp-slider"
-                  className="flex items-center gap-1.5 text-[11px] font-semibold text-[#334155]"
+                  className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300"
                 >
                   <Sliders
-                    className="h-3.5 w-3.5 text-[#12A89D]"
+                    className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]"
                     aria-hidden="true"
                   />
-                  Faktor Amplifikasi Difference Map
+                  Amplifikasi Difference Map
                 </Label>
-                <span className="tabular-nums font-mono text-[11px] font-bold text-[#0E7A72]">
+                <span className="tabular-nums font-mono text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                   ×{amplification[0]}
                 </span>
               </div>
@@ -398,6 +390,9 @@ export function ForensicLabTab({
                 min={1}
                 max={50}
                 step={1}
+                trackClassName="bg-slate-200 dark:bg-slate-800"
+                rangeClassName="bg-[#0D9488] dark:bg-[#14B8A6]"
+                thumbClassName="border-[#0F766E] focus-visible:ring-[#0D9488]/25 dark:border-[#14B8A6]"
                 aria-label="Faktor amplifikasi peta selisih piksel"
               />
             </div>
@@ -408,7 +403,7 @@ export function ForensicLabTab({
                 void handleRunCompare()
               }}
               disabled={isComparing || !stegoFile}
-              className="rounded-xl bg-[#12A89D] px-5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(18,168,157,0.28)] hover:bg-[#0F8F86] disabled:bg-[#CBD5E1] disabled:text-[#64748B]"
+              className="h-10 rounded-full bg-[#0F766E] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#115E59] disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none dark:bg-[#14B8A6] dark:text-slate-950 dark:hover:bg-[#0D9488] dark:hover:text-white dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
             >
               {isComparing ? (
                 <>
@@ -430,10 +425,10 @@ export function ForensicLabTab({
           {error && (
             <div
               role="alert"
-              className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
+              className="space-y-1.5 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/35 dark:text-rose-200"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
+                <span className="flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                   {error.title}
                 </span>
@@ -443,7 +438,7 @@ export function ForensicLabTab({
                   </Badge>
                 )}
               </div>
-              <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95 dark:text-rose-200/90">
+              <p className="flex items-start gap-1.5 text-[11px] text-rose-800/95 dark:text-rose-200/90">
                 <AlertTriangle
                   className="mt-0.5 h-3.5 w-3.5 shrink-0"
                   aria-hidden="true"
@@ -457,112 +452,146 @@ export function ForensicLabTab({
 
       {!result && !error && !isComparing && (
         <Card className="clinical-card">
-          <CardContent className="p-8 text-center text-xs text-[#64748B]">
+          <CardContent className="p-8 text-center text-xs text-slate-600 dark:text-slate-400">
             Belum ada hasil perbandingan forensik. Pilih citra cover dan stego
-            PNG (atau jalankan Encode di Tab 1 terlebih dahulu), lalu klik{" "}
-            <strong className="text-[#1E293B]">Jalankan Audit Forensik</strong>.
+            PNG (atau jalankan Encode di Tab 1), lalu klik{" "}
+            <strong className="text-slate-900 dark:text-slate-200">
+              Jalankan Audit Forensik
+            </strong>
+            .
           </CardContent>
         </Card>
       )}
 
       {result && (
         <>
-          {/* KPI Strip */}
+          {/* Restrained Clinical KPI Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-500/35 dark:bg-emerald-950/40">
-              <span className="block text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
+            <div
+              className={cn(
+                "rounded-lg border p-3 text-center",
+                result.metrics.meets_psnr_target
+                  ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/35 dark:bg-emerald-950/30"
+                  : "border-rose-200 bg-rose-50/70 dark:border-rose-500/35 dark:bg-rose-950/30"
+              )}
+            >
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">
                 PSNR
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900 dark:text-emerald-100">
+              <span
+                className={cn(
+                  "tabular-nums font-mono text-sm font-bold",
+                  result.metrics.meets_psnr_target
+                    ? "text-emerald-800 dark:text-emerald-200"
+                    : "text-rose-800 dark:text-rose-200"
+                )}
+              >
                 {formatPsnr(result.metrics.psnr_db)}
               </span>
-              <span className="block text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
-                {result.metrics.meets_psnr_target ? "✓ ≥ 40 dB" : "Di bawah 40 dB"}
+              <span className="block text-[10px] text-slate-600 dark:text-slate-400">
+                {result.metrics.meets_psnr_target ? "≥ 40 dB (OK)" : "< 40 dB"}
               </span>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-500/35 dark:bg-emerald-950/40">
-              <span className="block text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">
+
+            <div
+              className={cn(
+                "rounded-lg border p-3 text-center",
+                result.metrics.meets_ssim_target
+                  ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/35 dark:bg-emerald-950/30"
+                  : "border-rose-200 bg-rose-50/70 dark:border-rose-500/35 dark:bg-rose-950/30"
+              )}
+            >
+              <span className="block text-[10px] font-semibold uppercase text-slate-600 dark:text-slate-400">
                 SSIM
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-emerald-900 dark:text-emerald-100">
+              <span
+                className={cn(
+                  "tabular-nums font-mono text-sm font-bold",
+                  result.metrics.meets_ssim_target
+                    ? "text-emerald-800 dark:text-emerald-200"
+                    : "text-rose-800 dark:text-rose-200"
+                )}
+              >
                 {result.metrics.ssim.toFixed(6)}
               </span>
-              <span className="block text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
-                {result.metrics.meets_ssim_target ? "✓ ≥ 0.990" : "Di bawah 0.990"}
+              <span className="block text-[10px] text-slate-600 dark:text-slate-400">
+                {result.metrics.meets_ssim_target ? "≥ 0.990 (OK)" : "< 0.990"}
               </span>
             </div>
-            <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3 text-center dark:border-sky-500/35 dark:bg-sky-950/40">
-              <span className="block text-[10px] font-semibold uppercase text-sky-700 dark:text-sky-300">
+
+            <div className="rounded-lg border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-[#0D1524]">
+              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                 MSE
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-sky-900 dark:text-sky-100">
+              <span className="tabular-nums font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                 {result.metrics.mse.toFixed(6)}
               </span>
-              <span className="block text-[10px] text-sky-700/80 dark:text-sky-300/80">
+              <span className="block font-mono text-[10px] text-slate-500 dark:text-slate-400">
                 {result.metrics.image_dimensions[1]}×
                 {result.metrics.image_dimensions[0]}
               </span>
             </div>
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-center dark:border-indigo-500/35 dark:bg-indigo-950/40">
-              <span className="block text-[10px] font-semibold uppercase text-indigo-700 dark:text-indigo-300">
+
+            <div className="rounded-lg border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-[#0D1524]">
+              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                 BER
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-indigo-900 dark:text-indigo-100">
+              <span className="tabular-nums font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                 {formatBer(result.metrics.bit_error_rate_percent)}
               </span>
-              <span className="block text-[10px] text-indigo-700/80 dark:text-indigo-300/80">
+              <span className="block text-[10px] text-slate-500 dark:text-slate-400">
                 {result.metrics.bit_error_rate_percent === null
                   ? "Tidak diukur"
                   : "Terukur"}
               </span>
             </div>
-            <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-3 text-center dark:border-teal-500/35 dark:bg-teal-950/40">
-              <span className="block text-[10px] font-semibold uppercase text-[#0E7A72] dark:text-teal-300">
+
+            <div className="rounded-lg border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-[#0D1524]">
+              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                 Δ Entropi
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-[#0E7A72] dark:text-teal-100">
+              <span className="tabular-nums font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                 {result.metrics.entropy_difference.toFixed(4)}
               </span>
-              <span className="tabular-nums block text-[10px] text-[#64748B] dark:text-slate-400">
+              <span className="tabular-nums block font-mono text-[10px] text-slate-500 dark:text-slate-400">
                 {result.metrics.entropy_cover.toFixed(3)} →{" "}
                 {result.metrics.entropy_stego.toFixed(3)}
               </span>
             </div>
-            <div className="rounded-xl border border-[#CBD5E1] bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-900/70">
-              <span className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-slate-400">
+
+            <div className="rounded-lg border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-[#0D1524]">
+              <span className="block text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400">
                 Piksel Berubah
               </span>
-              <span className="tabular-nums font-mono text-sm font-bold text-[#1E293B] dark:text-slate-100">
+              <span className="tabular-nums font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                 {result.difference_stats.changed_pixel_percent.toFixed(2)}%
               </span>
-              <span className="tabular-nums block text-[10px] text-[#64748B] dark:text-slate-400">
+              <span className="tabular-nums block font-mono text-[10px] text-slate-500 dark:text-slate-400">
                 Max |Δ|: {result.difference_stats.max_abs_diff}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] px-4 py-2.5 text-xs dark:border-teal-500/35 dark:bg-teal-950/35">
-            <span className="font-semibold text-[#0E7A72] dark:text-teal-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs dark:border-slate-800 dark:bg-[#111C2F]">
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
               Verdict Klinis: {result.metrics.clinical_verdict}
             </span>
-            <span className="tabular-nums font-mono text-[11px] text-[#64748B] dark:text-slate-300">
+            <span className="tabular-nums font-mono text-[11px] text-slate-500 dark:text-slate-400">
               Waktu eksekusi: {result.execution_time_ms.toFixed(1)} ms
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* 1. Interactive Split-Slider Diff Visualizer */}
+            {/* 1. Split-View Visualizer */}
             <Card className="clinical-card">
-              <CardHeader className="pb-3">
+              <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span>
-                      Visualizer Perbandingan{" "}
-                      <span className="text-[#12A89D]">(Split View)</span>
-                    </span>
+                  <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                    <Eye
+                      className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                      aria-hidden="true"
+                    />
+                    <span>Perbandingan Split View</span>
                   </CardTitle>
                   <Button
                     type="button"
@@ -570,28 +599,28 @@ export function ForensicLabTab({
                     size="sm"
                     onClick={() => setShowDiffAmplified((prev) => !prev)}
                     className={cn(
-                      "h-8 rounded-full px-3 text-xs font-semibold",
+                      "h-8 rounded-lg px-3 text-xs font-semibold",
                       showDiffAmplified
-                        ? "bg-[#12A89D] text-white hover:bg-[#0F8F86]"
-                        : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#12A89D] hover:text-[#0E7A72]"
+                        ? "bg-[#0F766E] text-white hover:bg-[#115E59] dark:bg-[#14B8A6] dark:text-slate-950"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-[#0D9488] dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-200"
                     )}
                   >
                     {showDiffAmplified
                       ? `Diff Map ×${result.difference_stats.amplification_factor}`
-                      : "Normal Split Compare"}
+                      : "Split Cover / Stego"}
                   </Button>
                 </div>
-                <CardDescription className="text-xs text-[#64748B]">
-                  Geser slider untuk membandingkan Citra Cover (kiri) vs{" "}
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                  Geser pemisah untuk membandingkan Cover (kiri) vs{" "}
                   {showDiffAmplified
-                    ? `Peta Selisih Backend |I - I'| × ${result.difference_stats.amplification_factor}`
+                    ? `Peta Selisih |I - I'| × ${result.difference_stats.amplification_factor}`
                     : "Citra Stego"}{" "}
                   (kanan).
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="space-y-4">
-                <div className="relative mx-auto aspect-square w-full max-w-[340px] select-none overflow-hidden rounded-xl border-2 border-[#0F172A] bg-[#0F172A] shadow-inner">
+              <CardContent className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
+                <div className="relative mx-auto aspect-square w-full max-w-[340px] select-none overflow-hidden rounded-lg border border-slate-800 bg-[#020617]">
                   {showDiffAmplified && diffMapUrl && !diffImgFailed ? (
                     <img
                       src={diffMapUrl}
@@ -626,24 +655,24 @@ export function ForensicLabTab({
                   </div>
 
                   <div
-                    className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#12A89D] shadow-[0_0_10px_rgba(18,168,157,0.9)]"
+                    className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#14B8A6]"
                     style={{ left: `${splitPercent[0]}%` }}
                   />
 
-                  <span className="absolute left-2 top-2 rounded-md bg-[#0F172A]/85 px-2 py-0.5 text-[10px] font-semibold text-white">
-                    Original Cover
+                  <span className="absolute left-2 top-2 rounded bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] font-medium text-white">
+                    Cover
                   </span>
-                  <span className="absolute right-2 top-2 rounded-md border border-[#12A89D]/60 bg-[#0F172A]/85 px-2 py-0.5 text-[10px] font-semibold text-[#5EEAD4]">
+                  <span className="absolute right-2 top-2 rounded border border-teal-500/40 bg-slate-950/90 px-2 py-0.5 font-mono text-[10px] font-medium text-[#2DD4BF]">
                     {showDiffAmplified
                       ? `|I - I'| × ${result.difference_stats.amplification_factor}`
-                      : "Stego Image"}
+                      : "Stego"}
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-[#64748B]">
-                    <span>Posisi Split Cover / Stego</span>
-                    <span className="tabular-nums font-mono font-bold text-[#12A89D]">
+                  <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                    <span>Posisi Split</span>
+                    <span className="tabular-nums font-mono font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                       {splitPercent[0]}%
                     </span>
                   </div>
@@ -653,28 +682,37 @@ export function ForensicLabTab({
                     min={0}
                     max={100}
                     step={1}
+                    trackClassName="bg-slate-200 dark:bg-slate-800"
+                    rangeClassName="bg-[#0D9488] dark:bg-[#14B8A6]"
+                    thumbClassName="border-[#0F766E] focus-visible:ring-[#0D9488]/25 dark:border-[#14B8A6]"
                     aria-label="Posisi pemisah perbandingan citra cover dan stego"
                   />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2.5 text-center text-[11px]">
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
-                    <span className="block text-[#64748B] dark:text-slate-400">Mean |Δ|</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-[#111C2F]">
+                    <span className="block text-slate-500 dark:text-slate-400">
+                      Mean |Δ|
+                    </span>
+                    <span className="tabular-nums font-mono font-semibold text-slate-900 dark:text-slate-100">
                       {result.difference_stats.mean_abs_diff.toFixed(4)}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
-                    <span className="block text-[#64748B] dark:text-slate-400">Piksel Diubah</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-[#111C2F]">
+                    <span className="block text-slate-500 dark:text-slate-400">
+                      Diubah
+                    </span>
+                    <span className="tabular-nums font-mono font-semibold text-slate-900 dark:text-slate-100">
                       {result.difference_stats.changed_pixel_count.toLocaleString(
                         "id-ID"
                       )}
                     </span>
                   </div>
-                  <div className="rounded-xl border border-[#CBEBE9] bg-[#F6FBFB] p-2 dark:border-teal-500/30 dark:bg-teal-950/35">
-                    <span className="block text-[#64748B] dark:text-slate-400">Total Piksel</span>
-                    <span className="tabular-nums font-mono font-bold text-[#0E7A72] dark:text-teal-200">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 dark:border-slate-800 dark:bg-[#111C2F]">
+                    <span className="block text-slate-500 dark:text-slate-400">
+                      Total Piksel
+                    </span>
+                    <span className="tabular-nums font-mono font-semibold text-slate-900 dark:text-slate-100">
                       {result.difference_stats.total_pixels.toLocaleString(
                         "id-ID"
                       )}
@@ -684,32 +722,30 @@ export function ForensicLabTab({
               </CardContent>
             </Card>
 
-            {/* 2. 2D-DWT Subband Decomposition Visualization (Real PNG from backend) */}
+            {/* 2. 2D-DWT Subband Grid */}
             <Card className="clinical-card">
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
-                    <Layers className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span>
-                    Dekomposisi 4 Kuadran{" "}
-                    <span className="text-[#12A89D]">2D-DWT Haar</span>
-                  </span>
+              <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-3">
+                <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                  <Layers
+                    className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                    aria-hidden="true"
+                  />
+                  <span>Dekomposisi 4 Kuadran 2D-DWT Haar</span>
                 </CardTitle>
-                <CardDescription className="text-xs text-[#64748B]">
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
                   Visualisasi grid 2×2 aktual (LL, HL, LH, HH) dari backend.
                   Pilih kuadran untuk membaca perannya.
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="space-y-4">
-                <div className="mx-auto flex aspect-square max-w-[300px] items-center justify-center overflow-hidden rounded-2xl border-2 border-[#0F172A] bg-[#0F172A] p-1">
+              <CardContent className="space-y-4 p-5 pt-0 sm:p-6 sm:pt-0">
+                <div className="mx-auto flex aspect-square max-w-[300px] items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-[#020617] p-1">
                   {dwtSubbandUrl && !dwtImgFailed ? (
                     <img
                       src={dwtSubbandUrl}
                       alt="Visualisasi 4 sub-band 2D Haar DWT dari backend"
                       onError={() => setDwtImgFailed(true)}
-                      className="h-full w-full rounded-xl object-contain"
+                      className="h-full w-full rounded object-contain"
                     />
                   ) : (
                     <span className="p-4 text-center text-[11px] text-slate-300">
@@ -729,10 +765,10 @@ export function ForensicLabTab({
                         aria-pressed={isActive}
                         onClick={() => setActiveSubband(key)}
                         className={cn(
-                          "rounded-lg border px-2 py-1.5 font-mono text-xs font-bold transition-colors",
+                          "rounded-lg border px-2 py-1.5 font-mono text-xs font-semibold transition-colors",
                           isActive
-                            ? "border-[#12A89D] bg-[#E0F5F4] text-[#0E7A72] dark:border-teal-400 dark:bg-teal-500/20 dark:text-teal-200"
-                            : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#12A89D]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                            ? "border-[#0D9488] bg-teal-50 text-[#0F766E] dark:border-[#14B8A6] dark:bg-teal-500/15 dark:text-[#2DD4BF]"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-300"
                         )}
                       >
                         {key}
@@ -741,7 +777,7 @@ export function ForensicLabTab({
                   })}
                 </div>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed dark:border-slate-800 dark:bg-slate-900/60">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed dark:border-slate-800 dark:bg-[#111C2F]">
                   {activeSubband === "LL" && (
                     <p className="text-emerald-800 dark:text-emerald-200">
                       <strong className="inline-flex items-center gap-1">
@@ -756,21 +792,21 @@ export function ForensicLabTab({
                     </p>
                   )}
                   {activeSubband === "LH" && (
-                    <p className="text-[#0E7A72] dark:text-teal-200">
+                    <p className="text-slate-700 dark:text-slate-200">
                       <strong>Kuadran LH (Low-High):</strong> Detail tepi
                       horizontal. Sub-band primer penyisipan bit via QIM (Δ ={" "}
                       {delta}).
                     </p>
                   )}
                   {activeSubband === "HL" && (
-                    <p className="text-[#0E7A72] dark:text-teal-200">
+                    <p className="text-slate-700 dark:text-slate-200">
                       <strong>Kuadran HL (High-Low):</strong> Detail tepi
                       vertikal. Sub-band sekunder penyisipan bit tanpa
                       mengganggu LL.
                     </p>
                   )}
                   {activeSubband === "HH" && (
-                    <p className="text-purple-800 dark:text-purple-200">
+                    <p className="text-slate-700 dark:text-slate-200">
                       <strong>Kuadran HH (High-High):</strong> Detail diagonal
                       halus untuk menjaga paritas mod-4 tanpa distorsi visual
                       berarti.
@@ -780,30 +816,30 @@ export function ForensicLabTab({
               </CardContent>
             </Card>
 
-            {/* 3. Real Chi-Square Steganalysis Curve */}
+            {/* 3. Chi-Square Steganalysis Curve */}
             <Card className="clinical-card">
-              <CardHeader className="pb-2">
+              <CardHeader className="p-5 pb-2 sm:p-6 sm:pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
-                      <Activity className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span>
-                      Uji Forensik{" "}
-                      <span className="text-[#12A89D]">Chi-Square</span> (χ²)
-                    </span>
+                  <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                    <Activity
+                      className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                      aria-hidden="true"
+                    />
+                    <span>Uji Forensik Chi-Square (χ²)</span>
                   </CardTitle>
                   <Badge
                     variant={
-                      result.chi_square_analysis.passed ? "success" : "destructive"
+                      result.chi_square_analysis.passed
+                        ? "success"
+                        : "destructive"
                     }
                     className="text-[10px]"
                   >
                     {result.chi_square_analysis.passed ? "LOLOS" : "TERDETEKSI"}
                   </Badge>
                 </div>
-                <CardDescription className="text-xs text-[#64748B]">
-                  {result.chi_square_analysis.verdict} • χ² stego ={" "}
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                  {result.chi_square_analysis.verdict} · χ² stego ={" "}
                   <span className="tabular-nums font-mono font-semibold">
                     {result.chi_square_analysis.stego_chi_square.toFixed(2)}
                   </span>{" "}
@@ -811,18 +847,31 @@ export function ForensicLabTab({
                   {result.chi_square_analysis.stego_p_value.toFixed(4)})
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-2 p-5 pt-2 sm:p-6 sm:pt-2">
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={chiSquareData}
                       margin={{ top: 10, right: 16, left: -16, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
-                      <XAxis dataKey="block" stroke={chartAxisColor} fontSize={11} />
-                      <YAxis stroke={chartAxisColor} domain={[0, 1]} fontSize={11} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke={chartGridColor}
+                      />
+                      <XAxis
+                        dataKey="block"
+                        stroke={chartAxisColor}
+                        fontSize={11}
+                      />
+                      <YAxis
+                        stroke={chartAxisColor}
+                        domain={[0, 1]}
+                        fontSize={11}
+                      />
                       <RechartsTooltip contentStyle={tooltipContentStyle} />
-                      <Legend wrapperStyle={{ fontSize: 11, color: chartLegendColor }} />
+                      <Legend
+                        wrapperStyle={{ fontSize: 11, color: chartLegendColor }}
+                      />
                       <ReferenceLine
                         y={result.chi_square_analysis.detection_threshold}
                         label={{
@@ -837,46 +886,45 @@ export function ForensicLabTab({
                       <Line
                         type="monotone"
                         dataKey="pValue"
-                        stroke="#12A89D"
-                        strokeWidth={2.5}
+                        stroke={isDarkMode ? "#14B8A6" : "#0F766E"}
+                        strokeWidth={2}
                         name="Skor Non-LSB (chi2.cdf)"
-                        dot={{ fill: "#12A89D", r: 3 }}
+                        dot={{ fill: isDarkMode ? "#14B8A6" : "#0F766E", r: 3 }}
                         activeDot={{ r: 5 }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-                <p className="text-[10px] leading-relaxed text-[#64748B]">
-                  Catatan statistik: nilai <code className="font-mono">p_value</code>{" "}
-                  dari backend adalah skor kealamian non-LSB (
+                <p className="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
+                  Catatan statistik: nilai{" "}
+                  <code className="font-mono">p_value</code> dari backend adalah
+                  skor kealamian non-LSB (
                   <code className="font-mono">chi2.cdf</code>), bukan p-value
                   upper-tail Pearson konvensional atau validasi klinis.
                 </p>
               </CardContent>
             </Card>
 
-            {/* 4. Real Comparative Histogram (256-bin or 8 grouped bins) */}
+            {/* 4. Comparative Histogram */}
             <Card className="clinical-card">
-              <CardHeader className="pb-2">
+              <CardHeader className="p-5 pb-2 sm:p-6 sm:pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2.5 text-base font-bold text-[#1E293B]">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F5F4] text-[#12A89D]">
-                      <BarChartIcon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span>
-                      Histogram Intensitas{" "}
-                      <span className="text-[#12A89D]">Piksel</span>
-                    </span>
+                  <CardTitle className="flex items-center gap-2 text-sm font-bold text-slate-900 sm:text-base dark:text-slate-100">
+                    <BarChartIcon
+                      className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]"
+                      aria-hidden="true"
+                    />
+                    <span>Histogram Intensitas Piksel</span>
                   </CardTitle>
-                  <div className="flex items-center gap-1 rounded-full border border-[#CBD5E1] bg-[#F8FAFC] p-0.5 text-[10px]">
+                  <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[10px] dark:border-slate-800 dark:bg-[#111C2F]">
                     <button
                       type="button"
                       onClick={() => setHistogramMode("grouped")}
                       className={cn(
-                        "rounded-full px-2.5 py-1 font-semibold transition-colors",
+                        "rounded-md px-2.5 py-1 font-semibold transition-colors",
                         histogramMode === "grouped"
-                          ? "bg-[#12A89D] text-white"
-                          : "text-[#475569] hover:text-[#0F172A]"
+                          ? "bg-white text-[#0F766E] dark:bg-[#162235] dark:text-[#2DD4BF]"
+                          : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
                       )}
                     >
                       8 Grup
@@ -885,28 +933,32 @@ export function ForensicLabTab({
                       type="button"
                       onClick={() => setHistogramMode("full")}
                       className={cn(
-                        "rounded-full px-2.5 py-1 font-semibold transition-colors",
+                        "rounded-md px-2.5 py-1 font-semibold transition-colors",
                         histogramMode === "full"
-                          ? "bg-[#12A89D] text-white"
-                          : "text-[#475569] hover:text-[#0F172A]"
+                          ? "bg-white text-[#0F766E] dark:bg-[#162235] dark:text-[#2DD4BF]"
+                          : "text-slate-600 hover:text-slate-900 dark:text-slate-300"
                       )}
                     >
                       256-Bin
                     </button>
                   </div>
                 </div>
-                <CardDescription className="text-xs text-[#64748B]">
+                <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
                   Distribusi aktual 256-bin intensitas luminansi citra cover vs
-                  stego dari <code className="font-mono">/forensics/compare</code>.
+                  stego dari{" "}
+                  <code className="font-mono">/forensics/compare</code>.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="h-64">
+              <CardContent className="h-64 p-5 pt-2 sm:p-6 sm:pt-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={histogramData}
                     margin={{ top: 10, right: 16, left: -10, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={chartGridColor}
+                    />
                     <XAxis
                       dataKey="bin"
                       stroke={chartAxisColor}
@@ -915,20 +967,20 @@ export function ForensicLabTab({
                     />
                     <YAxis stroke={chartAxisColor} fontSize={11} />
                     <RechartsTooltip contentStyle={tooltipContentStyle} />
-                    <Legend wrapperStyle={{ fontSize: 11, color: chartLegendColor }} />
+                    <Legend
+                      wrapperStyle={{ fontSize: 11, color: chartLegendColor }}
+                    />
                     <Bar
                       dataKey="original"
-                      fill="#38BDF8"
+                      fill={isDarkMode ? "#64748B" : "#94A3B8"}
                       name="Citra Asli (Cover)"
-                      radius={[4, 4, 0, 0]}
-                      opacity={0.85}
+                      radius={[3, 3, 0, 0]}
                     />
                     <Bar
                       dataKey="stego"
-                      fill="#12A89D"
+                      fill={isDarkMode ? "#14B8A6" : "#0F766E"}
                       name="Citra Stego"
-                      radius={[4, 4, 0, 0]}
-                      opacity={0.9}
+                      radius={[3, 3, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>

@@ -9,7 +9,6 @@ import {
   RefreshCw,
   ShieldAlert,
   Unlock,
-  Zap,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -76,8 +75,11 @@ const PipelineFlowVisualizer = lazy(() =>
 function LazySectionFallback({ label }: { label: string }) {
   return (
     <Card className="clinical-card">
-      <CardContent className="flex items-center justify-center gap-2 p-8 text-xs text-[#64748B] dark:text-slate-400">
-        <RefreshCw className="h-4 w-4 animate-spin text-[#0D9488]" aria-hidden="true" />
+      <CardContent className="flex items-center justify-center gap-2 p-8 text-xs text-slate-600 dark:text-slate-400">
+        <RefreshCw
+          className="h-4 w-4 animate-spin text-[#0D9488] dark:text-[#2DD4BF]"
+          aria-hidden="true"
+        />
         Memuat {label}...
       </CardContent>
     </Card>
@@ -229,7 +231,7 @@ export default function App() {
       ? "bg-rose-500"
       : capacityUsagePct > 80
         ? "bg-amber-500"
-        : "bg-gradient-to-r from-[#0D9488] to-[#14B8A6]"
+        : "bg-[#0D9488] dark:bg-[#14B8A6]"
 
   const resolveCoverFile = useCallback(async (): Promise<File> => {
     if (coverFile) return coverFile
@@ -364,13 +366,11 @@ export default function App() {
         algorithm: "Pure LZ77 (32KB Window) + Canonical Huffman",
       })
 
-      // Update cover metadata with exact backend-validated dimensions
       const [h, w] = data.image_quality_metrics.image_dimensions
       if (w > 0 && h > 0 && (cover.width !== w || cover.height !== h)) {
         setCover((prev) => ({ ...prev, width: w, height: h }))
       }
 
-      // Fetch real lossless PNG stego artifact so Tab 2 & Tab 3 can reuse it seamlessly
       try {
         const { blob, filename } = await downloadArtifactBlob(
           data.stego_image_url
@@ -386,11 +386,11 @@ export default function App() {
 
       setProgressVal(100)
       setProgressStepName(
-        `Selesai! Stego PNG siap diunduh (${data.execution_time_ms.toFixed(1)} ms).`
+        `Selesai. Stego PNG siap diunduh (${data.execution_time_ms.toFixed(1)} ms).`
       )
       setAuditRefreshKey((k) => k + 1)
       toast.success(
-        `Encode berhasil! PSNR: ${formatPsnr(data.image_quality_metrics.psnr_db)} • SSIM: ${data.image_quality_metrics.ssim.toFixed(4)}`
+        `Encode berhasil. PSNR: ${formatPsnr(data.image_quality_metrics.psnr_db)} • SSIM: ${data.image_quality_metrics.ssim.toFixed(4)}`
       )
     } catch (err) {
       const parsed = parseApiError(err)
@@ -411,7 +411,6 @@ export default function App() {
         encodeResult.stego_image_url
       )
       downloadBlobFile(filename, blob)
-      // Cache stego file for Tab 2 & Tab 3 only if not already loaded
       if (!stegoFile || stegoFile.name !== filename) {
         const downloadedFile = new File([blob], filename, { type: "image/png" })
         const previewUrl = URL.createObjectURL(blob)
@@ -428,44 +427,37 @@ export default function App() {
     }
   }
 
+  const scrollToWorkspace = (tab: string) => {
+    setActiveTab(tab)
+    document
+      .getElementById("workspace")
+      ?.scrollIntoView({ behavior: "smooth" })
+  }
+
   return (
-    <div className="relative flex min-h-screen flex-col font-sans text-[#1E293B] selection:bg-[#12A89D] selection:text-white">
+    <div className="relative flex min-h-screen flex-col font-sans text-slate-900 selection:bg-[#0D9488] selection:text-white dark:text-slate-100">
       <HeaderBar
         health={health}
         loadingHealth={loadingHealth}
         isDarkMode={isDarkMode}
         onToggleTheme={() => setIsDarkMode((prev) => !prev)}
         activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab)
-          document
-            .getElementById("workspace")
-            ?.scrollIntoView({ behavior: "smooth" })
-        }}
+        onTabChange={scrollToWorkspace}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-10 px-4 py-8 sm:px-6">
-        <HeroSection
-          onStartEmbed={() => {
-            setActiveTab("embed")
-            document
-              .getElementById("workspace")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }}
-          onOpenForensics={() => {
-            setActiveTab("forensics")
-            document
-              .getElementById("workspace")
-              ?.scrollIntoView({ behavior: "smooth" })
-          }}
-          capacityText={
-            capacityBytes > 0 ? formatBytes(capacityBytes) : "Auto"
-          }
-          delta={deltaStep[0]}
-        />
+      {/* Full-Bleed Dark Atmospheric Clinical Hero + Flat 4-Step Strip */}
+      <HeroSection
+        onStartEmbed={() => scrollToWorkspace("embed")}
+        onOpenForensics={() => scrollToWorkspace("forensics")}
+        capacityText={capacityBytes > 0 ? formatBytes(capacityBytes) : "Auto"}
+        delta={deltaStep[0]}
+      />
 
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8 sm:px-6 sm:py-10">
         <Suspense
-          fallback={<LazySectionFallback label="diagram pipeline @xyflow/react" />}
+          fallback={
+            <LazySectionFallback label="diagram pipeline @xyflow/react" />
+          }
         >
           <PipelineFlowVisualizer
             rawByteSize={rawByteSize}
@@ -485,48 +477,50 @@ export default function App() {
           onValueChange={setActiveTab}
           className="w-full scroll-mt-24 space-y-6"
         >
-          {/* Rounded White Mode Switcher Bar */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#CBD5E1] bg-white p-2 shadow-sm sm:flex-row sm:items-center">
-            <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-xl bg-transparent p-0 sm:w-auto">
+          {/* Architectural Segmented Tab Switcher (mobile-safe 2x2 → inline row) */}
+          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:inline-flex sm:w-auto dark:border-slate-800 dark:bg-[#0D1524]">
               <TabsTrigger
                 value="embed"
-                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25"
+                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
               >
-                <Lock className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                1. Secure &amp; Embed
+                <Lock className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">1. Enkripsi &amp; Sisipkan</span>
               </TabsTrigger>
               <TabsTrigger
                 value="extract"
-                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25"
+                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
               >
-                <Unlock className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                2. Extract &amp; Restore
+                <Unlock
+                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">2. Ekstrak &amp; Pulihkan</span>
               </TabsTrigger>
               <TabsTrigger
                 value="forensics"
-                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
               >
-                <Activity className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                3. Forensic &amp; Quality Lab
+                <Activity
+                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">3. Lab Forensik</span>
               </TabsTrigger>
               <TabsTrigger
                 value="audit"
-                className="rounded-full px-4 py-2 text-xs font-bold text-[#334155] transition-all hover:bg-slate-100 hover:text-[#0F172A] data-[state=active]:bg-[#0F766E] data-[state=active]:text-white data-[state=active]:shadow-md data-[state=active]:shadow-teal-700/25 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="min-h-[38px] justify-center rounded-lg border border-transparent px-3.5 py-2 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 data-[state=active]:border-slate-200/80 data-[state=active]:bg-white data-[state=active]:text-[#0F766E] dark:text-slate-300 dark:hover:text-white dark:data-[state=active]:border-slate-700 dark:data-[state=active]:bg-[#162235] dark:data-[state=active]:text-[#2DD4BF]"
               >
-                <Database className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                4. Audit Ledger
+                <Database
+                  className="mr-1.5 h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="truncate">4. Audit Ledger</span>
               </TabsTrigger>
             </TabsList>
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-[#334155]">
-              <Zap
-                className="h-3.5 w-3.5 shrink-0 text-[#0F766E]"
-                aria-hidden="true"
-              />
-              <span className="tabular-nums">
-                LZ77 + Huffman • AES 256 GCM (MCVT 90 B) • 2D-DWT (Δ=
-                {deltaStep[0]})
-              </span>
+            <div className="tabular-nums font-mono text-[11px] text-slate-500 dark:text-slate-400">
+              LZ77 + Huffman · AES-256-GCM (90 B) · 2D-DWT (Δ={deltaStep[0]})
             </div>
           </div>
 
@@ -585,11 +579,11 @@ export default function App() {
                 {encodeError && (
                   <Card
                     role="alert"
-                    className="border-rose-200 bg-rose-50 text-rose-800 shadow-sm dark:border-rose-500/40 dark:bg-rose-950/40 dark:text-rose-200"
+                    className="rounded-xl border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/35 dark:text-rose-200"
                   >
                     <CardContent className="space-y-1.5 p-4 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
+                        <span className="flex items-center gap-1.5 font-semibold text-rose-800 dark:text-rose-300">
                           <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                           {encodeError.title}
                         </span>
@@ -602,7 +596,7 @@ export default function App() {
                           </Badge>
                         )}
                       </div>
-                      <p className="flex items-start gap-1.5 text-[11px] text-rose-700/95 dark:text-rose-200/90">
+                      <p className="flex items-start gap-1.5 text-[11px] text-rose-800/95 dark:text-rose-200/90">
                         <AlertTriangle
                           className="mt-0.5 h-3.5 w-3.5 shrink-0"
                           aria-hidden="true"
@@ -610,7 +604,7 @@ export default function App() {
                         <span>{encodeError.detail}</span>
                       </p>
                       {encodeError.errors && encodeError.errors.length > 0 && (
-                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/70 p-2 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
+                        <ul className="list-inside list-disc space-y-0.5 rounded-lg border border-rose-200 bg-white/80 p-2 text-[11px] text-rose-800 dark:border-rose-500/30 dark:bg-slate-900/70 dark:text-rose-200">
                           {encodeError.errors.map((issue, idx) => (
                             <li key={`${issue.loc.join(".")}-${idx}`}>
                               <span className="font-mono font-semibold">
@@ -625,26 +619,30 @@ export default function App() {
                   </Card>
                 )}
 
-                <Card className="clinical-card border-t-[3px] border-t-[#059669]">
-                  <CardHeader className="p-6 pb-4">
-                    <CardTitle className="flex items-center gap-2.5 text-base font-bold tracking-[-0.02em] text-[#0F172A]">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#059669] text-white shadow-sm shadow-emerald-600/25">
-                        <Download className="h-4 w-4" aria-hidden="true" />
+                <Card className="clinical-card">
+                  <CardHeader className="p-5 pb-3 sm:p-6 sm:pb-4">
+                    <CardTitle className="flex items-center gap-2 text-sm font-bold tracking-[-0.01em] text-slate-900 sm:text-base dark:text-slate-100">
+                      <span className="font-mono text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                        04
                       </span>
-                      <span>4. Unduh Stego-Medical Image</span>
+                      <Download
+                        className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"
+                        aria-hidden="true"
+                      />
+                      <span>Unduh Stego-Medical Image</span>
                     </CardTitle>
-                    <CardDescription className="text-xs text-[#475569]">
-                      Citra rontgen PNG lossless hasil penyisipan asli dari{" "}
+                    <CardDescription className="text-xs text-slate-600 dark:text-slate-400">
+                      Berkas PNG lossless hasil penyisipan dari{" "}
                       <code className="font-mono">/api/v1/pipeline/encode</code>.
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-4 p-6 pt-0 text-xs">
+                  <CardContent className="space-y-4 p-5 pt-0 text-xs sm:p-6 sm:pt-0">
                     {encodeResult ? (
-                      <div className="space-y-3 rounded-xl border border-[#6EE7B7] bg-[#ECFDF5] p-4 text-[#065F46] dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200">
+                      <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/80 p-4 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-950/30 dark:text-emerald-100">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 font-bold text-[#065F46] dark:text-emerald-300">
+                          <span className="flex items-center gap-1.5 font-semibold text-emerald-900 dark:text-emerald-200">
                             <CheckCircle2
-                              className="h-4 w-4 text-[#059669] dark:text-emerald-400"
+                              className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
                               aria-hidden="true"
                             />
                             Stego PNG Siap Diunduh
@@ -654,20 +652,19 @@ export default function App() {
                           </Badge>
                         </div>
 
-                        {/* Real Capacity Usage Bar */}
                         <div className="space-y-1.5 pt-0.5">
                           <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="tabular-nums font-bold text-[#065F46] dark:text-slate-100">
+                            <span className="tabular-nums font-semibold text-emerald-900 dark:text-slate-100">
                               Frame: {formatBytes(frameBytesForDisplay)} /{" "}
                               {capacityBytes > 0
                                 ? formatBytes(capacityBytes)
                                 : "-"}
                             </span>
-                            <span className="tabular-nums font-mono font-bold text-[#059669] dark:text-emerald-300">
-                              {capacityUsagePct.toFixed(2)}% used
+                            <span className="tabular-nums font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                              {capacityUsagePct.toFixed(2)}% terpakai
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-emerald-200 dark:bg-slate-800 dark:ring-slate-700">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ease-out ${capacityBarColor}`}
                               style={{
@@ -678,31 +675,31 @@ export default function App() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                          <div className="rounded-lg bg-white/80 p-2 dark:bg-slate-900/60">
-                            <span className="block text-[10px] text-[#065F46]/80 dark:text-emerald-300/80">
+                          <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1524]">
+                            <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
                               PSNR / SSIM
                             </span>
-                            <span className="tabular-nums font-mono font-bold">
+                            <span className="tabular-nums font-mono font-semibold">
                               {formatPsnr(
                                 encodeResult.image_quality_metrics.psnr_db
                               )}{" "}
-                              •{" "}
+                              ·{" "}
                               {encodeResult.image_quality_metrics.ssim.toFixed(
                                 4
                               )}
                             </span>
                           </div>
-                          <div className="rounded-lg bg-white/80 p-2 dark:bg-slate-900/60">
-                            <span className="block text-[10px] text-[#065F46]/80 dark:text-emerald-300/80">
+                          <div className="rounded-lg border border-emerald-200/80 bg-white/80 p-2.5 dark:border-emerald-500/20 dark:bg-[#0D1524]">
+                            <span className="block text-[10px] text-emerald-800/80 dark:text-emerald-300/80">
                               Sub-band LL / MSE
                             </span>
-                            <span className="tabular-nums font-mono font-bold">
+                            <span className="tabular-nums font-mono font-semibold">
                               {encodeResult.ll_subband_unchanged === true
                                 ? "Utuh"
                                 : encodeResult.ll_subband_unchanged === false
                                   ? "Berubah"
                                   : "-"}{" "}
-                              •{" "}
+                              ·{" "}
                               {encodeResult.image_quality_metrics.mse.toFixed(4)}
                             </span>
                           </div>
@@ -710,10 +707,19 @@ export default function App() {
 
                         <div className="text-[10px]">
                           <span className="font-semibold">
-                            Chi-Square ({encodeResult.forensic_metrics.passed ? "LOLOS" : "PERINGATAN"}):{" "}
+                            Chi-Square (
+                            {encodeResult.forensic_metrics.passed
+                              ? "LOLOS"
+                              : "PERINGATAN"}
+                            ):{" "}
                           </span>
                           <span className="tabular-nums font-mono">
-                            χ²={encodeResult.forensic_metrics.chi_square_statistic.toFixed(2)}, skor={encodeResult.forensic_metrics.p_value.toFixed(4)}
+                            χ²=
+                            {encodeResult.forensic_metrics.chi_square_statistic.toFixed(
+                              2
+                            )}
+                            , skor=
+                            {encodeResult.forensic_metrics.p_value.toFixed(4)}
                           </span>
                         </div>
                         <div className="text-[10px]">
@@ -724,13 +730,13 @@ export default function App() {
                         </div>
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-4 text-[11px] text-[#64748B]">
-                        Belum ada citra stego yang dihasilkan. Isi passphrase
-                        (min. 8 karakter) dan klik{" "}
-                        <strong className="text-[#0F172A]">
+                      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-[11px] text-slate-600 dark:border-slate-700 dark:bg-[#111C2F] dark:text-slate-400">
+                        Belum ada citra stego yang dibuat. Isi passphrase (min.
+                        8 karakter) lalu klik{" "}
+                        <strong className="text-slate-900 dark:text-slate-200">
                           Jalankan Pipeline MedCrypt-Vault
-                        </strong>{" "}
-                        untuk membuat PNG stego asli dari backend.
+                        </strong>
+                        .
                       </div>
                     )}
 
@@ -741,7 +747,7 @@ export default function App() {
                       onClick={() => {
                         void handleDownloadStego()
                       }}
-                      className="h-10 w-full rounded-xl border-[#059669] bg-white text-xs font-bold text-[#059669] transition-all duration-200 hover:bg-[#059669] hover:text-white disabled:border-slate-300 disabled:text-slate-400 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-[#059669] dark:hover:text-white"
+                      className="h-10 w-full rounded-lg border-emerald-600 bg-white text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white disabled:border-slate-200 disabled:text-slate-400 dark:border-emerald-500/60 dark:bg-[#0D1524] dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white dark:disabled:border-slate-800 dark:disabled:text-slate-600"
                     >
                       {isDownloadingStego ? (
                         <RefreshCw
@@ -779,7 +785,7 @@ export default function App() {
           {/* TAB 3: FORENSIC & QUALITY LAB */}
           <TabsContent value="forensics" className="mt-0">
             <Suspense
-              fallback={<LazySectionFallback label="Forensic & Quality Lab" />}
+              fallback={<LazySectionFallback label="Lab Forensik" />}
             >
               <ForensicLabTab
                 coverFile={coverFile}
@@ -807,16 +813,16 @@ export default function App() {
         </Tabs>
       </main>
 
-      <footer className="mt-8 border-t border-[#CBD5E1] bg-white/90">
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-[#475569] sm:flex-row sm:px-6 sm:text-left">
-          <span className="font-semibold text-[#0F172A]">
+      <footer className="mt-8 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#080E1A]">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-xs text-slate-600 sm:flex-row sm:px-6 sm:text-left dark:text-slate-400">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
             MedCrypt-Vault{" "}
-            <span className="font-normal text-[#475569]">
-              • Medical PACS Workstation
+            <span className="font-normal text-slate-500 dark:text-slate-400">
+              · Teknik Kompresi &amp; Penyamaran Data (UHAMKA)
             </span>
           </span>
-          <span className="text-[#475569]">
-            LZ77 + Canonical Huffman • AES-256-GCM • 2D-DWT Haar
+          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            LZ77 + Huffman · AES-256-GCM · 2D Haar DWT
           </span>
         </div>
       </footer>

@@ -33,7 +33,7 @@ const Slider = React.forwardRef<
       >
         <SliderPrimitive.Range
           className={cn(
-            "absolute h-full rounded-full bg-gradient-to-r from-[#0D9488] to-[#0284C7]",
+            "absolute h-full rounded-full bg-[#0D9488] dark:bg-[#14B8A6]",
             rangeClassName
           )}
         />
