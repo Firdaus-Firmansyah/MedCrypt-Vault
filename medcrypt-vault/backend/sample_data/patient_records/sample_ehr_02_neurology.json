@@ -1,0 +1,35 @@
+{
+  "record_metadata": {
+    "record_id": "EHR-SYN-NEURO-002",
+    "modality": "MRI Brain Axial T2",
+    "institution": "RS Pendidikan Simulasi FTII UHAMKA",
+    "synthetic_notice": "100% synthetic academic test record — no real patient data"
+  },
+  "patient_identity": {
+    "nik": "9999020202020002",
+    "full_name": "SYNTHETIC_NEURO_PATIENT_B",
+    "gender": "Female",
+    "birth_date": "1992-08-14"
+  },
+  "clinical_records": {
+    "attending_physician": "dr. Simulasi Neurologi, Sp.S(K)",
+    "primary_diagnosis": {
+      "icd10_code": "G43.909",
+      "description": "Migraine, unspecified, not intractable, without status migrainosus"
+    },
+    "findings": "Ventricles symmetric, cortical sulci preserved, no acute infarction or intracranial hemorrhage observed on synthetic axial T2 phantom.",
+    "medications": [
+      {
+        "name": "Sumatriptan",
+        "dosage": "50mg PRN",
+        "frequency": "At headache onset (max 200mg/day)"
+      },
+      {
+        "name": "Magnesium Glycinate",
+        "dosage": "400mg",
+        "frequency": "1x1 nightly prophylaxis"
+      }
+    ],
+    "follow_up": "Re-evaluate symptom diary in 4 weeks."
+  }
+}
